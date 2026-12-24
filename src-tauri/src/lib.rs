@@ -1,3 +1,5 @@
+mod persist;
+
 use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -98,7 +100,13 @@ fn run_idle(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 pub fn run() {
     tauri::Builder::default()
         .manage(OverlayState::default())
-        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, dev_interval_ms, log])
+        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, dev_interval_ms,
+            log,
+            persist::load_state,
+            persist::save_state,
+            persist::quarantine_state,
+            persist::keyboard_info
+        ])
         .setup(|app| {
             let win = app.get_webview_window("main").unwrap();
             let gtk_win = win.gtk_window()?;

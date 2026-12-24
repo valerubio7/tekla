@@ -3,11 +3,13 @@ import { listen } from "@tauri-apps/api/event";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
 import { createScheduler } from "./scheduler";
+import { parseState, serializeState, type State } from "./state";
 import { pickText } from "./texts";
 
 const $ = (id: string) => document.getElementById(id)!;
 const input = $("input") as HTMLTextAreaElement;
-let session = startSession(pickText());
+let hasCompose = false; // set from keyboard_info at startup
+let session = startSession(pickText(hasCompose));
 
 // dev: remove in T6
 const dev = (line: string) => invoke("log", { line: `${new Date().toISOString().slice(11, 23)} ${line}` });
@@ -83,16 +85,61 @@ window.addEventListener("keydown", (ev) => {
 // Scheduler wiring. The overlay starts hidden; every second we compare timestamps and show it when due and idle.
 const postponeBtn = $("postpone") as HTMLButtonElement;
 let scheduler = createScheduler(Date.now());
+let history: State["history"] = [];
 let idle = false;
 let shown = false;
+let ready = false; // the scheduler is built from the saved state before any exercise can show
 
-// Dev-only override of the 60 min interval and the 15 min postpone (TEKLA_DEV_INTERVAL_SECONDS, read by Rust).
-invoke<number | null>("dev_interval_ms").then((ms) => {
-  if (ms !== null) scheduler = createScheduler(Date.now(), ms, ms);
-});
+// False when state.json exists but could not be read: saving a fresh state over it would erase the history.
+let canSave = true;
+const save = () => {
+  if (!canSave) return;
+  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history }) }).catch((e) => dev(`save_state failed: ${e}`));
+};
+
+async function init() {
+  const raw = await invoke<string | null>("load_state").catch((e) => {
+    canSave = false;
+    dev(`load_state failed, not saving this run: ${e}`);
+    return null;
+  });
+  const { state, corrupt } = parseState(raw, Date.now());
+  if (corrupt) {
+    await invoke("quarantine_state").catch((e) => dev(`quarantine_state failed: ${e}`));
+    dev("state.json was invalid: kept aside, starting fresh");
+  }
+  history = state.history;
+  // Dev-only override of the 60 min interval and the 15 min postpone (TEKLA_DEV_INTERVAL_SECONDS, read by Rust).
+  const ms = await invoke<number | null>("dev_interval_ms");
+  scheduler = createScheduler(state.lastFinishedAt, ms ?? undefined, ms ?? undefined, state);
+  try {
+    const kb = await invoke<{ layout: string; keymap: string; kbOptions: string }>("keyboard_info");
+    dev(`keyboard ${JSON.stringify(kb)}`);
+    hasCompose = kb.kbOptions.includes("compose");
+  } catch (e) {
+    dev(`keyboard_info failed: ${e}`);
+    hasCompose = false;
+  }
+  dev(`hasCompose=${hasCompose} state=${JSON.stringify(scheduler.snapshot())}`);
+  ready = true;
+}
+init();
+
+// Records the finished exercise (outcome from the engine, or "released" when cut short) and persists everything.
+function recordExercise() {
+  const { text, results, outcome } = session.state;
+  history.push({
+    at: Date.now(),
+    text,
+    outcome: outcome ?? "released",
+    attempts: results.map(({ accuracy, wpm, errors }) => ({ accuracy, wpm, errors })),
+  });
+  scheduler.finish(Date.now());
+  save();
+}
 
 function showExercise() {
-  session = startSession(pickText());
+  session = startSession(pickText(hasCompose));
   ended = false;
   flashError = false;
   $("coach").replaceChildren();
@@ -108,13 +155,14 @@ function showExercise() {
 function finishExercise() {
   if (!shown) return; // the Rust safety net may have hidden the overlay already
   shown = false;
-  scheduler.finish(Date.now());
+  recordExercise();
   invoke("hide_overlay");
 }
 
 postponeBtn.addEventListener("click", () => {
   if (!shown || !scheduler.postpone(Date.now())) return;
   shown = false;
+  save();
   invoke("hide_overlay");
 });
 
@@ -124,11 +172,11 @@ listen("active", () => { idle = false; dev("active"); });
 listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;
-  scheduler.finish(Date.now());
+  recordExercise();
 });
 
 setInterval(() => {
-  if (!shown && idle && scheduler.isDue(Date.now())) showExercise();
+  if (ready && !shown && idle && scheduler.isDue(Date.now())) showExercise();
 }, 1000);
 
 input.addEventListener("blur", () => setTimeout(() => input.focus(), 0));

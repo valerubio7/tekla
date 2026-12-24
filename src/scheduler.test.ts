@@ -53,3 +53,13 @@ describe("scheduler", () => {
     expect(s.isDue(due + 20 * MIN + 60 * MIN)).toBe(true);
   });
 });
+
+describe("scheduler persistence", () => {
+  test("restores persisted fields and reads them back", () => {
+    const s = createScheduler(T0, undefined, undefined, { postponesUsed: 1, postponedUntil: T0 + 5 * MIN });
+    expect(s.postponesLeft).toBe(1);
+    expect(s.isDue(T0 + 60 * MIN)).toBe(true);
+    expect(s.isDue(T0 + 4 * MIN)).toBe(false);
+    expect(s.snapshot()).toEqual({ lastFinishedAt: T0, postponesUsed: 1, postponedUntil: T0 + 5 * MIN });
+  });
+});

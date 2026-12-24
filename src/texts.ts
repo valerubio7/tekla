@@ -9,4 +9,7 @@ export const TEXTS = [
   "ls -la | grep '.ts' | wc -l",
 ];
 
-export const pickText = () => TEXTS[Math.floor(Math.random() * TEXTS.length)]!;
+export function pickText(hasCompose: boolean) {
+  const pool = hasCompose ? TEXTS : TEXTS.filter((t) => /^[\x20-\x7e]+$/.test(t));
+  return pool[Math.floor(Math.random() * pool.length)]!;
+}
