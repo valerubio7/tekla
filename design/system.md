@@ -66,11 +66,15 @@ Vantablack rojo, verde y amarillo son grises.
 | `--border` | `muted` |
 | `--text-typed` | `foreground` |
 | `--text-pending` | `dark_foreground` |
-| `--cursor`, `--accent` | `accent` |
-| `--error` | `red` |
-| `--success` | `green` |
-| `--coach` | `yellow` |
-| `--secondary` | `light_foreground` |
+| `--cursor`, `--accent`, `--success` | `accent` |
+| `--error` | `red` (si no es rojizo, `#ff6370`) |
+| `--coach` | `light_foreground` |
+| `--secondary` | `muted` |
+
+Igual que en la paleta por defecto, el aprobado usa el acento y el entrenador
+es casi neutro. Corrección: cada rol se acerca a `foreground` hasta cumplir su
+mínimo contra `background` (texto, entrenador y secundario 4,5:1; acento,
+cursor y error 3:1; pendiente 2,7:1).
 
 ## Tipografía
 
