@@ -11,7 +11,7 @@ const input = $("input") as HTMLTextAreaElement;
 let hasCompose = false; // set from keyboard_info at startup
 let session = startSession(pickText(hasCompose));
 
-// dev: remove in T6
+// Lifecycle log to stderr. Never log typed characters: tekla does not record what you type.
 const dev = (line: string) => invoke("log", { line: `${new Date().toISOString().slice(11, 23)} ${line}` });
 
 const span = (cls: string, s: string) => {
@@ -63,23 +63,15 @@ const feedText = (s: string) => Array.from(s).forEach(feedChar);
 // Committed text comes only from `insertText` input events. WebKitGTK ends a compose sequence
 // with an empty compositionend and then delivers the result ("ñ") as insertText (seen in the T3 log).
 let composing = false;
-input.addEventListener("compositionstart", (ev) => { composing = true; dev(`compositionstart data=${JSON.stringify(ev.data)}`); });
-input.addEventListener("compositionupdate", (ev) => dev(`compositionupdate data=${JSON.stringify(ev.data)}`));
-input.addEventListener("compositionend", (ev) => {
+input.addEventListener("compositionstart", () => { composing = true; });
+input.addEventListener("compositionend", () => {
   composing = false;
-  dev(`compositionend data=${JSON.stringify(ev.data)}`);
   input.value = "";
 });
-input.addEventListener("beforeinput", (ev) => dev(`beforeinput inputType=${ev.inputType} data=${JSON.stringify(ev.data)}`));
 input.addEventListener("input", (ev) => {
   const i = ev as InputEvent;
-  dev(`input inputType=${i.inputType} data=${JSON.stringify(i.data)} composing=${composing}`);
   if (!composing && i.inputType === "insertText" && i.data) feedText(i.data);
   if (!composing) input.value = "";
-});
-window.addEventListener("keydown", (ev) => {
-  const { code } = ev;
-  dev(`keydown code=${code}`);
 });
 
 // Scheduler wiring. The overlay starts hidden; every second we compare timestamps and show it when due and idle.
@@ -168,7 +160,7 @@ postponeBtn.addEventListener("click", () => {
 
 listen("idle", () => { idle = true; dev("idle"); });
 listen("active", () => { idle = false; dev("active"); });
-// Dev safety net (Rust hid the overlay after 3 min): treat the exercise as released.
+// Safety net (Rust hid the overlay after 3 min): treat the exercise as released.
 listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;

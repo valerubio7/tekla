@@ -62,6 +62,9 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
   registra.
 - Si fallás, lo repetís, hasta 3 intentos. Después del tercero la app te deja
   ir, anota el fallo y ese punto débil vuelve antes.
+- Si el ejercicio queda en pantalla más de 3 minutos seguidos, se esconde solo
+  y cuenta como no aprobado. Es la salida de emergencia: mientras está abierto,
+  el teclado y los atajos del sistema quedan bloqueados.
 - Durante el ejercicio puede aparecer una señal sorpresa en pantalla. Solo la
   atrapás si estás mirando la pantalla y no el teclado (ver Yechiam 2003).
 

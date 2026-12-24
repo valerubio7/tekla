@@ -109,9 +109,9 @@ corrompa el progreso.
   queda trabada. Un atajo de Hyprland **no sirve**: con el teclado exclusivo,
   los atajos del compositor tampoco funcionan (comprobado en la prueba inicial).
   La salida tiene que estar dentro de la app y no depender de la página web:
-  un temporizador en Rust que cierra la ventana si sigue abierta pasado un
-  tiempo máximo, más el recurso de una terminal de texto (Ctrl+Alt+F3,
-  `pkill tekla`). Es una red de seguridad, no una forma de saltear ejercicios.
+  un temporizador en Rust que esconde la ventana si sigue visible más de
+  3 minutos seguidos (el ejercicio cuenta como no aprobado), más el recurso de
+  una terminal de texto (Ctrl+Alt+F3, `pkill tekla`). Es una red de seguridad, no una forma de saltear ejercicios.
 
 ## Tests
 
@@ -142,6 +142,28 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 
 Después: etapas y contenido, teclas débiles, señal sorpresa, diagnóstico y
 vista de progreso.
+
+## Datos verificados en Hyprland 0.57
+
+- La ventana tapa la barra solo con `set_exclusive_zone(-1)`.
+- El teclado exclusivo bloquea también los atajos de Hyprland.
+- WebKitGTK termina el compose con un `compositionend` vacío y entrega la
+  letra ("ñ") como `insertText` un milisegundo después: solo se leen los
+  `insertText` fuera de una composición.
+- Hyprland ofrece ext-idle-notify v2 (`get_input_idle_notification`).
+- El temporizador de JavaScript sigue corriendo con la ventana oculta.
+- Versiones fijadas: tauri 2.11.6, tauri-macros 2.6.3, gtk 0.18,
+  gtk-layer-shell 0.8.2. gtk-layer-shell impide pasar a Tauri 2.13 o posterior
+  (usa gtk 0.19).
+
+## Desarrollo
+
+- Tests: `bun test` y `cargo test` (en `src-tauri/`).
+- Compilar para probar: `bun tauri build --debug --no-bundle`.
+- `TEKLA_DEV_INTERVAL_SECONDS=20` acorta la hora y la posposición a 20
+  segundos, solo para probar a mano.
+- tekla escribe en stderr mensajes de funcionamiento (inactividad, ejercicio
+  mostrado, estado), nunca las letras que se tipean.
 
 ## Distribución (más adelante)
 

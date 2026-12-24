@@ -28,7 +28,7 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 | T2 ✅ | Engine: accuracy, WPM, attempts, with bun tests (src/engine/, pure TypeScript) | S2, S10, S11 | worker | 9c69eee |
 | T3 ✅ | Exercise window with fixed texts: Tauri app at repo root, overlay, engine-driven typing UI, coach messages (S12) | S1, S2, S4, S10, S11, S12 | worker + parent fixes | 4889b33 |
 | T4 ✅ | Scheduler: hourly, idle wait, postpone; overlay hide/show instead of exit | S1, S2, S3, S8, S13 | worker + parent tweaks | 5234d6f |
-| T5 | Persistent state and keyboard detection | S4, S14 | worker | |
+| T5 ✅ | Persistent state and keyboard detection | S4, S14 | worker + parent fix | 62bfcfc |
 | T6 | Autostart and emergency exit | S1, S6 | pending | |
 
 ## Log
@@ -41,4 +41,5 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - L7: spike/ deleted at the user's request ("no podes borrar la carpeta spike?"); its verified setup lives on in src-tauri/ (T3).
 - L8: T3 bug: "no me estaria funciibadi las letras c on compose". Root cause from the dev log: WebKitGTK ends compose with an EMPTY compositionend and delivers the result ("ñ") as insertText ~1 ms later; a 20 ms dedupe guard dropped it. Fix: feed only insertText outside composition. User: "listo ahora si funciona"; log shows 20 composed insertText events. Also fixed: coach percentage uses floor (+1e-9) so 94.6% never shows as the passing 95% (RED test first). Commit 4889b33; native assess reviewDue false.
 - L9: T4 verified by the user: "listo todo joya". Log: show postponesLeft=2 → 1 → 0, then after finishing a new exercise with 2 — the 1 s JS timer keeps running while the window is hidden. Parent tweaks: dev interval also shortens the postpone; dev log lines for idle/active/show. Commit 5234d6f; native assess reviewDue false.
+- L10: T5 verified by the user: "si todo ok". Logs: keyboard {layout us, kbOptions omarchy:shift_caps_compose}, hasCompose=true; after pkill + relaunch the state restored postponesUsed=1 and the next show had postponesLeft=1; state.json holds the history entry with 2 attempts. Parent fix: if load_state fails with an IO error the app does not save that run (would overwrite the history). Commit 62bfcfc; native assess reviewDue false; cargo test 6 passed.
 - L3: Environment: Hyprland 0.57.2 (Lua config), layout us, kb_options omarchy:shift_caps_compose; user installed rust 1.100.1, webkit2gtk-4.1 2.54.3, gtk-layer-shell 0.10.1.

@@ -16,7 +16,7 @@ use wayland_protocols::ext::idle_notify::v1::client::{
 
 const IDLE_MS: u32 = 3000;
 
-/// When the overlay was shown, or None while hidden. Read by the dev safety net below.
+/// When the overlay was shown, or None while hidden. Read by the safety net below.
 #[derive(Default)]
 struct OverlayState(Mutex<Option<Instant>>);
 
@@ -47,7 +47,7 @@ fn dev_interval_ms() -> Option<u64> {
     Some(secs * 1000)
 }
 
-// dev: remove in T6. Mirrors webview input events to stderr so a run can be reviewed afterwards.
+// Lifecycle log from the webview to stderr (never typed characters).
 #[tauri::command]
 fn log(line: String) {
     eprintln!("{line}");
@@ -128,7 +128,7 @@ pub fn run() {
                 }
             });
 
-            // DEV SAFETY NET (to be finalised in T6): the overlay grabs the keyboard and blocks
+            // SAFETY NET (emergency exit): the overlay grabs the keyboard and blocks
             // Hyprland binds, so if it stays visible for over 3 minutes Rust hides it and tells
             // the frontend, which treats the exercise as released.
             let h = app.handle().clone();
