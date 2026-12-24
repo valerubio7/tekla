@@ -105,10 +105,13 @@ corrompa el progreso.
 
 - Arranque: una línea `o.launch_on_start("tekla")` en
   `~/.config/hypr/autostart.lua`.
-- Salida de emergencia: un atajo de Hyprland que cierra el proceso
-  (`pkill tekla`). Si la ventana bloqueante tiene un error, sin esto la
-  computadora queda trabada. Es una red de seguridad para desarrollo, no una
-  forma de saltear ejercicios.
+- Salida de emergencia: si la ventana bloqueante tiene un error, la computadora
+  queda trabada. Un atajo de Hyprland **no sirve**: con el teclado exclusivo,
+  los atajos del compositor tampoco funcionan (comprobado en la prueba inicial).
+  La salida tiene que estar dentro de la app y no depender de la página web:
+  un temporizador en Rust que cierra la ventana si sigue abierta pasado un
+  tiempo máximo, más el recurso de una terminal de texto (Ctrl+Alt+F3,
+  `pkill tekla`). Es una red de seguridad, no una forma de saltear ejercicios.
 
 ## Tests
 

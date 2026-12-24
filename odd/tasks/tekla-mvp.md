@@ -14,13 +14,15 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - S7: No capture outside the app: "entonces no".
 - S8: No automatic pause for fullscreen apps or meetings: "no directamente q queden fuera esas dos cosas".
 - S9: Stack: "C. Tauri"; tooling: "quiero usar bun para todo".
+- S10: Wrong key: "Te frena hasta que pongas la correcta" — the error is counted and the cursor does not advance until the correct character is typed; no Backspace.
+- S11 (engine rules, from docs/product.md): pass with accuracy ≥ 95%; up to 3 attempts; after the 3rd failed attempt the exercise is released and the miss is logged. Accuracy = correct keystrokes / all text keystrokes. WPM = (characters of the text / 5) / minutes from the first to the last keystroke. A character produced with compose (ñ, á) counts as one character.
 
 ## Tasks
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Throwaway spike: Tauri layer-shell overlay with exclusive keyboard, compose input, idle events (spike/, not committed) | S1, S2, S4, S6, S9 | worker + manual check by user | — |
-| T2 | Engine: accuracy, WPM, attempts, with bun tests | S2 | pending | |
+| T1 ✅ | Throwaway spike: Tauri layer-shell overlay with exclusive keyboard, compose input, idle events (spike/, not committed) | S1, S2, S4, S6, S9 | worker + manual check by user | — (spike, gitignored) |
+| T2 | Engine: accuracy, WPM, attempts, with bun tests (src/engine/, pure TypeScript) | S2, S10, S11 | worker | |
 | T3 | Exercise window with fixed texts | S1, S2 | pending | |
 | T4 | Scheduler: hourly, idle wait, postpone | S1, S2, S3, S8 | pending | |
 | T5 | Persistent state and keyboard detection | S4 | pending | |
@@ -30,4 +32,6 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 
 - L1 (user's original request): "Mira, te comento mi idea. Te la comento no para que la tomes y como fuente de verdad, sino para que me asesores y la definamos juntos. Yo lo que quiero hacer es una aplicación del sistema o de escritorio o, o un paquete, no sé cómo se hace, porque nunca hice algo que no sea aplicación web. ¿Entendés? Yo lo que quiero es aprender dactilografía y aprender a escribir en el teclado sin mirar y aprender a escribir mucho más rápido. Entonces se me ocurre crear una aplicación donde tenga muchos ejercicios, pero que vos no tengas que entrar manualmente a la aplicación para hacerlo, sino que la aplicación actúe en el sistema o en segundo plano y cada cierto tiempo o cada algún algoritmo te aparece en la pantalla un ejercicio a resolver. Y hasta que no resolves ese ejercicio no podés avanzar, ¿me entendés? Es como algo que tenés que hacer eso sí. Y no sé primero que no sé cómo se llaman estas aplicaciones, ¿me entendés? No sé en qué formato tiene que ir, no sé nada. Quiero que me asesores. No quiero que tomes mi idea como fuente de verdad, sino que me asesores en cuanto a la idea para darle la forma. Y ahí sí definir el producto."
 - L2: Product decisions recorded in docs/product.md (personality "Entrenador exigente", progress "Niveles o etapas", content ES/EN/code/terminal, name "Queda tekla").
+- L4: T1 spike verified by the user on Hyprland 0.57.2: "si funciono todo joya". Evidence: overlay covers the screen including the bar (needs set_exclusive_zone(-1)); exclusive keyboard blocks window/workspace switching AND Hyprland binds, so the emergency exit cannot be a Hyprland bind (docs/technical.md updated); ñ and á via compose appear correctly in the textarea (user-observed; event shape not captured in the log); idle: notifier v2, get_input_idle_notification, 3000 ms, IDLE/ACTIVE events logged; Escape exits. Crate pins: tauri 2.11.6, tauri-macros 2.6.3, gtk 0.18, gtk-layer-shell 0.8.2 (v0_6) — gtk-layer-shell blocks upgrading to Tauri >= 2.13 (gtk 0.19).
+- L5: User choice for wrong keys: "Te frena hasta que pongas la correcta".
 - L3: Environment: Hyprland 0.57.2 (Lua config), layout us, kb_options omarchy:shift_caps_compose; user installed rust 1.100.1, webkit2gtk-4.1 2.54.3, gtk-layer-shell 0.10.1.
