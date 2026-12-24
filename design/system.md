@@ -31,7 +31,7 @@ Paleta por defecto (roles semánticos).
 | `--surface` | `#161616` | Fondo de la tarjeta (se aplica al 50% de opacidad) |
 | `--border` | `#4a4a4a` | Borde de la tarjeta |
 | `--text-typed` | `#f0f0f0` | Texto ya escrito |
-| `--text-pending` | `#9a9a9a` | Texto que falta escribir |
+| `--text-pending` | `#5e5e5e` | Texto que falta escribir (2,7:1: por debajo del mínimo WCAG de 3:1 para texto grande; elegido así a propósito por el usuario) |
 | `--cursor` | `#a8bf8f` | Letra actual (igual al acento) |
 | `--error` | `#ff6370` | Tecla equivocada |
 | `--success` | `#a8bf8f` | Aprobado (igual al acento) |
@@ -40,7 +40,7 @@ Paleta por defecto (roles semánticos).
 | `--accent` | `#a8bf8f` | Foco, botón principal, filete superior, logo |
 
 Contraste medido contra el fondo efectivo (la tarjeta al 50% sobre un
-escritorio oscuro `#1a1b26`): todos los roles pasan WCAG AA. Sobre un
+escritorio oscuro `#1a1b26`): todos los roles pasan WCAG AA salvo `--text-pending` (2,7:1, decisión del usuario). Sobre un
 escritorio claro (`#f5f5f5`) no pasa ninguno; es una limitación de la opacidad
 del 50%, pendiente de resolver antes de publicar.
 
@@ -89,7 +89,7 @@ licencia OFL), para no depender de lo instalado.
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--card-padding` | `56px 64px` | Relleno interno |
+| `--card-padding` | `104px 64px 56px` | Relleno interno. Arriba es mayor para dejar libre la franja del logo (44 px a 20 px del borde) y que el texto quede centrado mientras la línea del entrenador está vacía |
 | `--card-min-width` | `560px` | Ancho mínimo |
 | `--card-max-width` | `1060px` | Ancho máximo; después el texto baja de línea |
 
@@ -152,7 +152,8 @@ recorrido y el destello de error no se anima.
 
 ## Pendiente
 
-- Diseño del interior de la tarjeta (intento, entrenador, posponer, señal de
-  bloqueo).
+- Diseño del interior de la tarjeta (intento, entrenador, posponer), en curso en
+  `design/interior-tarjeta/04-combinada.html`. Decidido: sin aviso de "Teclado
+  bloqueado".
 - Legibilidad sobre escritorios claros con la tarjeta al 50%.
 - Reforzar aprobado y error con una señal que no sea solo el color.

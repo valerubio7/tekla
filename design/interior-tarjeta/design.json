@@ -1,0 +1,34 @@
+{
+  "title": "Interior de la tarjeta del ejercicio",
+  "brief": "Tres interiores distintos para la tarjeta ya decidida (forma, tamaño, paleta, tipografía y movimiento fijados por design/system.md), a 1920×1080 sobre el escritorio simulado. Cada uno ubica el texto (escrito / letra actual / pendiente), el indicador de intento, la línea del entrenador, Posponer (quedan N), la señal de teclado bloqueado, el logo C y el límite de 3 minutos, sin saltos de tamaño entre estados y con éxito/error distinguibles sin color. Controles de demo fuera de la tarjeta: entrada, escribiendo, tecla errónea, intento fallido, aprobado, liberado (3.º fallo), posposiciones (2 / 1 / sin), salida, y selector de texto.",
+  "artboards": [
+    {
+      "file": "01-solo-el-texto.html",
+      "title": "A · Solo el texto",
+      "tradeoff": "Mínima: el texto manda y el resto vive en los bordes del relleno (etiqueta «Teclado bloqueado» arriba a la izquierda, Posponer como texto subrayado abajo a la derecha). El intento aparece solo como segunda línea del entrenador desde el 2.º intento y el tiempo solo en los últimos 30 s. Éxito/error sin color: marca ✓/✕ dibujada junto al entrenador, borde punteado en intento fallido, letra errónea tachada dentro de un recuadro punteado. Es la más silenciosa y la que menos tapa el escritorio; a cambio, el límite de 3 minutos no se ve hasta el final y el botón Posponer es el menos evidente.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-cabecera-y-pie.html",
+      "title": "B · Cabecera y pie",
+      "tradeoff": "Enmarcada: cabecera fina con «Teclado bloqueado», tres casillas de intento y el logo; pie con Posponer (botón principal en acento) y una barra de tiempo siempre visible (rayada en los últimos 30 s, con cuenta). El estado se lee de un vistazo y el bloqueo nunca desaparece. Éxito/error sin color por forma: casilla llena = intento actual, ✕ = fallido, ✓ = aprobado; letra errónea como bloque macizo. Cuesta altura (+100 px sobre A, 330 px mínimo) y más bordes y cajas dentro de una tarjeta que el sistema quiere sobria; cambia el relleno interno del sistema (64 px solo en el cuerpo, 20 px en cabecera y pie).",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-papel-y-carro.html",
+      "title": "C · Papel y carro",
+      "tradeoff": "Metáfora de máquina de escribir: el texto sobre renglones de papel, un carro (triángulo) bajo la letra actual, la tecla errónea como una «x» tipeada encima con tirón del carro, intentos como números tipeados (el fallido tachado con x, el actual subrayado, el aprobado con ✓), y la respuesta del entrenador tipeada letra por letra (instantánea con movimiento reducido). El tiempo es una regla de 36 marcas que se acortan cada 5 s. Es la más expresiva y coherente con la tipografía; el costo es más elementos dibujados (+56 px de alto sobre A), la respuesta tarda ~1 s en completarse y la regla de tiempo, sin etiqueta, es la menos obvia.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "04-combinada.html",
+      "title": "D · Combinada",
+      "tradeoff": "A con lo que gustó de B y C: el diseño silencioso de A, la letra errónea como bloque macizo (B), texto tipeado letra por letra al entrar y en la respuesta del entrenador (C) y un guion actual que parpadea como un cursor real (fijo mientras se tipea, parpadea al parar). Costo: el texto tarda ~2 s en completarse al entrar (con opción «inmediato») y el parpadeo añade movimiento constante a una tarjeta pensada para ser silenciosa.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}
