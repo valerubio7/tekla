@@ -15,6 +15,7 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - S8: No automatic pause for fullscreen apps or meetings: "no directamente q queden fuera esas dos cosas".
 - S9: Stack: "C. Tauri"; tooling: "quiero usar bun para todo".
 - S10: Wrong key: "Te frena hasta que pongas la correcta" — the error is counted and the cursor does not advance until the correct character is typed; no Backspace.
+- S12 (coach messages, docs/product.md "Personalidad"): pass "96%. Bien."; fail "88%. No alcanza. Otra vez." / "Intento 2 de 3.". Short, dry, no emojis.
 - S11 (engine rules, from docs/product.md): pass with accuracy ≥ 95%; up to 3 attempts; after the 3rd failed attempt the exercise is released and the miss is logged. Accuracy = correct keystrokes / all text keystrokes. WPM = (characters of the text / 5) / minutes from the first to the last keystroke. A character produced with compose (ñ, á) counts as one character.
 
 ## Tasks
@@ -22,8 +23,8 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
 | T1 ✅ | Throwaway spike: Tauri layer-shell overlay with exclusive keyboard, compose input, idle events (spike/, not committed) | S1, S2, S4, S6, S9 | worker + manual check by user | — (spike, gitignored) |
-| T2 | Engine: accuracy, WPM, attempts, with bun tests (src/engine/, pure TypeScript) | S2, S10, S11 | worker | |
-| T3 | Exercise window with fixed texts | S1, S2 | pending | |
+| T2 ✅ | Engine: accuracy, WPM, attempts, with bun tests (src/engine/, pure TypeScript) | S2, S10, S11 | worker | 9c69eee |
+| T3 | Exercise window with fixed texts: Tauri app at repo root, overlay, engine-driven typing UI, coach messages (S12) | S1, S2, S4, S10, S11, S12 | worker | |
 | T4 | Scheduler: hourly, idle wait, postpone | S1, S2, S3, S8 | pending | |
 | T5 | Persistent state and keyboard detection | S4 | pending | |
 | T6 | Autostart and emergency exit | S1, S6 | pending | |
@@ -34,4 +35,6 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - L2: Product decisions recorded in docs/product.md (personality "Entrenador exigente", progress "Niveles o etapas", content ES/EN/code/terminal, name "Queda tekla").
 - L4: T1 spike verified by the user on Hyprland 0.57.2: "si funciono todo joya". Evidence: overlay covers the screen including the bar (needs set_exclusive_zone(-1)); exclusive keyboard blocks window/workspace switching AND Hyprland binds, so the emergency exit cannot be a Hyprland bind (docs/technical.md updated); ñ and á via compose appear correctly in the textarea (user-observed; event shape not captured in the log); idle: notifier v2, get_input_idle_notification, 3000 ms, IDLE/ACTIVE events logged; Escape exits. Crate pins: tauri 2.11.6, tauri-macros 2.6.3, gtk 0.18, gtk-layer-shell 0.8.2 (v0_6) — gtk-layer-shell blocks upgrading to Tauri >= 2.13 (gtk 0.19).
 - L5: User choice for wrong keys: "Te frena hasta que pongas la correcta".
+- L6: Slice boundary: commits faa9dd5 (docs) + 9c69eee (T2) = 562 authored lines; next slice starts at T3.
+- L7: spike/ deleted at the user's request ("no podes borrar la carpeta spike?"); its verified setup lives on in src-tauri/ (T3).
 - L3: Environment: Hyprland 0.57.2 (Lua config), layout us, kb_options omarchy:shift_caps_compose; user installed rust 1.100.1, webkit2gtk-4.1 2.54.3, gtk-layer-shell 0.10.1.
