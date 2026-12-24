@@ -125,6 +125,8 @@ Colores:
 
 - En Omarchy, tekla toma los colores del tema que se esté usando. Corrige los
   roles que no se lean o que cambien de significado (ver `design/system.md`).
+  El tema se lee al arrancar: si se cambia con tekla abierta, se aplica en el
+  próximo arranque. El logo de la tarjeta también toma el color del tema.
 - Fuera de Omarchy usa su paleta por defecto (`design/system.md`).
 - El usuario puede reemplazar cualquiera de los dos desde la configuración.
 

@@ -50,11 +50,15 @@ En Omarchy, la fuente de colores por defecto es el tema activo, no esta
 paleta. El nombre lo da `omarchy theme current` (en esta máquina: Matte Black)
 y los colores están en `colors.toml` del tema
 (`/usr/share/omarchy/themes/<tema>/` o `~/.config/omarchy/themes/<tema>/`).
-Esta paleta queda para sistemas sin Omarchy y como respaldo.
+Esta paleta queda para sistemas sin Omarchy y como respaldo. El tema se lee
+al arrancar tekla; un cambio de tema se aplica en el próximo arranque. El logo
+de la tarjeta usa `--accent`, así que también toma el color del tema.
 
 Rol → clave de `colors.toml`. Copiar el tema tal cual no alcanza: varios temas
 fallan contraste o cambian el significado (en Matte Black `green` es ámbar), así
-que tekla tiene que corregirlo (`design/palette/02-desde-tu-tema.html`).
+que tekla tiene que corregirlo. Resultado de la prueba con 8 temas: solo
+Gruvbox pasa todos los roles; en casi todos falla `--text-pending`, y en
+Vantablack rojo, verde y amarillo son grises.
 
 | Rol | Clave |
 |---|---|
