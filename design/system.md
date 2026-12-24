@@ -112,9 +112,9 @@ Ancho y alto se adaptan al texto (`width: fit-content`).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--card-opacity` | `0.5` | Opacidad de la tarjeta |
+| `--card-opacity` | `0.92` | Opacidad de la tarjeta. Era 0.5 en las maquetas; en la app real se veía demasiado transparente sobre un escritorio de verdad |
 | `--backdrop-dim` | `0` | Oscurecimiento del escritorio |
-| `--backdrop-blur` | `5px` | Desenfoque del escritorio; en la app real lo hace una layerrule de Hyprland |
+| `--backdrop-blur` | `5px` | Desenfoque del escritorio. En la app lo hace Hyprland: tekla aplica una layer_rule con `blur` y, mientras la tarjeta está visible, baja el desenfoque global a tamaño 3 y 1 pasada, alarga los fundidos de capa (entrada 700 ms, salida 500 ms) y restaura los valores del usuario al esconderla |
 
 ## Sombras
 
@@ -129,7 +129,7 @@ Ancho y alto se adaptan al texto (`width: fit-content`).
 | `--enter-duration` | `1000ms` | Entrada: baja desde el borde superior y se asienta en el centro |
 | `--enter-ease` | `cubic-bezier(.22,1.1,.36,1)` | "Resorte suave", leve rebote |
 | `--exit-duration` | `600ms` | Salida: vuelve a subir |
-| `--exit-ease` | `cubic-bezier(.5,0,.75,0)` | Acelera al salir |
+| `--exit-ease` | `cubic-bezier(.4,0,1,1)` | Acelera al salir, pero se mueve desde el principio (con `.5,0,.75,0` la tarjeta casi no se movía los primeros 400 ms y después desaparecía de golpe) |
 | `--error-flash` | `450ms ease-out` | Destello del borde en rojo ante una tecla equivocada |
 
 Con `prefers-reduced-motion: reduce`, la tarjeta aparece en su lugar sin

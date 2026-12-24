@@ -1,15 +1,90 @@
-html, body { margin: 0; height: 100%; background: #0b0b0b; color: #f2f2f2; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
-main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 0 8vw; text-align: center; }
-#attempt { font-size: 1.2rem; color: #9a9a9a; }
-#text { font-size: 2.6rem; line-height: 1.5; white-space: pre-wrap; max-width: 100%; }
-#text .done { color: #f2f2f2; }
-#text .cur { background: #f2f2f2; color: #0b0b0b; }
-#text .cur.err { background: #ff4d4d; color: #0b0b0b; }
-#text .rest { color: #6b6b6b; }
-#coach { font-size: 1.8rem; min-height: 5rem; color: #ffd24d; }
-#coach div { margin: 0.2rem 0; }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-display: block; src: url("./assets/fonts/CourierPrime-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-display: block; src: url("./assets/fonts/CourierPrime-Bold.ttf") format("truetype"); }
+
+/* Tokens from design/system.md. Colors are the default palette; they are only ever read through these variables. */
+:root {
+  --surface: #161616; --border: #4a4a4a; --text-typed: #f0f0f0; --text-pending: #5e5e5e;
+  --cursor: #a8bf8f; --error: #ff6370; --success: #a8bf8f; --coach: #d4d4d4; --secondary: #a8a8a8; --accent: #a8bf8f;
+  --font-typewriter: "Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
+  --text-exercise: 30px;
+  --card-padding: 104px 64px 56px; --card-min-width: 560px; --card-max-width: 1060px;
+  --card-radius: 0px; --card-border: 1px; --card-rule: 3px; --focus-ring: 3px; --focus-offset: 3px;
+  --card-opacity: 0.92;
+  --card-shadow: 0 40px 120px #000c, 0 0 0 1px #000;
+  --enter-duration: 1000ms; --enter-ease: cubic-bezier(.22, 1.1, .36, 1);
+  --exit-duration: 600ms; --exit-ease: cubic-bezier(.4, 0, 1, 1);
+  --error-flash: 450ms ease-out;
+}
+
+* { box-sizing: border-box; }
+/* The window is transparent: only the card is drawn. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Logo C helpers, copied from design/system.html: the K must be a stroke so the mask cuts it out of the stamp. */
+.g{fill:none;stroke:var(--kc,currentColor)}.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.logo { --ink: var(--accent); --edge: var(--secondary); }
+
+.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.card {
+  position: relative; width: fit-content; min-width: var(--card-min-width); max-width: var(--card-max-width);
+  padding: var(--card-padding); border: var(--card-border) solid var(--border); border-radius: var(--card-radius);
+  background: color-mix(in srgb, var(--surface) calc(var(--card-opacity) * 100%), transparent);
+  box-shadow: var(--card-shadow); font-family: var(--font-typewriter); color: var(--text-typed);
+  /* Parked above the top edge (the extra 200px hides the shadow). */
+  transform: translateY(calc(-50vh - 100% - 200px)); transition: transform var(--exit-duration) var(--exit-ease);
+}
+.stage.shown .card { transform: none; transition: transform var(--enter-duration) var(--enter-ease); }
+.stage.snap * { transition: none !important; }
+.rule { position: absolute; left: -1px; right: -1px; top: -1px; height: var(--card-rule); background: var(--accent); }
+.card-logo { position: absolute; top: 20px; right: 20px; color: var(--accent); }
+
+/* Exercise text: typed / current / pending. Pending glyphs not yet typed in stay invisible but keep their space. */
+.txt {
+  font-variant-ligatures: none; width: fit-content; max-width: 100%; margin: 0 auto; text-align: center;
+  font-size: var(--text-exercise); line-height: 1.5; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.txt .t { color: var(--text-typed); }
+.txt .p { color: var(--text-pending); }
+.txt .h, .ch { visibility: hidden; }
+.ch.on { visibility: visible; }
+.txt .c { color: var(--cursor); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; animation: caret 1060ms step-end infinite; }
+.txt.solid .c { animation: none; }
+/* Wrong key: the letter becomes a solid block (shape, not only color). */
+.txt .c.err { background: var(--error); color: var(--surface); text-decoration: none; }
+@keyframes caret { 0% { text-decoration-color: var(--cursor); } 50% { text-decoration-color: transparent; } }
+
+/* Coach: two reserved lines, so no state changes the card size. */
+.coach { margin: 16px 0 0; font-size: 18px; line-height: 27px; color: var(--coach); text-align: center; }
+.coach .l { display: block; height: 27px; white-space: nowrap; }
+.coach .l2 { color: var(--secondary); }
+.is-passed .coach .l1 { color: var(--success); }
+.mk { width: 18px; height: 18px; vertical-align: -3px; margin-right: 10px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+.mk.off { display: none; }
+
+/* Card state without color alone: dashed border for a failed attempt, drawn marks, coach text. */
+.is-error { border-color: var(--error); }
+.is-failed { border-color: var(--secondary); border-style: dashed; }
+.is-passed { border-color: var(--success); }
+@keyframes flash {
+  from { box-shadow: 0 0 0 8px color-mix(in srgb, var(--error) 60%, transparent), var(--card-shadow); }
+  to { box-shadow: var(--card-shadow); }
+}
+.flash { animation: flash var(--error-flash); }
+
+.post { position: absolute; right: 20px; bottom: 12px; min-height: 36px; padding: 6px 12px; background: none; border: 0; color: var(--secondary); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.post:hover { color: var(--text-typed); }
+.post[hidden] { display: none; }
+.tm { position: absolute; left: 20px; bottom: 12px; height: 36px; display: flex; align-items: center; font-size: 15px; color: var(--secondary); font-variant-numeric: tabular-nums; visibility: hidden; }
+
 /* Off-screen but focusable: it only receives the keystrokes. */
 #input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
-#postpone { font: inherit; font-size: 1.1rem; background: none; color: #9a9a9a; border: 1px solid #444; padding: 0.5rem 1.2rem; cursor: pointer; }
-#postpone:hover { color: #f2f2f2; border-color: #9a9a9a; }
-#postpone[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .stage.shown .card { transition: none !important; }
+  .card { transform: none; opacity: 0; }
+  .stage.shown .card { opacity: 1; }
+  .flash, .txt .c { animation: none; }
+}

@@ -5,6 +5,7 @@ import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session"
 import { createScheduler } from "./scheduler";
 import { parseState, serializeState, type State } from "./state";
 import { pickText } from "./texts";
+import { paletteFromTheme, paletteToCss, parseColorsToml } from "./theme";
 
 const $ = (id: string) => document.getElementById(id)!;
 const input = $("input") as HTMLTextAreaElement;
@@ -21,39 +22,113 @@ const span = (cls: string, s: string) => {
   return el;
 };
 
+const stage = $("stage");
+const card = $("card");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const VISIBLE_LIMIT_S = 180; // matches the Rust safety net
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
+let solidTimer: ReturnType<typeof setTimeout> | undefined;
 let flashError = false;
 let ended = false; // coach line of the final attempt is on screen; ignore further input
+let coachResult: "passed" | "failed" | null = null; // set while the coach line shows a finished attempt
+let revealed = Infinity; // exercise chars typed in so far; below the text length the input is ignored
+let revealTimer: ReturnType<typeof setInterval> | undefined;
+let revealWait: ReturnType<typeof setTimeout> | undefined;
+let coachTimer: ReturnType<typeof setInterval> | undefined;
+let coachKey = "";
+let shownAt = 0;
 
 function render(st: SessionState) {
   const chars = Array.from(st.text);
+  const typingIn = revealed < chars.length;
   $("text").replaceChildren(
-    span("done", chars.slice(0, st.cursor).join("")),
-    span(flashError ? "cur err" : "cur", chars[st.cursor] ?? ""),
-    span("rest", chars.slice(st.cursor + 1).join("")),
+    ...chars.map((c, i) => {
+      const cls = i < st.cursor ? "t" : i === st.cursor && !typingIn ? (flashError ? "c err" : "c") : "p";
+      return span(i >= revealed ? `${cls} h` : cls, c);
+    }),
   );
-  $("attempt").textContent = `Intento ${st.attempt} de ${MAX_ATTEMPTS}`;
+  card.classList.toggle("is-error", flashError);
+  card.classList.toggle("is-failed", coachResult === "failed");
+  card.classList.toggle("is-passed", coachResult === "passed");
+  const mk = $("mk");
+  mk.classList.toggle("off", coachResult === null);
+  $("mku").setAttribute("href", coachResult === "passed" ? "#ok" : "#no");
+}
+
+// The exercise text types itself in when the card enters: 450 ms pause, 30 ms steps, ~2 s in total.
+function typeIn() {
+  clearInterval(revealTimer);
+  clearTimeout(revealWait);
+  const len = Array.from(session.state.text).length;
+  if (reduce.matches) {
+    revealed = Infinity;
+    render(session.state);
+    return;
+  }
+  revealed = 0;
+  render(session.state);
+  const step = Math.ceil(len / 70);
+  revealWait = setTimeout(() => {
+    revealTimer = setInterval(() => {
+      revealed += step;
+      if (revealed >= len) {
+        revealed = Infinity;
+        clearInterval(revealTimer);
+      }
+      render(session.state);
+    }, 30);
+  }, 450);
+}
+
+// The coach reply is typed out letter by letter (34 ms; instant with reduced motion). Unchanged lines do not retype.
+function setCoach(a: string, b: string) {
+  const key = `${a}\n${b}`;
+  if (key === coachKey) return;
+  coachKey = key;
+  clearInterval(coachTimer);
+  const fill = (id: string, t: string) => {
+    $(id).replaceChildren(...Array.from(t).map((c) => span("ch", c)));
+    return Array.from($(id).children);
+  };
+  const all = [...fill("l1", a), ...fill("l2", b)];
+  $("sr").textContent = `${a} ${b}`.trim();
+  if (reduce.matches) return all.forEach((c) => c.classList.add("on"));
+  let n = 0;
+  coachTimer = setInterval(() => {
+    if (n >= all.length) return clearInterval(coachTimer);
+    all[n++]!.classList.add("on");
+  }, 34);
 }
 
 function feedChar(ch: string) {
-  if (ended) return;
+  if (ended || revealed !== Infinity) return;
   const before = session.state;
   const st = session.feed(ch, performance.now());
+  // The caret stays solid while typing and for 500 ms after each key.
+  $("text").classList.add("solid");
+  clearTimeout(solidTimer);
+  solidTimer = setTimeout(() => $("text").classList.remove("solid"), 500);
   if (st.results.length > before.results.length) {
     const lines = coach(st.results[st.results.length - 1]!, st);
-    $("coach").replaceChildren(...lines.map((l) => Object.assign(document.createElement("div"), { textContent: l })));
+    coachResult = st.outcome === "passed" ? "passed" : "failed";
+    setCoach(lines[0] ?? "", lines[1] ?? "");
     if (st.outcome !== null) {
       ended = true;
+      postponeBtn.hidden = true;
       setTimeout(finishExercise, 2000);
     }
   } else {
-    $("coach").replaceChildren();
+    coachResult = null;
+    setCoach("", st.attempt > 1 ? `Intento ${st.attempt} de ${MAX_ATTEMPTS}.` : "");
   }
-  // A wrong key (errors grew within the same attempt) briefly marks the current char.
+  // A wrong key (errors grew within the same attempt) marks the current char and flashes the border.
   flashError = st.attempt === before.attempt && st.errors > before.errors;
   if (flashError) {
     clearTimeout(errorTimer);
-    errorTimer = setTimeout(() => { flashError = false; render(session.state); }, 200);
+    card.classList.remove("flash");
+    void card.offsetWidth;
+    card.classList.add("flash");
+    errorTimer = setTimeout(() => { flashError = false; card.classList.remove("flash"); render(session.state); }, 450);
   }
   render(st);
 }
@@ -89,7 +164,21 @@ const save = () => {
   invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history }) }).catch((e) => dev(`save_state failed: ${e}`));
 };
 
+// Colors: the active Omarchy theme (corrected for contrast), read once at startup; otherwise the CSS defaults stay.
+async function applyTheme() {
+  try {
+    const toml = await invoke<string | null>("theme_colors");
+    if (toml === null) { dev("theme: not Omarchy, default palette"); return; }
+    const css = paletteToCss(paletteFromTheme(parseColorsToml(toml)));
+    for (const [name, value] of Object.entries(css)) document.documentElement.style.setProperty(name, value);
+    dev(`theme: ${JSON.stringify(css)}`);
+  } catch (e) {
+    dev(`theme_colors failed, default palette: ${e}`);
+  }
+}
+
 async function init() {
+  await applyTheme();
   const raw = await invoke<string | null>("load_state").catch((e) => {
     canSave = false;
     dev(`load_state failed, not saving this run: ${e}`);
@@ -134,28 +223,56 @@ function showExercise() {
   session = startSession(pickText(hasCompose));
   ended = false;
   flashError = false;
-  $("coach").replaceChildren();
+  coachResult = null;
+  coachKey = "";
+  revealed = 0; // input stays ignored until the text has typed itself in
+  setCoach("", "");
   const left = scheduler.postponesLeft;
   postponeBtn.hidden = left === 0;
   postponeBtn.textContent = `Posponer (quedan ${left})`;
+  // Park the card above the top edge without animating, then show the (transparent) window.
+  stage.classList.add("snap");
+  stage.classList.remove("shown");
   render(session.state);
   shown = true;
+  shownAt = Date.now();
   dev(`show postponesLeft=${left}`);
-  invoke("show_overlay").then(() => input.focus());
+  invoke("show_overlay").then(() => {
+    input.focus();
+    // Two frames so the window is mapped before the entrance starts.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!shown) return;
+      stage.classList.remove("snap");
+      void stage.offsetWidth;
+      stage.classList.add("shown");
+      typeIn();
+    }));
+  });
 }
+
+// Plays the exit (card goes back up) and resolves when it is over, so the window is hidden only afterwards.
+function closeCard(): Promise<void> {
+  clearInterval(revealTimer);
+  clearTimeout(revealWait);
+  stage.classList.remove("shown");
+  const ms = reduce.matches ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--exit-duration"));
+  return new Promise((done) => setTimeout(done, ms));
+}
+
+const closeOverlay = () => closeCard().then(() => invoke("hide_overlay"));
 
 function finishExercise() {
   if (!shown) return; // the Rust safety net may have hidden the overlay already
   shown = false;
   recordExercise();
-  invoke("hide_overlay");
+  closeOverlay();
 }
 
 postponeBtn.addEventListener("click", () => {
-  if (!shown || !scheduler.postpone(Date.now())) return;
+  if (!shown || ended || !scheduler.postpone(Date.now())) return;
   shown = false;
   save();
-  invoke("hide_overlay");
+  closeOverlay();
 });
 
 listen("idle", () => { idle = true; dev("idle"); });
@@ -165,9 +282,20 @@ listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;
   recordExercise();
+  // Rust already hid the window: no exit animation, just park the card for the next time.
+  clearInterval(revealTimer);
+  clearTimeout(revealWait);
+  stage.classList.add("snap");
+  stage.classList.remove("shown");
 });
 
 setInterval(() => {
+  if (shown) {
+    // Remaining time of the 3-minute visible limit, shown only in the last 30 s.
+    const left = Math.max(0, VISIBLE_LIMIT_S - Math.floor((Date.now() - shownAt) / 1000));
+    $("tm").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    $("tm").style.visibility = left <= 30 ? "visible" : "hidden";
+  }
   if (ready && !shown && idle && scheduler.isDue(Date.now())) showExercise();
 }, 1000);
 

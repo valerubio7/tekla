@@ -16,7 +16,8 @@
         "label": "main",
         "title": "tekla",
         "visible": false,
-        "decorations": false
+        "decorations": false,
+        "transparent": true
       }
     ],
     "security": {
