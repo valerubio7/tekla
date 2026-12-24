@@ -1,0 +1,55 @@
+import { describe, expect, test } from "bun:test";
+import { POSTPONE_MS, createScheduler } from "./scheduler";
+
+const MIN = 60_000;
+const T0 = 1_000_000;
+
+describe("scheduler", () => {
+  test("not due right after start", () => {
+    expect(createScheduler(T0).isDue(T0)).toBe(false);
+  });
+
+  test("exactly 60 min after start is due, 59:59 is not", () => {
+    const s = createScheduler(T0);
+    expect(s.isDue(T0 + 60 * MIN - 1000)).toBe(false);
+    expect(s.isDue(T0 + 60 * MIN)).toBe(true);
+  });
+
+  test("interval can be overridden", () => {
+    const s = createScheduler(T0, 20_000);
+    expect(s.isDue(T0 + 19_999)).toBe(false);
+    expect(s.isDue(T0 + 20_000)).toBe(true);
+  });
+
+  test("postpone hides for 15 min, exactly over is due again", () => {
+    const s = createScheduler(T0);
+    const due = T0 + 60 * MIN;
+    expect(s.postpone(due)).toBe(true);
+    expect(POSTPONE_MS).toBe(15 * MIN);
+    expect(s.isDue(due + 15 * MIN - 1)).toBe(false);
+    expect(s.isDue(due + 15 * MIN)).toBe(true);
+    expect(s.postponesLeft).toBe(1);
+  });
+
+  test("3rd postpone is rejected and leaves state unchanged", () => {
+    const s = createScheduler(T0);
+    const due = T0 + 60 * MIN;
+    expect(s.postpone(due)).toBe(true);
+    expect(s.postpone(due + 15 * MIN)).toBe(true);
+    expect(s.postponesLeft).toBe(0);
+    const later = due + 30 * MIN;
+    expect(s.postpone(later)).toBe(false);
+    expect(s.postponesLeft).toBe(0);
+    expect(s.isDue(later)).toBe(true); // postponed-until was not moved
+  });
+
+  test("finish restarts the interval and resets postpones", () => {
+    const s = createScheduler(T0);
+    const due = T0 + 60 * MIN;
+    s.postpone(due);
+    s.finish(due + 20 * MIN);
+    expect(s.postponesLeft).toBe(2);
+    expect(s.isDue(due + 20 * MIN + 60 * MIN - 1)).toBe(false);
+    expect(s.isDue(due + 20 * MIN + 60 * MIN)).toBe(true);
+  });
+});

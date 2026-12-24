@@ -16,6 +16,7 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - S9: Stack: "C. Tauri"; tooling: "quiero usar bun para todo".
 - S10: Wrong key: "Te frena hasta que pongas la correcta" — the error is counted and the cursor does not advance until the correct character is typed; no Backspace.
 - S12 (coach messages, docs/product.md "Personalidad"): pass "96%. Bien."; fail "88%. No alcanza. Otra vez." / "Intento 2 de 3.". Short, dry, no emojis.
+- S13 (scheduler, docs/product.md "Reglas de la interrupción" + docs/technical.md "Programador"): the app starts hidden and keeps running. An exercise is due when 60 min passed since the last finished exercise (passed or released) and any postpone period is over; it is shown only once the user is idle (3 s, ext-idle-notify v2 input idle). Postpone: up to 2 per exercise, each hides the overlay for 15 min; after 2 the postpone option disappears. Finishing an exercise hides the overlay (does not exit), resets postpones and restarts the 60 min. Compare timestamps (suspend-safe), not one long timer. In-memory only for now (T5 persists).
 - S11 (engine rules, from docs/product.md): pass with accuracy ≥ 95%; up to 3 attempts; after the 3rd failed attempt the exercise is released and the miss is logged. Accuracy = correct keystrokes / all text keystrokes. WPM = (characters of the text / 5) / minutes from the first to the last keystroke. A character produced with compose (ñ, á) counts as one character.
 
 ## Tasks
@@ -24,8 +25,8 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 |---|---|---|---|---|
 | T1 ✅ | Throwaway spike: Tauri layer-shell overlay with exclusive keyboard, compose input, idle events (spike/, not committed) | S1, S2, S4, S6, S9 | worker + manual check by user | — (spike, gitignored) |
 | T2 ✅ | Engine: accuracy, WPM, attempts, with bun tests (src/engine/, pure TypeScript) | S2, S10, S11 | worker | 9c69eee |
-| T3 | Exercise window with fixed texts: Tauri app at repo root, overlay, engine-driven typing UI, coach messages (S12) | S1, S2, S4, S10, S11, S12 | worker | |
-| T4 | Scheduler: hourly, idle wait, postpone | S1, S2, S3, S8 | pending | |
+| T3 ✅ | Exercise window with fixed texts: Tauri app at repo root, overlay, engine-driven typing UI, coach messages (S12) | S1, S2, S4, S10, S11, S12 | worker + parent fixes | 4889b33 |
+| T4 | Scheduler: hourly, idle wait, postpone; overlay hide/show instead of exit | S1, S2, S3, S8, S13 | worker | |
 | T5 | Persistent state and keyboard detection | S4 | pending | |
 | T6 | Autostart and emergency exit | S1, S6 | pending | |
 
@@ -37,4 +38,5 @@ Product: docs/product.md. Technical design: docs/technical.md. Read both before 
 - L5: User choice for wrong keys: "Te frena hasta que pongas la correcta".
 - L6: Slice boundary: commits faa9dd5 (docs) + 9c69eee (T2) = 562 authored lines; next slice starts at T3.
 - L7: spike/ deleted at the user's request ("no podes borrar la carpeta spike?"); its verified setup lives on in src-tauri/ (T3).
+- L8: T3 bug: "no me estaria funciibadi las letras c on compose". Root cause from the dev log: WebKitGTK ends compose with an EMPTY compositionend and delivers the result ("ñ") as insertText ~1 ms later; a 20 ms dedupe guard dropped it. Fix: feed only insertText outside composition. User: "listo ahora si funciona"; log shows 20 composed insertText events. Also fixed: coach percentage uses floor (+1e-9) so 94.6% never shows as the passing 95% (RED test first). Commit 4889b33; native assess reviewDue false.
 - L3: Environment: Hyprland 0.57.2 (Lua config), layout us, kb_options omarchy:shift_caps_compose; user installed rust 1.100.1, webkit2gtk-4.1 2.54.3, gtk-layer-shell 0.10.1.

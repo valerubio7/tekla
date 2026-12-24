@@ -10,3 +10,6 @@ main { height: 100%; display: flex; flex-direction: column; align-items: center;
 #coach div { margin: 0.2rem 0; }
 /* Off-screen but focusable: it only receives the keystrokes. */
 #input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+#postpone { font: inherit; font-size: 1.1rem; background: none; color: #9a9a9a; border: 1px solid #444; padding: 0.5rem 1.2rem; cursor: pointer; }
+#postpone:hover { color: #f2f2f2; border-color: #9a9a9a; }
+#postpone[hidden] { display: none; }
