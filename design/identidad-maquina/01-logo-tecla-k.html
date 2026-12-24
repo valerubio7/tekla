@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=1440">
+<title>tekla — 01 Logo: tecla con K</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#080d0a}
+body{width:1440px;height:900px;overflow:hidden;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif;color:#dfe6e1;padding:20px 40px}
+h1{font-size:18px;margin:0 0 2px}.sub{margin:0 0 12px;color:#9fb0a6;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dir{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dir header h2{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+.tag{display:inline-grid;place-items:center;width:22px;height:22px;background:#dfe6e1;color:#080d0a;font-weight:700;font-size:13px}
+.dir header p{margin:3px 0 0;font-size:12px;color:#9fb0a6;line-height:1.35;min-height:32px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cell{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.dk{background:#0f1a15;color:#e8e2d0}.lt{background:#efe8d6;color:#16241d}
+.dk.c{--edge:#aeb9b1;--es:transparent;--face:#2c6d52;--fs:transparent;--kc:#f1ead6;--hi:#7bb89c;--lo:#1b4636;--ink:#58b58a}
+.lt.c,.c.lt{--edge:#1d2b24;--es:transparent;--face:#2c6d52;--fs:transparent;--kc:#f1ead6;--hi:#7bb89c;--lo:#1b4636;--ink:#2c6d52}
+.mk.c{--ink:#58b58a;--edge:#58b58a;--es:transparent;--face:#2c6d52;--fs:transparent;--kc:#f1ead6;--hi:#7bb89c;--lo:#1b4636}
+.o{fill:var(--edge,none);stroke:var(--es,currentColor)}
+.f{fill:var(--face,none);stroke:var(--fs,currentColor)}
+.g{fill:none;stroke:var(--kc,currentColor)}
+.hi{fill:none;stroke:var(--hi,none)}.lo{fill:none;stroke:var(--lo,none)}
+.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.hero{height:204px}.lk{height:100px}.sizes{height:170px;align-items:flex-end;padding-bottom:6px;gap:14px}
+.mono{height:84px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+figcaption{font-size:10px;opacity:.7}
+.lockup{display:flex;align-items:center;gap:12px}
+.bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#16161e;color:#c0caf5;font-size:12.5px;border-bottom:1px solid #2a2e45}
+.bar .ws{display:flex;gap:4px}.bar .ws span{width:20px;text-align:center;color:#7f87b0}.bar .ws .on{background:#7aa2f7;color:#16161e;font-weight:700}
+.bar .tray{display:flex;gap:10px;align-items:center;color:#a9b1d6}.mk{display:inline-flex}
+.cap{margin:0;font-size:11px;color:#8c9e93}code{font-size:11px}
+.tr{margin:2px 0 0;font-size:12px;line-height:1.4;color:#c9d4cd}.tr b{color:#fff}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<!-- K: serifas de máquina de escribir, dibujada con trazos -->
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<symbol id="Kb" viewBox="0 0 60 72"><g class="g" stroke-width="12" stroke-linejoin="miter"><path d="M21 4V68M5 4H37M5 68H37M47 5L22 36M35 4H59M26 33L49 67M37 68H61"/></g></symbol>
+<!-- a · tecla redonda -->
+<symbol id="A" viewBox="0 0 100 100">
+ <circle class="o" cx="50" cy="50" r="46.5" stroke-width="5"/>
+ <circle class="f" cx="50" cy="50" r="35" stroke-width="3"/>
+ <path class="lo" d="M20 50A30 30 0 0 1 50 20" stroke-width="3.5"/>
+ <path class="hi" d="M80 50A30 30 0 0 1 50 80" stroke-width="3.5"/>
+ <use href="#K" x="32" y="28" width="36" height="43"/>
+</symbol>
+<symbol id="As" viewBox="0 0 100 100">
+ <circle class="o" cx="50" cy="50" r="44" stroke-width="10"/>
+ <use href="#Kb" x="26" y="22" width="48" height="58"/>
+</symbol>
+<!-- b · keycap cuadrado -->
+<symbol id="B" viewBox="0 0 100 100">
+ <rect class="o" x="5" y="5" width="90" height="90" stroke-width="5"/>
+ <polygon class="f" points="23,15 77,15 84,75 16,75" stroke-width="3" stroke-linejoin="miter"/>
+ <path class="hi" d="M13 84H87" stroke-width="3"/>
+ <use href="#K" x="31" y="22" width="38" height="46"/>
+</symbol>
+<symbol id="Bs" viewBox="0 0 100 100">
+ <rect class="o" x="6" y="6" width="88" height="88" stroke-width="11"/>
+ <use href="#Kb" x="25" y="20" width="50" height="60"/>
+</symbol>
+<!-- c · golpe de tinta: sello entintado con la K en negativo, borde irregular -->
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<mask id="mcs" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#Kb" x="16" y="13" width="56" height="67" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+<symbol id="Cs" viewBox="0 0 100 100">
+ <g transform="rotate(-3 50 50)"><rect class="bk" x="6" y="6" width="88" height="88" mask="url(#mcs)"/></g>
+</symbol>
+<!-- wordmark "tekla" dibujado con trazos, 5 celdas de 60 -->
+<symbol id="W" viewBox="0 0 300 80"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter">
+ <path d="M26 10V58Q26 70 38 70H48M10 30H42"/>
+ <path transform="translate(60 0)" d="M44 49C44 34 38 30 28 30C18 30 12 37 12 50C12 63 18 70 28 70C36 70 42 67 46 62M12 49H44"/>
+ <path transform="translate(120 0)" d="M20 6V70M8 7H30M8 70H34M46 30L21 53M36 30H56M28 46L48 70M38 70H58"/>
+ <path transform="translate(180 0)" d="M30 6V70M14 8H30M12 70H48"/>
+ <path transform="translate(240 0)" d="M14 38C18 31 24 30 31 30C41 30 45 35 45 44V70M45 70H58M45 51C32 50 13 52 13 61C13 68 19 71 27 71C37 71 45 66 45 59"/>
+</g></symbol>
+</defs></svg>
+<h1>Logo: una tecla con una K</h1>
+<p class="sub">Tres direcciones. Todas las letras (la K y “tekla”) están dibujadas como formas con serifas de máquina de escribir: no dependen de ninguna fuente instalada.</p>
+<main class="grid"><article class="dir" aria-labelledby="hA">
+<header><h2 id="hA"><span class="tag">a</span>Tecla redonda</h2><p>Tecla de máquina de escribir antigua: aro de metal, cara cóncava, K con serifas.</p></header>
+<div class="pair"><div class="dk c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg></div><div class="lt c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg></div></div>
+<div class="pair"><div class="dk c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div><div class="lt c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div></div>
+<div class="pair"><div class="dk c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#As"/></svg><figcaption>16 px</figcaption></figure></div><div class="lt c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#As"/></svg><figcaption>16 px</figcaption></figure></div></div>
+<div class="bar dk" role="img" aria-label="Barra superior de 34 px con el logo"><nav class="ws"><span>1</span><span class="on">2</span><span>3</span></nav><span class="clk">jue 24 dic 15:00</span><span class="tray"><span>vol 62%</span><span class="mk" style="color:#c0caf5"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#As"/></svg></span><span class="mk c"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#As"/></svg></span><span>bat 87%</span></span></div>
+<p class="cap">Barra de 34 px: una tinta (currentColor) y a color.</p>
+<div class="pair"><div class="dk cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div><div class="lt cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#A"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div></div>
+<p class="cap">Una sola tinta con <code>currentColor</code>, sobre oscuro y claro.</p>
+<p class="tr"><b>Costo.</b> Es la que más dice “máquina de escribir” y la más amable. Pero el detalle (aro, cara cóncava) se pierde a 16 px y queda un círculo con una K; un círculo es además el contorno más común de cualquier ícono de app.</p>
+</article><article class="dir" aria-labelledby="hB">
+<header><h2 id="hB"><span class="tag">b</span>Keycap cuadrado</h2><p>Tecla cuadrada de esquinas rectas, con la cara más chica y un borde frontal.</p></header>
+<div class="pair"><div class="dk c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg></div><div class="lt c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg></div></div>
+<div class="pair"><div class="dk c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div><div class="lt c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div></div>
+<div class="pair"><div class="dk c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Bs"/></svg><figcaption>16 px</figcaption></figure></div><div class="lt c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Bs"/></svg><figcaption>16 px</figcaption></figure></div></div>
+<div class="bar dk" role="img" aria-label="Barra superior de 34 px con el logo"><nav class="ws"><span>1</span><span class="on">2</span><span>3</span></nav><span class="clk">jue 24 dic 15:00</span><span class="tray"><span>vol 62%</span><span class="mk" style="color:#c0caf5"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Bs"/></svg></span><span class="mk c"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Bs"/></svg></span><span>bat 87%</span></span></div>
+<p class="cap">Barra de 34 px: una tinta (currentColor) y a color.</p>
+<div class="pair"><div class="dk cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div><div class="lt cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#B"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" ><use href="#W"/></svg></div></div></div>
+<p class="cap">Una sola tinta con <code>currentColor</code>, sobre oscuro y claro.</p>
+<p class="tr"><b>Costo.</b> Es la que mejor hace juego con la tarjeta (esquinas de 0 px) y la más legible en tamaño chico. Es también la más “teclado moderno” y la menos “máquina de escribir”: el espíritu antiguo lo pone solo la K.</p>
+</article><article class="dir" aria-labelledby="hC">
+<header><h2 id="hC"><span class="tag">c</span>Golpe de tinta</h2><p>Sello entintado con la K en negativo, borde irregular, apenas torcido, con una sombra de tecla.</p></header>
+<div class="pair"><div class="dk c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg></div><div class="lt c cell hero"><svg width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg></div></div>
+<div class="pair"><div class="dk c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div></div><div class="lt c cell lk"><div class="lockup"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><svg width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div></div></div>
+<div class="pair"><div class="dk c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Cs"/></svg><figcaption>16 px</figcaption></figure></div><div class="lt c cell sizes"><figure><svg width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><figcaption>128 px</figcaption></figure><figure><svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><figcaption>32 px</figcaption></figure><figure><svg width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Cs"/></svg><figcaption>16 px</figcaption></figure></div></div>
+<div class="bar dk" role="img" aria-label="Barra superior de 34 px con el logo"><nav class="ws"><span>1</span><span class="on">2</span><span>3</span></nav><span class="clk">jue 24 dic 15:00</span><span class="tray"><span>vol 62%</span><span class="mk" style="color:#c0caf5"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Cs"/></svg></span><span class="mk c"><svg width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#Cs"/></svg></span><span>bat 87%</span></span></div>
+<p class="cap">Barra de 34 px: una tinta (currentColor) y a color.</p>
+<div class="pair"><div class="dk cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div></div><div class="lt cell mono"><div class="lockup"><svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-label="Logo" ><use href="#C"/></svg><svg width="90" height="24" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div></div></div>
+<p class="cap">Una sola tinta con <code>currentColor</code>, sobre oscuro y claro.</p>
+<p class="tr"><b>Costo.</b> Es la más propia y la que más personalidad tiene: parece una tecla que acaba de golpear el papel. La irregularidad cuesta: es la que peor se reproduce a mano o en una sola tinta fina, y a 16 px es un bloque con una K recortada.</p>
+</article></main>
+</body></html>

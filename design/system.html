@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=1440">
+<title>tekla — Sistema visual</title>
+<style>
+:root{
+--surface:#161616;--border:#4a4a4a;--text-typed:#f0f0f0;--text-pending:#9a9a9a;--cursor:#a8bf8f;--error:#ff6370;--success:#a8bf8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#a8bf8f;
+--font-typewriter:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;
+--text-exercise:30px;
+--card-padding:56px 64px;--card-min-width:560px;--card-max-width:1060px;
+--card-radius:0px;--card-border:1px;--card-rule:3px;--focus-ring:3px;--focus-offset:3px;
+--card-opacity:0.5;--backdrop-dim:0;--backdrop-blur:5px;
+--card-shadow:0 40px 120px #000c,0 0 0 1px #000;
+--enter-duration:1000ms;--enter-ease:cubic-bezier(.22,1.1,.36,1);--exit-duration:600ms;--exit-ease:cubic-bezier(.5,0,.75,0);--error-flash:450ms ease-out;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface);color:var(--text-typed)}
+body{width:1440px;padding:48px;font-family:var(--font-typewriter);font-size:15px;line-height:1.5}
+h1{font-size:var(--text-exercise);line-height:1.5;margin:0}
+h2{font-size:20px;margin:0 0 8px;font-weight:700}
+.lead,.note{color:var(--text-pending);margin:0 0 24px;max-width:90ch}
+.note{margin:12px 0 0;font-size:13px}
+section{border-top:1px solid var(--border);padding:32px 0}
+code{font-family:inherit;color:var(--text-typed)}
+.head{display:flex;align-items:center;gap:16px;padding-bottom:24px}
+.head .logo{color:var(--accent)}
+.head p{margin:0;color:var(--text-pending)}
+.swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.sw{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);padding:12px;font-size:13px}
+.sw span:last-child{color:var(--text-pending)}
+.sw b{font-weight:700}
+.chip{display:block;height:56px;border:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{color:var(--text-pending);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.sample{border:1px solid var(--border);padding:32px;text-align:center;font-size:var(--text-exercise);line-height:1.5;text-wrap:balance}
+.t{color:var(--text-typed)}.p{color:var(--text-pending)}
+.cur{color:var(--cursor);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.bar{height:20px;border:1px solid var(--text-pending);margin:6px 0 16px}
+.pad{display:inline-block;border:1px solid var(--text-pending);padding:56px 64px}
+.pad span{display:block;border:1px dashed var(--text-pending);padding:4px 12px;font-size:13px;color:var(--text-pending)}
+.box{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.demo{width:200px;height:80px;border:var(--card-border) solid var(--border);border-top:var(--card-rule) solid var(--accent);border-radius:var(--card-radius);padding:8px;font-size:12px;color:var(--text-pending)}
+.focus{display:inline-block;padding:10px 20px;border:1px solid var(--border);margin:6px}
+.desk{background:#1a1b26;padding:40px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+.blurdemo{position:relative;width:320px;height:160px;overflow:hidden;background:repeating-linear-gradient(90deg,#1a1b26 0 16px,var(--border) 16px 20px)}
+.blurdemo i{position:absolute;inset:40px;border:var(--card-border) solid var(--border);background:color-mix(in srgb,var(--surface) calc(var(--card-opacity)*100%),transparent);backdrop-filter:blur(var(--backdrop-blur))}
+.stagecol{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-pending);font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:40px 32px;width:100%}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+figcaption{font-size:13px;color:var(--text-pending)}figcaption b{color:var(--text-typed);margin-right:8px;font-size:15px}
+.card{position:relative;width:fit-content;min-width:var(--card-min-width);max-width:var(--card-max-width);padding:var(--card-padding);border:var(--card-border) solid var(--border);border-radius:var(--card-radius);background:color-mix(in srgb,var(--surface) calc(var(--card-opacity)*100%),transparent);backdrop-filter:blur(var(--backdrop-blur));box-shadow:var(--card-shadow);text-align:center;margin:0 auto}
+.card .rule{position:absolute;left:-1px;right:-1px;top:-1px;height:var(--card-rule);background:var(--accent)}
+.card-logo{position:absolute;top:20px;right:20px;color:var(--accent)}
+.ex{margin:0;font-size:var(--text-exercise);line-height:1.5;text-wrap:balance;white-space:pre-wrap}
+.meta{margin:16px 0 0;font-size:14px;color:var(--secondary)}
+.coach{margin:8px 0 0;font-size:18px;color:var(--coach)}.coach.ok{color:var(--success)}
+.is-error{border-color:var(--error)}.is-error .cur{color:var(--error)}
+.is-failed{border-color:var(--secondary)}
+.is-passed{border-color:var(--success)}
+.btn{font:inherit;background:var(--accent);color:var(--surface);border:0;padding:10px 20px;cursor:pointer;font-weight:700}
+.btn:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:var(--focus-ring) solid var(--accent);outline-offset:var(--focus-offset)}
+.stage{position:relative;height:440px;overflow:hidden;background:#1a1b26;display:flex;align-items:center;justify-content:center}
+.stage .card{margin:0}
+.motion{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.curves{display:flex;gap:24px;margin-top:16px}.curves figure{gap:4px}
+.curves svg{border:1px solid var(--border)}
+#status{color:var(--text-pending);margin-left:12px;font-size:13px}
+/* Logo C helpers, copied from identidad-maquina/01-logo-tecla-k.html: the K must be a stroke so the mask cuts it out of the stamp. */
+.g{fill:none;stroke:var(--kc,currentColor)}.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.logo{--ink:var(--accent);--edge:var(--secondary)}
+/* Logo board: dark = system surface; light = paper background (proposed, see system.md). */
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.lg>div{display:flex;align-items:center;justify-content:center;gap:24px;min-height:120px;padding:24px}
+.lg .on-dark{background:var(--surface);color:var(--text-typed)}
+.lg .on-light{background:#f1ead6;color:#14160c;--ink:#566b40;--edge:#14160c}
+.lg figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}.lg figcaption{font-size:12px;color:inherit;opacity:.8}
+.lg .wm{color:inherit}
+.lgbar{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 16px;margin-top:16px;background:#1a1b26;color:var(--text-typed);font-size:14px}
+.lgbar .tray{display:flex;align-items:center;gap:12px}
+.cap{margin:6px 0 0;font-size:13px;color:var(--secondary)}
+/* .logo sets color and --ink to the accent on the svg itself, so the single-ink cells must override it there. */
+.lg .mono .logo{color:inherit;--ink:currentColor;--edge:currentColor}
+.lg .on-dark.mono{color:var(--text-typed)}.lg .on-light.mono{color:#14160c}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+<symbol id="Kb" viewBox="0 0 60 72"><g class="g" stroke-width="12" stroke-linejoin="miter"><path d="M21 4V68M5 4H37M5 68H37M47 5L22 36M35 4H59M26 33L49 67M37 68H61"/></g></symbol>
+<mask id="mcs" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#Kb" x="16" y="13" width="56" height="67" style="--kc:#000;color:#000"/></mask>
+<symbol id="Cs" viewBox="0 0 100 100">
+ <g transform="rotate(-3 50 50)"><rect class="bk" x="6" y="6" width="88" height="88" mask="url(#mcs)"/></g>
+</symbol>
+<symbol id="W" viewBox="0 0 300 80"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter">
+ <path d="M26 10V58Q26 70 38 70H48M10 30H42"/>
+ <path transform="translate(60 0)" d="M44 49C44 34 38 30 28 30C18 30 12 37 12 50C12 63 18 70 28 70C36 70 42 67 46 62M12 49H44"/>
+ <path transform="translate(120 0)" d="M20 6V70M8 7H30M8 70H34M46 30L21 53M36 30H56M28 46L48 70M38 70H58"/>
+ <path transform="translate(180 0)" d="M30 6V70M14 8H30M12 70H48"/>
+ <path transform="translate(240 0)" d="M14 38C18 31 24 30 31 30C41 30 45 35 45 44V70M45 70H58M45 51C32 50 13 52 13 61C13 68 19 71 27 71C37 71 45 66 45 59"/>
+</g></symbol>
+</defs></svg>
+<header class="head"><svg class="logo" width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg><div><h1>tekla — Sistema visual</h1><p>v0 · tokens de <code>design/system.md</code>, sin valores propios. Texto de la tarjeta en máquina de escribir.</p></div></header>
+
+<main>
+<section aria-labelledby="lo"><h2 id="lo">Logo</h2>
+<p class="lead">Dirección C, "golpe de tinta": sello entintado con la K en negativo, borde irregular, apenas torcido, con una sombra de tecla. Tinta en <code>--accent</code> sobre oscuro; sobre papel, salvia oscura <code>#566b40</code> (propuesta).</p>
+<div class="lg"><div class="on-dark"><svg class="logo" width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg></div><div class="on-light"><svg class="logo" width="150" height="150" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg></div></div>
+<p class="cap">Símbolo.</p>
+<div class="lg"><div class="on-dark"><svg class="logo" width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><svg class="wm" width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div><div class="on-light"><svg class="logo" width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><svg class="wm" width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div></div>
+<p class="cap">Logo con el nombre "tekla" (dibujado con trazos, no depende de la fuente).</p>
+<div class="lg"><div class="on-dark"><figure><svg class="logo" width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><figcaption>128 px</figcaption></figure><figure><svg class="logo" width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><figcaption>32 px</figcaption></figure><figure><svg class="logo" width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#Cs"/></svg><figcaption>16 px</figcaption></figure></div><div class="on-light"><figure><svg class="logo" width="128" height="128" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><figcaption>128 px</figcaption></figure><figure><svg class="logo" width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><figcaption>32 px</figcaption></figure><figure><svg class="logo" width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#Cs"/></svg><figcaption>16 px</figcaption></figure></div></div>
+<p class="cap">Tamaños. A 16 px se usa la versión simplificada (K más gruesa, sin sombra ni gotas).</p>
+<div class="lg"><div class="on-dark mono"><svg class="logo" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><div style="display:flex;align-items:center;gap:16px"><svg class="logo" width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><svg class="wm" width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div><svg class="logo" width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#Cs"/></svg></div><div class="on-light mono"><svg class="logo" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><div style="display:flex;align-items:center;gap:16px"><svg class="logo" width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg><svg class="wm" width="120" height="32" viewBox="0 0 300 80" role="img" aria-label="tekla" style="filter:url(#ink)"><use href="#W"/></svg></div><svg class="logo" width="16" height="16" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#Cs"/></svg></div></div>
+<p class="cap">Una sola tinta: blanco sobre oscuro y negro sobre claro. Para usos sin color (impresión, monocromo, íconos del sistema).</p>
+<div class="lgbar" role="img" aria-label="Barra superior de 34 px con el logo"><span>1 2 3</span><span>jue 24 dic 15:00</span><span class="tray"><span>vol 62%</span><svg class="logo" width="22" height="22" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#Cs"/></svg><span>bat 87%</span></span></div>
+<p class="cap">En la barra de 34 px.</p>
+</section>
+<section aria-labelledby="c"><h2 id="c">Colores</h2><p class="lead">Roles semánticos, no valores fijos. <code>--cursor</code>, <code>--success</code> y <code>--accent</code> comparten valor. El verde salvia es un detalle: nunca rellena superficies grandes.</p>
+<ul class="swatches"><li class="sw"><span class="chip" style="background:var(--surface)"></span><code>--surface</code><b>#161616</b><span>Fondo de la tarjeta (se aplica al 50% de opacidad)</span></li><li class="sw"><span class="chip" style="background:var(--border)"></span><code>--border</code><b>#4a4a4a</b><span>Borde de la tarjeta</span></li><li class="sw"><span class="chip" style="background:var(--text-typed)"></span><code>--text-typed</code><b>#f0f0f0</b><span>Texto ya escrito</span></li><li class="sw"><span class="chip" style="background:var(--text-pending)"></span><code>--text-pending</code><b>#9a9a9a</b><span>Texto que falta escribir</span></li><li class="sw"><span class="chip" style="background:var(--cursor)"></span><code>--cursor</code><b>#a8bf8f</b><span>Letra actual (igual al acento)</span></li><li class="sw"><span class="chip" style="background:var(--error)"></span><code>--error</code><b>#ff6370</b><span>Tecla equivocada</span></li><li class="sw"><span class="chip" style="background:var(--success)"></span><code>--success</code><b>#a8bf8f</b><span>Aprobado (igual al acento)</span></li><li class="sw"><span class="chip" style="background:var(--coach)"></span><code>--coach</code><b>#d4d4d4</b><span>Línea del entrenador</span></li><li class="sw"><span class="chip" style="background:var(--secondary)"></span><code>--secondary</code><b>#a8a8a8</b><span>Contador de intentos, etiquetas</span></li><li class="sw"><span class="chip" style="background:var(--accent)"></span><code>--accent</code><b>#a8bf8f</b><span>Foco, botón principal, filete superior, logo</span></li></ul></section>
+
+<section aria-labelledby="ty"><h2 id="ty">Tipografía</h2>
+<p class="lead"><code>--font-typewriter</code>: <code>"Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace</code>. Todo el texto de la tarjeta.</p>
+<div class="two"><div class="sample" aria-label="Muestra del ejercicio"><span class="t">git s</span><span class="cur">t</span><span class="p">atus --short --branch</span></div>
+<table><tr><th>Token</th><th>Valor</th><th>Uso</th></tr>
+<tr><td><code>--text-exercise</code></td><td>30px / line-height 1.5</td><td>Texto del ejercicio</td></tr>
+<tr><td>Alineación</td><td>centrado, <code>text-wrap: balance</code></td><td>También con varias líneas</td></tr>
+<tr><td>Letra actual</td><td>subrayado 3px, separado 6px</td><td>Color <code>--cursor</code></td></tr></table></div>
+<p class="note">En la app real la fuente se incluye en el programa (candidata: Courier Prime, OFL). Aquí se usa la pila instalada.</p></section>
+
+<section aria-labelledby="sp"><h2 id="sp">Espaciado y tamaño de la tarjeta</h2>
+<p class="lead">Ancho y alto se adaptan al texto (<code>width: fit-content</code>). Barras a escala 1:1.</p>
+<div><code>--card-min-width</code> 560px<div class="bar" style="width:560px"></div><code>--card-max-width</code> 1060px — después el texto baja de línea<div class="bar" style="width:1060px"></div></div>
+<code>--card-padding</code> 56px 64px (vertical / horizontal)<br><br><div class="pad"><span>contenido</span></div></section>
+
+<section aria-labelledby="bo"><h2 id="bo">Bordes y radio</h2>
+<div class="box"><div class="demo">borde 1px, filete 3px, radio 0px</div>
+<table style="width:auto"><tr><td><code>--card-radius</code></td><td>0px (configurable por el usuario)</td></tr><tr><td><code>--card-border</code></td><td>1px</td></tr><tr><td><code>--card-rule</code></td><td>3px, filete superior en acento</td></tr><tr><td><code>--focus-ring</code></td><td>3px, desplazamiento 3px, en acento</td></tr></table>
+<div><span class="focus" tabindex="0">Elemento enfocable (usa Tab)</span></div></div></section>
+
+<section aria-labelledby="su"><h2 id="su">Superficie, fondo y sombra</h2>
+<table style="margin-bottom:24px"><tr><td><code>--card-opacity</code></td><td>0.5</td></tr><tr><td><code>--backdrop-dim</code></td><td>0 (el escritorio no se oscurece)</td></tr><tr><td><code>--backdrop-blur</code></td><td>5px (en la app real, layerrule de Hyprland)</td></tr><tr><td><code>--card-shadow</code></td><td><code>0 40px 120px #000c, 0 0 0 1px #000</code></td></tr></table>
+<div class="desk"><div class="stagecol"><div class="blurdemo" role="img" aria-label="Superficie al 50% con desenfoque de 5px sobre franjas"><i></i></div>Superficie al 50% + desenfoque 5px</div>
+<div class="stagecol"><div class="card" style="min-width:0;padding:32px 40px"><div class="rule"></div><p class="ex" style="font-size:18px">Sombra de la tarjeta</p></div>--card-shadow</div></div>
+<p class="note">Escritorio de referencia <code>#1a1b26</code> (el de la medición de contraste de <code>system.md</code>); no es un token.</p></section>
+
+<section aria-labelledby="mo"><h2 id="mo">Movimiento</h2>
+<div class="motion"><div>
+<table><tr><th>Token</th><th>Valor</th><th>Uso</th></tr>
+<tr><td><code>--enter-duration</code></td><td>1000ms</td><td>Entrada: baja desde el borde superior y se asienta en el centro</td></tr>
+<tr><td><code>--enter-ease</code></td><td>cubic-bezier(.22,1.1,.36,1)</td><td>"Resorte suave", leve rebote</td></tr>
+<tr><td><code>--exit-duration</code></td><td>600ms</td><td>Salida: vuelve a subir</td></tr>
+<tr><td><code>--exit-ease</code></td><td>cubic-bezier(.5,0,.75,0)</td><td>Acelera al salir</td></tr>
+<tr><td><code>--error-flash</code></td><td>450ms ease-out</td><td>Destello del borde en rojo ante una tecla equivocada</td></tr></table>
+<div class="curves">
+<figure><svg width="120" height="140" viewBox="-10 -20 120 140" role="img" aria-label="Curva de entrada"><path d="M0 100H100V0" fill="none" stroke="var(--border)"/><path d="M0 100C22 -10 36 0 100 0" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><figcaption>entrada</figcaption></figure>
+<figure><svg width="120" height="140" viewBox="-10 -20 120 140" role="img" aria-label="Curva de salida"><path d="M0 100H100V0" fill="none" stroke="var(--border)"/><path d="M0 100C50 100 75 25 100 0" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><figcaption>salida</figcaption></figure></div>
+<p class="note">Con <code>prefers-reduced-motion: reduce</code> la tarjeta aparece en su lugar sin recorrido y el destello de error no se anima.</p>
+<p style="margin-top:16px"><button class="btn" id="play" type="button">Reproducir</button><span id="status" role="status"></span></p></div>
+<div class="stage" id="stage"><div class="card " id="stage-card"><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+<p class="ex"><span class="t">git s</span><span class="cur">t</span><span class="p">atus</span></p>
+<p class="meta">Intento 1 de 3</p><p class="coach "></p></div></div></div></section>
+
+<section aria-labelledby="co"><h2 id="co">Componentes</h2>
+<p class="lead"><b>Tarjeta del ejercicio</b>: superficie al 50%, borde neutro, filete superior en acento, logo C de 44px en la esquina superior derecha. El estado nunca depende solo del color: lo acompaña el texto del entrenador.</p>
+<div class="desk" style="padding:40px 32px"><div class="cards">
+<figure><figcaption><b>Escribiendo</b> <span>letra actual en <code>--cursor</code></span></figcaption><div class="card "><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+<p class="ex"><span class="t">git s</span><span class="cur">t</span><span class="p">atus</span></p>
+<p class="meta">Intento 1 de 3</p><p class="coach "></p></div></figure>
+<figure><figcaption><b>Error</b> <span>borde y letra en <code>--error</code>, con destello de 450ms</span></figcaption><div class="card is-error"><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+<p class="ex"><span class="t">git s</span><span class="cur">t</span><span class="p">atus</span></p>
+<p class="meta">Intento 1 de 3</p><p class="coach "></p></div></figure>
+<figure><figcaption><b>Intento fallido</b> <span>borde en <code>--secondary</code></span></figcaption><div class="card is-failed"><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+<p class="ex"><span class="t">git s</span><span class="cur">t</span><span class="p">atus</span></p>
+<p class="meta">Intento 1 de 3</p><p class="coach ">88%. No alcanza. Otra vez.</p></div></figure>
+<figure><figcaption><b>Aprobado</b> <span>borde y entrenador en <code>--success</code></span></figcaption><div class="card is-passed"><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+<p class="ex"><span class="t">git status</span><span class="cur"></span><span class="p"></span></p>
+<p class="meta">Intento 2 de 3</p><p class="coach ok">96%. Bien.</p></div></figure></div></div></section>
+
+
+</main>
+
+<script>
+(function(){
+var css=getComputedStyle(document.documentElement);
+function tok(n){return css.getPropertyValue(n).trim();}
+var enterMs=parseFloat(tok('--enter-duration')),enterEase=tok('--enter-ease');
+var exitMs=parseFloat(tok('--exit-duration')),exitEase=tok('--exit-ease');
+var flash=tok('--error-flash').split(' '),flashMs=parseFloat(flash[0]),flashEase=flash[1];
+var btn=document.getElementById('play'),st=document.getElementById('status'),stage=document.getElementById('stage'),card=document.getElementById('stage-card');
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+btn.addEventListener('click',async function(){
+ btn.disabled=true;
+ var away=-(stage.clientHeight/2+card.offsetHeight/2);
+ if(reduce.matches){
+  st.textContent='Movimiento reducido: aparece en su lugar';
+  card.style.visibility='hidden';await wait(400);card.style.visibility='visible';await wait(1200);
+ }else{
+  st.textContent='Entrada '+enterMs+'ms · '+enterEase;
+  await card.animate([{transform:'translateY('+away+'px)'},{transform:'translateY(0)'}],{duration:enterMs,easing:enterEase}).finished;
+  await wait(600);
+  st.textContent='Destello de error '+flashMs+'ms '+flashEase;
+  await card.animate([{borderColor:tok('--error')},{borderColor:tok('--border')}],{duration:flashMs,easing:flashEase}).finished;
+  await wait(400);
+  st.textContent='Salida '+exitMs+'ms · '+exitEase;
+  var out=card.animate([{transform:'translateY(0)'},{transform:'translateY('+away+'px)'}],{duration:exitMs,easing:exitEase,fill:'forwards'});
+  await out.finished;await wait(400);out.cancel();
+ }
+ st.textContent='';btn.disabled=false;
+});
+})();
+</script>
+</body></html>

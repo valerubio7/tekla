@@ -1,0 +1,27 @@
+{
+  "title": "Identidad de máquina de escribir",
+  "brief": "Nueva dirección de identidad para tekla tras rechazar la paleta y el logo anteriores: verde como color, tipografía de máquina de escribir y un logo que es una tecla con una K (de te-K-la). Logo en 3 direcciones (1440×900) y 3 paletas verdes sobre la tarjeta decidida con contraste WCAG en vivo (1920×1080).",
+  "artboards": [
+    {
+      "file": "01-logo-tecla-k.html",
+      "title": "Logo: una tecla con una K",
+      "tradeoff": "Tres teclas: redonda de metal (la más evocadora, el detalle se pierde a 16 px), keycap cuadrado (la más legible y la que mejor casa con la tarjeta de 0 px, la menos máquina de escribir) y golpe de tinta (la más propia, la más difícil de reproducir en una tinta fina). K y wordmark 'tekla' dibujados como formas con serifas, sin depender de fuentes instaladas; el texto de la app usa Courier Prime → IBM Plex Mono → Courier New → Liberation Mono, y en esta máquina no hay tipografía de máquina de escribir real instalada (ttf-ibm-plex está en los repos; Courier Prime, OFL, se podría empaquetar).",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-paleta-verde.html",
+      "title": "Paleta verde",
+      "tradeoff": "A carrocería oscura con papel crema (verde presente, pasa en escritorio oscuro), B tinta verde sobre casi negro (la más sobria, pasa en oscuro), C papel claro con tinta olivo (única que pasa en escritorio claro). Ninguna sirve en ambos escritorios: una tarjeta al 50% toma el tono de lo que tiene detrás. Aprobado y error van en tonos lejos del verde de identidad.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-oscura-detalle-verde.html",
+      "title": "Oscura con detalle verde",
+      "tradeoff": "Tarjeta neutra y oscura con el verde sólo como detalle (cursor, foco, filete, logo C): la más discreta y la que menos pelea con el escritorio oscuro, pero al 50% sobre un escritorio claro el fondo se vuelve gris medio y el texto no pasa; el aprobado reutiliza el acento verde (verde = bien) a costa de distinguirse del error sólo por tono y texto.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

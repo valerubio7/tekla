@@ -119,6 +119,17 @@ No se encontró ningún producto que combine ejercicios impuestos, un currículu
 progresivo y un diseño contra la recaída. Los datos de las alternativas salen de
 sus propias páginas, no de haberlas probado.
 
+## Configuración
+
+La app tiene un panel de configuración para la apariencia. Ajustes definidos
+hasta ahora:
+
+- Radio de esquina de la tarjeta del ejercicio. Por defecto 0 px (esquinas
+  rectas).
+
+Las reglas del entrenamiento (precisión mínima, intentos, posposiciones,
+frecuencia) no se configuran: ver "Fuera del alcance".
+
 ## Fuera del alcance (a propósito)
 
 - Capturar lo que se tipea fuera de los ejercicios de la app. Un keylogger de

@@ -1,0 +1,148 @@
+# tekla — Sistema visual
+
+Estado: v0. Sistema inicial definido por el usuario a partir de las maquetas;
+no hay todavía código de producción que lo use (la app actual usa
+`src/styles.css` con valores provisorios).
+
+Fuentes de cada decisión:
+
+- Tarjeta y movimiento: `design/floating-exercise/04-desde-arriba-al-centro.html`
+- Paleta y tipografía: `design/identidad-maquina/03-oscura-detalle-verde.html`
+  (superficie "Grafito neutro", acento "Salvia olivo")
+- Logo: `design/identidad-maquina/01-logo-tecla-k.html`, dirección C
+  ("Golpe de tinta"), en el color del acento
+
+## Principios
+
+- La tarjeta es neutra y oscura. El verde salvia es solo un detalle: nunca
+  rellena superficies grandes.
+- Los colores son roles, no valores fijos: la app puede tomarlos de esta paleta
+  por defecto, del tema de Omarchy del usuario o de su configuración
+  (`docs/product.md`, "Configuración").
+- El estado nunca depende solo del color: siempre lo acompaña el texto del
+  entrenador.
+
+## Colores
+
+Paleta por defecto (roles semánticos).
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--surface` | `#161616` | Fondo de la tarjeta (se aplica al 50% de opacidad) |
+| `--border` | `#4a4a4a` | Borde de la tarjeta |
+| `--text-typed` | `#f0f0f0` | Texto ya escrito |
+| `--text-pending` | `#9a9a9a` | Texto que falta escribir |
+| `--cursor` | `#a8bf8f` | Letra actual (igual al acento) |
+| `--error` | `#ff6370` | Tecla equivocada |
+| `--success` | `#a8bf8f` | Aprobado (igual al acento) |
+| `--coach` | `#d4d4d4` | Línea del entrenador |
+| `--secondary` | `#a8a8a8` | Contador de intentos, etiquetas |
+| `--accent` | `#a8bf8f` | Foco, botón principal, filete superior, logo |
+
+Contraste medido contra el fondo efectivo (la tarjeta al 50% sobre un
+escritorio oscuro `#1a1b26`): todos los roles pasan WCAG AA. Sobre un
+escritorio claro (`#f5f5f5`) no pasa ninguno; es una limitación de la opacidad
+del 50%, pendiente de resolver antes de publicar.
+
+### Correspondencia con temas de Omarchy
+
+Rol → clave de `colors.toml`. Copiar el tema tal cual no alcanza: varios temas
+fallan contraste o cambian el significado (en Matte Black `green` es ámbar), así
+que tekla tiene que corregirlo (`design/palette/02-desde-tu-tema.html`).
+
+| Rol | Clave |
+|---|---|
+| `--surface` | `background` |
+| `--border` | `muted` |
+| `--text-typed` | `foreground` |
+| `--text-pending` | `dark_foreground` |
+| `--cursor`, `--accent` | `accent` |
+| `--error` | `red` |
+| `--success` | `green` |
+| `--coach` | `yellow` |
+| `--secondary` | `light_foreground` |
+
+## Tipografía
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--font-typewriter` | `"Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace` | Todo el texto de la tarjeta |
+| `--text-exercise` | `30px` / `line-height: 1.5` | Texto del ejercicio |
+
+Las líneas del ejercicio van centradas, también con varias líneas, con
+reparto parejo (`text-wrap: balance`).
+
+En la app real la fuente se incluye en el programa (candidata: Courier Prime,
+licencia OFL), para no depender de lo instalado.
+
+## Espaciado y tamaño de la tarjeta
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--card-padding` | `56px 64px` | Relleno interno |
+| `--card-min-width` | `560px` | Ancho mínimo |
+| `--card-max-width` | `1060px` | Ancho máximo; después el texto baja de línea |
+
+Ancho y alto se adaptan al texto (`width: fit-content`).
+
+## Bordes y radio
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--card-radius` | `0px` | Esquinas de la tarjeta; configurable por el usuario |
+| `--card-border` | `1px` | Borde de la tarjeta |
+| `--card-rule` | `3px` | Filete superior en el color del acento |
+| `--focus-ring` | `3px`, desplazamiento `3px` | Foco visible en el color del acento |
+
+## Superficie y fondo
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--card-opacity` | `0.5` | Opacidad de la tarjeta |
+| `--backdrop-dim` | `0` | Oscurecimiento del escritorio |
+| `--backdrop-blur` | `5px` | Desenfoque del escritorio; en la app real lo hace una layerrule de Hyprland |
+
+## Sombras
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--card-shadow` | `0 40px 120px #000c, 0 0 0 1px #000` | Sombra de la tarjeta |
+
+## Movimiento
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--enter-duration` | `1000ms` | Entrada: baja desde el borde superior y se asienta en el centro |
+| `--enter-ease` | `cubic-bezier(.22,1.1,.36,1)` | "Resorte suave", leve rebote |
+| `--exit-duration` | `600ms` | Salida: vuelve a subir |
+| `--exit-ease` | `cubic-bezier(.5,0,.75,0)` | Acelera al salir |
+| `--error-flash` | `450ms ease-out` | Destello del borde en rojo ante una tecla equivocada |
+
+Con `prefers-reduced-motion: reduce`, la tarjeta aparece en su lugar sin
+recorrido y el destello de error no se anima.
+
+## Componentes
+
+- **Tarjeta del ejercicio**: superficie al 50%, borde neutro, filete superior
+  en acento, logo C de 44px en la esquina superior derecha.
+- **Letra actual**: color del acento, subrayado de 3px separado 6px.
+- **Estados de la tarjeta**: error → borde y letra actual en `--error` con
+  destello; intento fallido → borde `--secondary`; aprobado → borde y línea del
+  entrenador en `--success`.
+- **Logo**: dirección C, "golpe de tinta" (sello con la K recortada), dibujado
+  como SVG con `currentColor`, en el color del acento.
+  - Piezas: símbolo; logo con el nombre "tekla" (dibujado con trazos, no
+    depende de la fuente); versión simplificada para 16 px (K más gruesa, sin
+    sombra ni gotas).
+  - Sobre oscuro: tinta `--accent` (`#a8bf8f`), contorno `--secondary`.
+  - Sobre papel claro (`#f1ead6`): tinta salvia oscura `#566b40` (contraste
+    4,9:1), contorno `#14160c`. Propuesta, pendiente de confirmar.
+  - Una sola tinta (sin color): blanco `#f0f0f0` sobre oscuro y negro
+    `#14160c` sobre claro, para impresión, monocromo e íconos del sistema.
+
+## Pendiente
+
+- Diseño del interior de la tarjeta (intento, entrenador, posponer, señal de
+  bloqueo).
+- Legibilidad sobre escritorios claros con la tarjeta al 50%.
+- Reforzar aprobado y error con una señal que no sea solo el color.

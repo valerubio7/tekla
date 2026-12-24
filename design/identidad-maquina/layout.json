@@ -1,0 +1,21 @@
+{
+  "arrangement": "free",
+  "positions": {
+    "system": {
+      "x": 4174,
+      "y": 0
+    },
+    "01-logo-tecla-k.html": {
+      "x": 263,
+      "y": 221
+    },
+    "02-paleta-verde.html": {
+      "x": 2174,
+      "y": 152
+    },
+    "03-oscura-detalle-verde.html": {
+      "x": 5694,
+      "y": 0
+    }
+  }
+}

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>tekla — 03 Oscura con detalle verde</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif;color:#f2f2f2}
+button,input,select{font:inherit}
+button{cursor:pointer}
+/* Escritorio Hyprland simulado (el de 04-desde-arriba-al-centro), recoloreable por variables. */
+.desk{--bg:#1a1b26;--bar:#16161e;--line:#3b4261;--sep:#2a2e45;--tx:#c0caf5;--dim:#7f87b0;--tray:#a9b1d6;
+  --wall:radial-gradient(1200px 700px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(1000px 800px at 90% 100%,#1f3a3a,transparent 70%),#15161e;
+  --k:#bb9af7;--f:#7aa2f7;--s:#9ece6a;--c:#6b739c;--n:#ff9e64;--g:#9ece6a;--y:#e0af68;--r:#f7768e;--p:#7dcfff;--d:#8089b3;--acc:#7aa2f7;--acctx:#16161e;
+  position:absolute;inset:0;background:var(--wall);color:var(--tx)}
+.topbar{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bar);color:var(--tx);font-size:14px;border-bottom:1px solid var(--sep)}
+.ws{display:flex;gap:6px}.ws span{width:24px;text-align:center;border-radius:5px;color:var(--dim)}.ws .on{background:var(--acc);color:var(--acctx);font-weight:700}
+.tray{display:flex;gap:18px;color:var(--tray)}
+.tile{position:absolute;background:var(--bg);border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.tile.active{border-color:var(--acc)}
+.tt{height:26px;line-height:26px;padding:0 12px;font-size:13px;color:var(--tray);background:var(--bar);border-bottom:1px solid var(--sep)}
+.tile pre{margin:0;padding:10px 14px;font:15px/22px ui-monospace,"DejaVu Sans Mono",monospace;color:var(--tx);white-space:pre-wrap}
+.ed{left:10px;top:44px;width:1100px;height:1026px}.t1{left:1120px;top:44px;width:790px;height:600px}.t2{left:1120px;top:654px;width:790px;height:416px}
+.ln{display:inline-block;width:34px;color:var(--c)}
+.desk .k{color:var(--k)}.desk .f{color:var(--f)}.desk .s{color:var(--s)}.desk .c{color:var(--c)}.desk .n{color:var(--n)}.desk .g{color:var(--g)}.desk .y{color:var(--y)}.desk .r{color:var(--r)}.desk .p{color:var(--p)}.desk .d{color:var(--d)}
+.cursor{background:var(--tx)}
+
+/* Roles semánticos: todo el color de la tarjeta sale de estas variables. */
+.stage{--tw:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;--surface:#161616;--border:#4a4a4a;--typed:#f0f0f0;--pending:#9a9a9a;--cursor:#6bff8f;--error:#ff6370;--success:#6bff8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#6bff8f;--on-accent:#000;
+  position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none}
+.backdrop{position:absolute;inset:0;backdrop-filter:blur(5px) saturate(.8);-webkit-backdrop-filter:blur(5px) saturate(.8)}
+.card{font-family:var(--tw);position:relative;pointer-events:auto;width:fit-content;min-width:560px;max-width:1060px;padding:56px 64px;
+  background:color-mix(in srgb,var(--surface) 50%,transparent);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:0;
+  box-shadow:0 40px 120px #000c,0 0 0 1px #000}
+.logo{position:absolute;top:16px;right:16px;width:44px;height:44px;--ink:var(--accent);--edge:var(--secondary);--kc:#000}
+.sec{margin:0 0 20px;text-align:center;font-size:18px;letter-spacing:.04em;color:var(--secondary)}
+.txt{width:fit-content;margin:0 auto;text-align:center;font-size:30px;line-height:1.5;color:var(--pending);text-wrap:balance;overflow-wrap:anywhere}
+.ty{color:var(--typed)}
+.cur{color:var(--cursor);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.coach{margin:24px 0 0;text-align:center;font-size:26px;font-weight:600;line-height:1.4;min-height:1.4em}
+.coach:empty{display:none}
+.acts{display:none;gap:12px;justify-content:center;margin-top:28px}
+.acts button{font-size:18px;padding:10px 22px;min-height:44px;border-radius:0;border:1px solid var(--border);background:transparent;color:var(--typed)}
+.acts .main{border:2px solid var(--accent);font-weight:700}
+.card :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[data-state=error] .card{border-color:var(--error);animation:flash .45s ease-out}
+[data-state=error] .cur{color:var(--error)}
+[data-state=failed] .card{border-color:var(--secondary)}
+[data-state=failed] .coach{color:var(--coach)}
+[data-state=passed] .card{border-color:var(--success)}
+[data-state=passed] .coach{color:var(--success)}
+[data-state=failed] .acts,[data-state=passed] .acts{display:flex}
+[data-state=passed] .acts .skip{display:none}
+@keyframes flash{from{box-shadow:0 40px 120px #000c,0 0 0 1px #000,0 0 0 10px var(--error)}}
+@media (prefers-reduced-motion:reduce){[data-state=error] .card{animation:none}}
+
+/* Paneles de demo (no son parte de la app): colores fijos, independientes de la paleta. */
+.pnl{position:absolute;top:48px;bottom:16px;z-index:1000;overflow:auto;background:#000000f2;border:1px solid #666;border-radius:12px;padding:12px 14px;font-size:14px;color:#f2f2f2}
+.pnl.l{left:16px;width:400px}.pnl.r{right:16px;width:430px}
+.pnl h1{font-size:15px;margin:0 0 4px;color:#ffd24d}
+.pnl h2{font-size:13px;font-weight:600;margin:14px 0 6px;color:#ffd24d}
+.pnl p{margin:0 0 8px;color:#cfcfcf;line-height:1.4}
+.pnl small{color:#aaa}
+.pnl :focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
+.pnl button,.pnl select{background:#222;color:#f2f2f2;border:1px solid #888;border-radius:8px;padding:6px 10px;min-height:36px;font-size:14px}
+.pnl button:hover{background:#333}
+.pnl button[aria-pressed=true]{background:#ffd24d;color:#111;border-color:#ffd24d;font-weight:700}
+.pnl select{width:100%}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+fieldset{border:1px solid #444;border-radius:8px;margin:0 0 8px;padding:6px 10px 8px}
+legend{padding:0 6px;color:#ffd24d;font-size:13px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 0;min-height:32px}
+.opt input{accent-color:#ffd24d;margin:3px 0 0;width:18px;height:18px;flex:none}
+.opt span{display:block}.opt b{display:block;font-weight:600}
+.status{min-height:1.2em;color:#8be28b;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+caption{text-align:left;color:#cfcfcf;padding-bottom:6px;line-height:1.4}
+th{text-align:left;font-weight:500;color:#aaa;padding:4px 6px}
+td{padding:5px 6px;border-top:1px solid #333;vertical-align:middle}
+td.h{font:12px ui-monospace,"DejaVu Sans Mono",monospace;color:#ddd}
+tr.hot td:nth-child(2){font-weight:700}
+.sw{display:block;width:26px;height:26px;border:1px solid #999;border-radius:4px}
+input.sw{padding:0;background:none;width:36px;height:30px;cursor:pointer}
+.src{display:block;font-weight:400;color:#aaa;font-size:11px}
+.ok{color:#8be28b}.bad{color:#ff9a9a;font-weight:700}
+.effbox{display:flex;gap:8px;align-items:center;margin:0 0 10px;padding:8px;border:1px solid #444;border-radius:8px;line-height:1.35}
+.effbox .sw{flex:none}
+</style>
+</head>
+<body>
+
+<div class="desk" id="desk" aria-hidden="true" inert>
+  <header class="topbar">
+    <nav class="ws"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></nav>
+    <div class="clock">jue 24 dic &nbsp; 15:00</div>
+    <div class="tray"><span>vol 62%</span><span>wifi</span><span>bat 87%</span></div>
+  </header>
+  <section class="tile ed active"><div class="tt">nvim — src/main.ts</div><pre><span class="ln"> 1</span><span class="c">// Hora de tipear: dispara el ejercicio cuando el teclado está quieto.</span>
+<span class="ln"> 2</span><span class="k">import</span> { invoke } <span class="k">from</span> <span class="s">"@tauri-apps/api/core"</span>;
+<span class="ln"> 3</span><span class="k">import</span> { listen } <span class="k">from</span> <span class="s">"@tauri-apps/api/event"</span>;
+<span class="ln"> 4</span>
+<span class="ln"> 5</span><span class="k">const</span> TARGET = <span class="n">0.95</span>;
+<span class="ln"> 6</span><span class="k">const</span> MAX_ATTEMPTS = <span class="n">3</span>;
+<span class="ln"> 7</span>
+<span class="ln"> 8</span><span class="k">type</span> Session = {
+<span class="ln"> 9</span>  text: <span class="k">string</span>;
+<span class="ln">10</span>  pos: <span class="k">number</span>;
+<span class="ln">11</span>  errors: <span class="k">number</span>;
+<span class="ln">12</span>  attempt: <span class="k">number</span>;
+<span class="ln">13</span>};
+<span class="ln">14</span>
+<span class="ln">15</span><span class="k">function</span> <span class="f">accuracy</span>(s: Session): <span class="k">number</span> {
+<span class="ln">16</span>  <span class="k">const</span> typed = s.pos + s.errors;
+<span class="ln">17</span>  <span class="k">return</span> typed === <span class="n">0</span> ? <span class="n">1</span> : s.pos / typed;
+<span class="ln">18</span>}
+<span class="ln">19</span>
+<span class="ln">20</span><span class="k">async function</span> <span class="f">finish</span>(s: Session) {
+<span class="ln">21</span>  <span class="k">const</span> acc = <span class="f">accuracy</span>(s);
+<span class="ln">22</span>  <span class="k">if</span> (acc >= TARGET) {
+<span class="ln">23</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_passed"</span>, { acc });
+<span class="ln">24</span>    <span class="k">return</span>;
+<span class="ln">25</span>  }
+<span class="ln">26</span>  <span class="k">if</span> (s.attempt >= MAX_ATTEMPTS) {
+<span class="ln">27</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_failed"</span>, { acc });
+<span class="ln">28</span>    <span class="k">return</span>;
+<span class="ln">29</span>  }
+<span class="ln">30</span>  <span class="f">retry</span>(s.attempt + <span class="n">1</span>);
+<span class="ln">31</span>}
+<span class="ln">32</span>
+<span class="ln">33</span><span class="f">listen</span>(<span class="s">"tick"</span>, () => {
+<span class="ln">34</span>  <span class="k">if</span> (<span class="f">idleSeconds</span>() > <span class="n">8</span>) <span class="f">invoke</span>(<span class="s">"show_exercise"</span>);
+<span class="ln">35</span>});
+<span class="ln">36</span>
+<span class="ln">37</span><span class="c">// TODO: guardar la velocidad (ppm) junto con la precisión.</span>
+<span class="ln">38</span><span class="k">export</span> { accuracy, finish };
+<span class="ln">39</span></pre></section>
+  <section class="tile t1"><div class="tt">ghostty — bun run tauri dev</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> bun run tauri dev
+<span class="d">$ tauri dev</span>
+<span class="d">    Running BeforeDevCommand (`bun run dev`)</span>
+  <span class="g">VITE</span> v6.0.3  ready in <b>412 ms</b>
+  <span class="g">➜</span>  Local:   http://localhost:1420/
+<span class="d">    Info Watching /home/valerubio7/Projects/tekla/src-tauri for changes...</span>
+<span class="y">   Compiling</span> tekla v0.1.0 (/home/valerubio7/Projects/tekla/src-tauri)
+<span class="y">   Compiling</span> tauri-plugin-layer-shell v0.1.2
+<span class="g">    Finished</span> `dev` profile [unoptimized + debuginfo] in 6.81s
+<span class="d">     Running `target/debug/tekla`</span>
+[tekla] hyprland layout detected: us (compose: caps:shift_caps_toggle)
+[tekla] next interruption in 00:00:00
+[tekla] keyboard idle for 8s, opening exercise
+[tekla] surface: layer=overlay, keyboard_interactivity=exclusive</pre></section>
+  <section class="tile t2"><div class="tt">ghostty — ~/Projects/tekla</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> git status -sb
+## main...origin/main
+ <span class="y">M</span> src/main.ts
+ <span class="y">M</span> src/styles.css
+<span class="r">??</span> design/
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> git log --oneline -4
+<span class="y">a41c9e2</span> stop-on-error: el cursor no avanza
+<span class="y">7be03d1</span> coach: textos de intento fallido
+<span class="y">2f8d6aa</span> posponer hasta 2 veces
+<span class="y">c90b1e4</span> primer ejercicio en pantalla completa
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> <span class="cursor"> </span></pre></section>
+</div>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+</defs></svg>
+<main class="stage" id="stage" data-state="typing">
+  <div class="backdrop"></div>
+  <section class="card" role="dialog" aria-modal="true" aria-label="Ejercicio de tipeo">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="tekla"><use href="#C"/></svg>
+    <p class="sec" id="att">Intento 1 de 3</p>
+    <p class="txt" id="txt"></p>
+    <p class="coach" id="coach" role="status" aria-live="polite"></p>
+    <div class="acts">
+      <button type="button" class="main" id="again">Otra vez</button>
+      <button type="button" class="skip">Posponer (quedan 2)</button>
+    </div>
+  </section>
+</main>
+
+<aside class="pnl l" aria-label="Controles de la demo (no forman parte de la app)">
+  <h1>03 · Oscura con detalle verde</h1>
+  <p>Tarjeta neutra y oscura, sin matiz verde. El verde aparece sólo como detalle: cursor, anillo de foco y botón, filete superior, el logo C y, al aprobar, la línea del coach. Tipografía de máquina de escribir (<small>Courier Prime → IBM Plex Mono → Courier New → Liberation Mono</small>).</p>
+  <fieldset><legend>Superficie neutra</legend><div id="surfs"></div></fieldset>
+  <fieldset><legend>Acento verde</legend><div id="accs"></div></fieldset>
+  <h2>Estado de la tarjeta</h2>
+  <div class="btns" id="states" role="group" aria-label="Estado de la tarjeta">
+    <button type="button" data-st="typing" aria-pressed="true">Tipeando</button>
+    <button type="button" data-st="error" aria-pressed="false">Tecla errónea</button>
+    <button type="button" data-st="failed" aria-pressed="false">Intento fallido</button>
+    <button type="button" data-st="passed" aria-pressed="false">Aprobado</button>
+  </div>
+  <p style="margin-top:6px"><small>“Tecla errónea” es el destello: en la app dura una fracción de segundo; acá queda fijo para juzgarlo.</small></p>
+  <h2><label for="bd">Qué hay detrás de la tarjeta</label></h2>
+  <select id="bd"></select>
+  <p style="margin-top:6px"><small>La tarjeta tiene 50% de opacidad: el contraste real se mide contra la mezcla de su superficie con lo que hay detrás.</small></p>
+  <h2>Copiar</h2>
+  <button type="button" id="copy">Copiar como prompt</button>
+  <p class="status" id="copied" role="status" aria-live="polite"></p>
+</aside>
+
+<aside class="pnl r" aria-label="Roles y contraste">
+  <p id="dist" style="margin:0 0 10px;line-height:1.4"></p>
+  <div class="effbox"><span class="sw" id="effsw"></span><span id="eff"></span></div>
+  <table id="tbl">
+    <caption id="cap"></caption>
+    <thead><tr><th scope="col">Color</th><th scope="col">Rol</th><th scope="col">Valor</th><th scope="col">Contraste</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</aside>
+<script>
+var $=function(i){return document.getElementById(i)};
+function rgb(h){return [1,3,5].map(function(i){return parseInt(h.slice(i,i+2),16)})}
+function hex(a){return '#'+a.map(function(v){return Math.round(v).toString(16).padStart(2,'0')}).join('')}
+function mix(a,b,t){var x=rgb(a),y=rgb(b);return hex(x.map(function(v,i){return v*t+y[i]*(1-t)}))}
+function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+
+var ROLES=[
+  ['surface','Superficie de la tarjeta'],['border','Borde de la tarjeta'],['typed','Texto tipeado'],['pending','Texto pendiente'],
+  ['cursor','Carácter actual'],['error','Error (tecla errónea)'],['success','Aprobado'],['coach','Línea del coach'],
+  ['secondary','Texto secundario'],['accent','Acento (foco, botón)']];
+// Umbral mínimo por rol. Pendiente: 3:1 porque a 30 px es texto grande (≥24 px); el resto de texto, 4.5:1; el acento es un elemento gráfico, 3:1.
+var TH={typed:4.5,pending:3,cursor:4.5,error:4.5,success:4.5,coach:4.5,secondary:4.5,accent:3};
+var HOT={typed:1,pending:1,cursor:1};
+var TEXT='El niño comió una manzana en el jardín.',POS=18;
+var COACH={failed:'88%. No alcanza. Otra vez.',passed:'96%. Bien.'};
+var R={},ADJ={},deskBg='#1a1b26',st='typing',bdChange=function(){},
+  srcText=function(){return ''},editable=false,onPick=function(){};
+
+var DESKS={
+  dark:{bg:'#1a1b26',bar:'#16161e',line:'#3b4261',sep:'#2a2e45',tx:'#c0caf5',dim:'#7f87b0',tray:'#a9b1d6',
+    wall:'radial-gradient(1200px 700px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(1000px 800px at 90% 100%,#1f3a3a,transparent 70%),#15161e',
+    k:'#bb9af7',f:'#7aa2f7',s:'#9ece6a',c:'#6b739c',n:'#ff9e64',g:'#9ece6a',y:'#e0af68',r:'#f7768e',p:'#7dcfff',d:'#8089b3',acc:'#7aa2f7',acctx:'#16161e'},
+  light:{bg:'#f5f5f5',bar:'#e4e4e4',line:'#bdbdbd',sep:'#cfcfcf',tx:'#2a2a2a',dim:'#6a6a6a',tray:'#555555',wall:'#d8d8d8',
+    k:'#8839ef',f:'#1e66f5',s:'#40a02b',c:'#8a8d9a',n:'#fe640b',g:'#40a02b',y:'#df8e1d',r:'#d20f39',p:'#04a5e5',d:'#6c6f85',acc:'#1e66f5',acctx:'#ffffff'}
+};
+function applyDesk(s){var d=$('desk').style;for(var k in s)d.setProperty('--'+k,s[k]);deskBg=s.bg.toLowerCase()}
+
+function eff(){return mix(R.surface,deskBg,.5)}
+function judge(role){var q=ratio(R[role],eff()),n=TH[role];
+  var t=q.toFixed(1)+':1 ';
+  if(q<n)return '<span class="bad">'+t+'✕ falla (mín. '+n+')</span>';
+  if(role==='pending'&&q<4.5)return '<span class="ok">'+t+'✓ texto grande</span>';
+  return '<span class="ok">'+t+'✓</span>'}
+
+function buildTable(){
+  var tb=document.querySelector('#tbl tbody');tb.textContent='';
+  ROLES.forEach(function(r){
+    var tr=document.createElement('tr'),id=r[0];if(HOT[id])tr.className='hot';tr.dataset.role=id;
+    var a=document.createElement('td'),sw;
+    if(editable){sw=document.createElement('input');sw.type='color';sw.setAttribute('aria-label','Color de '+r[1]);
+      sw.addEventListener('input',function(){onPick(id,sw.value)})}
+    else{sw=document.createElement('span')}
+    sw.className='sw';a.appendChild(sw);
+    var b=document.createElement('td');b.innerHTML=r[1]+'<span class="src"></span>';
+    var c=document.createElement('td');c.className='h';
+    var d=document.createElement('td');
+    tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tr.appendChild(d);tb.appendChild(tr)});
+}
+function paint(){
+  var stage=$('stage'),s=stage.style;
+  ROLES.forEach(function(r){s.setProperty('--'+r[0],R[r[0]])});
+  s.setProperty('--on-accent',ratio('#000000',R.accent)>=ratio('#ffffff',R.accent)?'#000000':'#ffffff');
+  stage.dataset.state=st;
+  var done=st==='failed'||st==='passed',p=done?TEXT.length:POS,t=$('txt');t.textContent='';
+  [['ty',TEXT.slice(0,p)],['cur',done?'':TEXT.charAt(p)],['pe',TEXT.slice(p+(done?0:1))]].forEach(function(x){
+    var e=document.createElement('span');if(x[0]!=='pe')e.className=x[0];e.textContent=x[1];t.appendChild(e)});
+  $('coach').textContent=COACH[st]||'';
+  $('again').textContent=st==='passed'?'Seguir':'Otra vez';
+  Array.prototype.forEach.call(document.querySelectorAll('#states button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.st===st))});
+  var e=eff();$('effsw').style.background=e;
+  $('eff').innerHTML='Fondo efectivo de la tarjeta: <b>'+e+'</b><br><small>superficie '+R.surface+' al 50% sobre '+deskBg+'</small>';
+  distLine();$('cap').textContent='Texto: mín. 4.5:1 (pendiente 3:1: a 30 px es texto grande). Acento: 3:1. Medido contra el fondo efectivo.';
+  Array.prototype.forEach.call(document.querySelectorAll('#tbl tbody tr'),function(tr){
+    var id=tr.dataset.role,sw=tr.firstChild.firstChild;
+    if(editable)sw.value=R[id];else sw.style.background=R[id];
+    var k=srcText(id);tr.querySelector('.src').textContent=(k?k:'')+(ADJ[id]?' · ajustado':'');
+    tr.children[2].textContent=R[id];
+    tr.children[3].innerHTML=id==='surface'?'<small>→ '+e+'</small>':id==='border'?'<small>decorativo</small>':judge(id)});
+}
+function hue(h){var c=rgb(h).map(function(v){return v/255}),M=Math.max.apply(0,c),m=Math.min.apply(0,c),d=M-m,H;if(!d)return 0;
+  H=M===c[0]?((c[1]-c[2])/d)%6:M===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return (H*60+360)%360}
+function dh(a,b){var d=Math.abs(hue(a)-hue(b));return Math.round(d>180?360-d:d)}
+// El error debe leerse distinto del verde del acento: ≥ 90° de tono. El aprobado es el acento mismo (decisión de diseño).
+function distLine(){var e=dh(R.error,R.accent);
+  $('dist').innerHTML='<small>Error vs. acento verde: '+e+'° de tono '+(e>=90?'<span class=ok>✓</span>':'<span class=bad>✕</span>')+' · aprobado = acento</small>'}
+function copyText(t){
+  var msg=$('copied');
+  function ok(){msg.textContent='Copiado.'}
+  function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy')?ok():(msg.textContent='No se pudo copiar.')}catch(e){msg.textContent='No se pudo copiar.'}
+    document.body.removeChild(a)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+function roleList(){return ROLES.map(function(r){return r[0]+' '+R[r[0]]}).join(', ')}
+function ratios(){return ['typed','pending','cursor'].map(function(r){return r+' '+ratio(R[r],eff()).toFixed(1)+':1'}).join(', ')}
+Array.prototype.forEach.call(document.querySelectorAll('#states button'),function(b){
+  b.addEventListener('click',function(){st=b.dataset.st;paint()})});
+$('bd').addEventListener('change',function(){bdChange($('bd').value)});
+var SURFS=[
+ {id:'G',name:'Grafito neutro',desc:'#161616 con borde #4a4a4a: R=G=B, sin matiz.',surface:'#161616',border:'#4a4a4a'},
+ {id:'W',name:'Negro apenas cálido',desc:'#1b1917 con borde #4b4846: un grado de calor, sigue siendo neutro.',surface:'#1b1917',border:'#4b4846'}];
+var ACCS=[
+ {id:'F',name:'Fósforo',desc:'#6bff8f: verde brillante de monitor.',c:'#6bff8f'},
+ {id:'E',name:'Esmeralda de carrocería',desc:'#1fb37d: más profundo y azulado.',c:'#1fb37d'},
+ {id:'S',name:'Salvia olivo',desc:'#a8bf8f: apagado, casi gris.',c:'#a8bf8f'}];
+var NEUTRAL={typed:'#f0f0f0',pending:'#9a9a9a',error:'#ff6370',coach:'#d4d4d4',secondary:'#a8a8a8'};
+var sf=SURFS[0],ac=ACCS[0];
+function setR(){R=Object.assign({},NEUTRAL,{surface:sf.surface,border:sf.border,accent:ac.c,cursor:ac.c,success:ac.c});paint()}
+function radios(box,list,name,cur,set){list.forEach(function(p){
+  var l=document.createElement('label');l.className='opt';
+  l.innerHTML='<input type="radio" name="'+name+'" value="'+p.id+'"'+(p===cur?' checked':'')+'><span><b>'+p.name+'</b><small>'+p.desc+'</small></span>';
+  l.firstChild.addEventListener('change',function(){set(p);setR()});box.appendChild(l)})}
+radios($('surfs'),SURFS,'sf',sf,function(p){sf=p});
+radios($('accs'),ACCS,'ac',ac,function(p){ac=p});
+$('bd').innerHTML='<option value="dark">Editor oscuro (#1a1b26)</option><option value="light">Editor claro (#f5f5f5)</option>';
+bdChange=function(v){applyDesk(DESKS[v]);paint()};
+$('copy').addEventListener('click',function(){
+  copyText('Usá la tarjeta "oscura con detalle verde" para el ejercicio de tekla: superficie neutra "'+sf.name+'" (tarjeta de 50% de opacidad, esquinas rectas, desenfoque de 5px), acento verde "'+ac.name+'" ('+ac.c+') y tipografía de máquina de escribir (font-family: "Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace). El verde va sólo en detalles: cursor, anillo de foco, borde del botón principal, filete superior de 3px y el logo C (golpe de tinta) chico en una esquina; el aprobado reutiliza el acento. Roles semánticos: '+roleList()+
+    '. Contraste medido contra el fondo efectivo '+eff()+' (superficie al 50% sobre '+deskBg+'): '+ratios()+
+    '. Mínimos: texto 4.5:1, texto pendiente 3:1 (30 px), acento 3:1. El error ('+R.error+') difiere '+dh(R.error,R.accent)+'° de tono del acento. Los colores salen de roles, nunca de valores sueltos en el componente.')});
+buildTable();setR();
+</script>
+</body>
+</html>
