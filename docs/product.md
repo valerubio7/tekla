@@ -121,6 +121,13 @@ sus propias páginas, no de haberlas probado.
 
 ## Configuración
 
+Colores:
+
+- En Omarchy, tekla toma los colores del tema que se esté usando. Corrige los
+  roles que no se lean o que cambien de significado (ver `design/system.md`).
+- Fuera de Omarchy usa su paleta por defecto (`design/system.md`).
+- El usuario puede reemplazar cualquiera de los dos desde la configuración.
+
 La app tiene un panel de configuración para la apariencia. Ajustes definidos
 hasta ahora:
 

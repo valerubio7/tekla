@@ -46,6 +46,12 @@ del 50%, pendiente de resolver antes de publicar.
 
 ### Correspondencia con temas de Omarchy
 
+En Omarchy, la fuente de colores por defecto es el tema activo, no esta
+paleta. El nombre lo da `omarchy theme current` (en esta máquina: Matte Black)
+y los colores están en `colors.toml` del tema
+(`/usr/share/omarchy/themes/<tema>/` o `~/.config/omarchy/themes/<tema>/`).
+Esta paleta queda para sistemas sin Omarchy y como respaldo.
+
 Rol → clave de `colors.toml`. Copiar el tema tal cual no alcanza: varios temas
 fallan contraste o cambian el significado (en Matte Black `green` es ámbar), así
 que tekla tiene que corregirlo (`design/palette/02-desde-tu-tema.html`).
