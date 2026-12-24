@@ -135,10 +135,25 @@ recorrido y el destello de error no se anima.
 
 - **Tarjeta del ejercicio**: superficie al 50%, borde neutro, filete superior
   en acento, logo C de 44px en la esquina superior derecha.
-- **Letra actual**: color del acento, subrayado de 3px separado 6px.
-- **Estados de la tarjeta**: error → borde y letra actual en `--error` con
-  destello; intento fallido → borde `--secondary`; aprobado → borde y línea del
-  entrenador en `--success`.
+- **Interior de la tarjeta** (`design/interior-tarjeta/04-combinada.html`):
+  solo el texto en el centro; logo arriba a la derecha; "Posponer (quedan N)"
+  como texto subrayado abajo a la derecha (oculto cuando quedan 0); el tiempo
+  restante abajo a la izquierda, solo en los últimos 30 s; sin aviso de
+  "Teclado bloqueado".
+- **Línea del entrenador**: debajo del texto, con dos líneas reservadas para que
+  la tarjeta no cambie de tamaño; la respuesta se tipea letra por letra (34 ms
+  por letra; inmediata con movimiento reducido).
+- **Entrada del texto**: el texto del ejercicio se tipea solo al entrar la
+  tarjeta (450 ms de pausa, 30 ms por paso, máximo ~2 s), con el espacio
+  completo reservado desde el principio.
+- **Letra actual**: color del acento, subrayado de 3px separado 6px. Parpadea
+  como un cursor: fijo mientras se tipea y 500 ms después de cada tecla, luego
+  530 ms visible / 530 ms oculto (`step-end`). Fijo con movimiento reducido.
+- **Estados de la tarjeta**: error → la letra actual como bloque macizo en
+  `--error` con el texto en `--surface`, y el borde en `--error` con destello;
+  intento fallido → borde punteado `--secondary` y marca ✕ junto al
+  entrenador; aprobado → borde y línea del entrenador en `--success` con marca
+  ✓. Las marcas ✓/✕ y la forma distinguen los estados sin depender del color.
 - **Logo**: dirección C, "golpe de tinta" (sello con la K recortada), dibujado
   como SVG con `currentColor`, en el color del acento.
   - Piezas: símbolo; logo con el nombre "tekla" (dibujado con trazos, no
@@ -152,8 +167,4 @@ recorrido y el destello de error no se anima.
 
 ## Pendiente
 
-- Diseño del interior de la tarjeta (intento, entrenador, posponer), en curso en
-  `design/interior-tarjeta/04-combinada.html`. Decidido: sin aviso de "Teclado
-  bloqueado".
 - Legibilidad sobre escritorios claros con la tarjeta al 50%.
-- Reforzar aprobado y error con una señal que no sea solo el color.
