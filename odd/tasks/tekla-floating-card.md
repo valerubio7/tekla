@@ -17,9 +17,9 @@ Design reference: design/system.md (tokens and components), design/interior-tarj
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Floating card UI: transparent overlay, card with tokens, font, motion, interior, logo, hide after the exit animation, layer namespace `tekla` | S1-S4, S6, S7 | worker (UI) | |
-| T2 | Theme colors: read the active Omarchy theme, map and correct roles, fallback palette (pure TS + Rust command, tested) | S5 | worker (theme), parallel with T1 | |
-| T3 | Integrate T2 into T1, build, manual check by the user, Hyprland blur rule instructions | S1-S7 | parent | |
+| T1 ✅ | Floating card UI: transparent overlay, card with tokens, font, motion, interior, logo, hide after the exit animation, layer namespace `tekla` | S1-S4, S6, S7 | worker (UI) | 2d37d1b |
+| T2 ✅ | Theme colors: read the active Omarchy theme, map and correct roles, fallback palette (pure TS + Rust command, tested) | S5 | worker (theme), parallel with T1 | 46a8948 |
+| T3 ✅ | Integrate T2 into T1, build, manual check by the user, Hyprland blur rule instructions | S1-S7 | parent | 2d37d1b |
 
 ## Log
 
