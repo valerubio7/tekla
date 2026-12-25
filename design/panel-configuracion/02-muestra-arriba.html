@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>tekla — Configuración · Muestra arriba</title>
+<style>
+:root{
+--font-typewriter:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;
+--text-exercise:30px;--card-padding:104px 64px 56px;--card-min-width:560px;--card-max-width:1060px;
+--card-radius:0px;--card-border:1px;--card-rule:3px;--focus-ring:3px;--focus-offset:3px;
+--card-opacity:0.92;--card-shadow:0 40px 120px #000c,0 0 0 1px #000;--error-flash:450ms ease-out;
+}
+/* Panel palette: set by the script from the chosen Tema (data in PAL) */
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{width:1440px;height:900px;position:relative;overflow:hidden;font-family:var(--font-typewriter);font-size:14px;color:var(--text-typed)}
+.desk{position:absolute;inset:0;background:radial-gradient(900px 560px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(800px 600px at 90% 100%,#1f3a3a,transparent 70%),#15161e;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif}
+.topbar{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#16161ee6;color:#c0caf5;font-size:14px;border-bottom:1px solid #2a2e45}
+.ws{display:flex;gap:6px}.ws span{width:24px;text-align:center;border-radius:5px;color:#7f87b0}.ws .on{background:#7aa2f7;color:#16161e;font-weight:700}
+.tray{display:flex;gap:18px;color:#a9b1d6}
+.tile{position:absolute;background:#1a1b26;border:2px solid #3b4261;border-radius:8px;overflow:hidden}
+.tt{height:26px;line-height:26px;padding:0 12px;font-size:13px;color:#a9b1d6;background:#16161e;border-bottom:1px solid #2a2e45}
+.tile pre{margin:0;padding:10px 14px;font:15px/22px ui-monospace,"DejaVu Sans Mono",monospace;color:#c0caf5;white-space:pre-wrap}
+.ed{left:10px;top:44px;width:640px;height:846px}.t1{left:660px;top:44px;width:770px;height:420px}.t2{left:660px;top:474px;width:770px;height:416px}
+.ln{display:inline-block;width:34px;color:#565f89}.k{color:#bb9af7}.f{color:#7aa2f7}.s{color:#9ece6a}.c{color:#6b739c}.n{color:#ff9e64}.g{color:#9ece6a}.y{color:#e0af68}.p{color:#7dcfff}.d{color:#8089b3}
+
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:var(--focus-ring) solid var(--accent);outline-offset:var(--focus-offset)}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g{fill:none;stroke:var(--kc,currentColor)}.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.logo{--ink:var(--accent);--edge:var(--secondary)}
+
+/* Window */
+.win{position:absolute;left:170px;top:170px;width:1100px;height:560px;display:flex;flex-direction:column;background:var(--surface);border:2px solid var(--accent);border-radius:0;box-shadow:var(--card-shadow);color:var(--text-typed)}
+.tb{flex:none;height:36px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--border)}
+.tb h1{margin:0;font-size:14px;font-weight:400;color:var(--coach)}
+.x{position:absolute;right:0;top:0;width:44px;height:35px;background:none;border:0;color:var(--secondary);font-size:16px}
+.x:hover{color:var(--text-typed)}
+.x:focus-visible{outline-offset:-3px}
+h2{margin:0;font-size:13px;font-weight:400;color:var(--secondary);letter-spacing:.04em;text-transform:uppercase}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{padding:0;font-size:13px;color:var(--secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+label.l{display:block;font-size:13px;color:var(--secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.rr{display:flex;align-items:center;gap:14px;height:28px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px;margin:0}
+output{min-width:48px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text-typed)}
+.opts{display:flex;gap:6px}
+.opt{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:48px;padding:6px 10px;border:1px solid var(--border);cursor:pointer;font-size:13px}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt .t::before{content:"○ ";color:var(--secondary)}
+.opt .s{color:var(--secondary);padding-left:2ch}
+.opt:has(input:checked){border-color:var(--accent)}
+.opt:has(input:checked) .t::before{content:"● ";color:var(--accent)}
+.opt:has(input:focus-visible){outline:var(--focus-ring) solid var(--accent);outline-offset:var(--focus-offset)}
+.st{display:flex;gap:6px}
+.st button{min-height:32px;padding:4px 10px;background:var(--surface);border:1px solid var(--secondary);font-size:13px}
+.st button:hover{border-color:var(--text-typed)}
+.st button[aria-pressed=true]{border-color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.pv{position:relative;display:grid;place-items:center;overflow:hidden;min-height:0;background:radial-gradient(500px 300px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(500px 400px at 90% 100%,#1f3a3a,transparent 70%),#15161e}
+.pv .st{position:absolute;left:12px;top:12px;z-index:2}
+.pv .st button{background:#16161e;color:#c0caf5;border-color:#7f87b0}
+.pv .st button[aria-pressed=true]{border-color:var(--accent)}
+.scale{position:absolute;right:12px;bottom:10px;margin:0;font-size:13px;color:#c0caf5}
+.fit{position:relative}
+.foot{flex:none;height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-top:1px solid var(--border)}
+.status{margin:0;font-size:13px;color:var(--coach)}
+.reset{min-height:32px;padding:4px 14px;background:none;border:1px solid var(--secondary);font-size:13px}
+.reset:hover{border-color:var(--text-typed)}
+
+/* Sample card: implemented interior (design/interior-tarjeta/04-combinada.html), same tokens */
+.card{position:absolute;left:0;top:0;transform-origin:0 0;width:fit-content;min-width:var(--card-min-width);max-width:var(--card-max-width);padding:calc(104px + var(--card-radius)*.3) calc(64px + var(--card-radius)*.25) calc(56px + var(--card-radius)*.25);border:var(--card-border) solid var(--border);border-radius:var(--card-radius);overflow:hidden;background:color-mix(in srgb,var(--surface) calc(var(--card-opacity)*100%),transparent);box-shadow:var(--card-shadow);font-family:var(--font-typewriter);color:var(--text-typed)}
+/* The rule sits inside the card, which clips it to its rounded corners: a 3px strip cannot carry a larger radius itself (CSS shrinks it). */
+.rule{position:absolute;left:0;right:0;top:0;height:var(--card-rule);background:var(--accent)}
+/* Corner items move inward with the radius: a rounded corner of radius r cuts about 0.29r off a square corner. */
+.card-logo{position:absolute;top:calc(20px + var(--card-radius)*.3);right:calc(20px + var(--card-radius)*.3);color:var(--accent)}
+.txt{font-variant-ligatures:none;width:fit-content;max-width:100%;margin:0 auto;text-align:center;font-size:var(--text-exercise);line-height:1.5;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-wrap}
+.txt .t{color:var(--text-typed)}.txt .p{color:var(--text-pending)}
+.txt .c{position:relative;color:var(--cursor);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.txt .c.err{background:var(--error);color:var(--surface);text-decoration:none}
+@keyframes caret{0%{text-decoration-color:var(--cursor)}50%{text-decoration-color:transparent}}
+.txt .c{animation:caret 1060ms step-end infinite}
+.coach{margin:16px 0 0;font-size:18px;line-height:27px;color:var(--coach);text-align:center}
+.coach .l{display:block;height:27px;white-space:nowrap}
+.is-passed .coach .l1{color:var(--success)}
+.mk{width:18px;height:18px;vertical-align:-3px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+.mk.off{display:none}
+.is-error{border-color:var(--error)}.is-passed{border-color:var(--success)}
+@keyframes flash{from{box-shadow:0 0 0 8px color-mix(in srgb,var(--error) 60%,transparent),var(--card-shadow)}to{box-shadow:var(--card-shadow)}}
+.flash{animation:flash var(--error-flash)}
+.post{position:absolute;right:calc(20px + var(--card-radius)*.3);bottom:calc(12px + var(--card-radius)*.3);min-height:36px;padding:6px 12px;display:flex;align-items:center;color:var(--secondary);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:reduce){.txt .c{animation:none}.flash{animation:none}}
+
+
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.body>.pv{flex:none;height:356px;}
+.set{flex:1;min-height:0;padding:16px 24px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.row1{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.role .rn{font-size:13px;color:var(--secondary)}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+<symbol id="ok" viewBox="0 0 20 20"><path d="M3 11l5 5L17 4"/></symbol><symbol id="no" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></symbol></defs></svg>
+<div class="desk" aria-hidden="true" inert>
+<header class="topbar"><nav class="ws"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></nav><div>jue 24 dic &nbsp; 15:00</div><div class="tray"><span>vol 62%</span><span>wifi</span><span>bat 87%</span></div></header>
+<section class="tile ed"><div class="tt">nvim — src/main.ts</div><pre><span class="ln"> 1</span><span class="c">// Hora de tipear.</span>
+<span class="ln"> 2</span><span class="k">import</span> { invoke } <span class="k">from</span> <span class="s">"@tauri-apps/api/core"</span>;
+<span class="ln"> 3</span>
+<span class="ln"> 4</span><span class="k">const</span> TARGET = <span class="n">0.95</span>;
+<span class="ln"> 5</span><span class="k">const</span> MAX_ATTEMPTS = <span class="n">3</span>;
+<span class="ln"> 6</span>
+<span class="ln"> 7</span><span class="k">function</span> <span class="f">accuracy</span>(s: Session): <span class="k">number</span> {
+<span class="ln"> 8</span>  <span class="k">const</span> typed = s.pos + s.errors;
+<span class="ln"> 9</span>  <span class="k">return</span> typed === <span class="n">0</span> ? <span class="n">1</span> : s.pos / typed;
+<span class="ln">10</span>}</pre></section>
+<section class="tile t1"><div class="tt">ghostty — bun run tauri dev</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> bun run tauri dev
+<span class="d">$ tauri dev</span>
+<span class="g">VITE</span> v6.0.3  ready in <b>412 ms</b>
+<span class="y">   Compiling</span> tekla v0.1.0
+<span class="g">    Finished</span> dev profile in 6.81s</pre></section>
+<section class="tile t2"><div class="tt">ghostty — ~/Projects/tekla</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> git status -sb
+## main...origin/main
+ <span class="y">M</span> src/main.ts</pre></section></div>
+<main><div class="win" role="application" aria-label="tekla"><header class="tb"><h1>tekla</h1><button type="button" class="x" aria-label="Cerrar">✕</button></header><div class="body"><div class="pv" id="pv" role="group" aria-label="Tarjeta de muestra"><div class="fit" id="fit"><article class="card" id="card" aria-hidden="true"><div class="rule"></div><svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100"><use href="#C"/></svg><p class="txt" id="txt"></p><div class="coach"><span class="l l1"><svg class="mk off" id="mk" viewBox="0 0 20 20"><use id="mku" href="#ok"/></svg><span id="l1"></span></span><span class="l l2" id="l2"></span></div><span class="post">Posponer (quedan 2)</span></article></div><p class="scale" id="scale"></p></div><section class="set" aria-label="Ajustes"><div class="row1"><div class="f"><label class="l" for="radius">Radio de esquina</label><div class="rr"><input type="range" id="radius" min="0" max="64" step="1" value="0"><output id="rout" for="radius">0 px</output></div></div><div><fieldset class="src"><legend>Tema</legend><div class="opts">
+<label class="opt"><input type="radio" name="tema" value="def"><span class="t">Por defecto</span></label>
+<label class="opt"><input type="radio" name="tema" value="omarchy" checked><span class="t">Omarchy</span><span class="s">Matte Black</span></label></div></fieldset></div></div></section></div><footer class="foot"><p class="status" id="status" aria-hidden="true"></p><span class="sr" role="status" id="srs"></span><button type="button" class="reset" id="reset">Restablecer</button></footer></div></main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var ROLES=['surface','border','text-typed','text-pending','cursor','error','success','coach','secondary','accent'];
+// Palettes are data only: the UI never prints their values. Omarchy = Matte Black, corrected.
+var PAL={
+omarchy:{'surface':'#121212','border':'#333333','text-typed':'#bebebe','text-pending':'#5a5a5a','cursor':'#e68e0d','error':'#d35f5f','success':'#e68e0d','coach':'#8a8a8d','secondary':'#7f7f7f','accent':'#e68e0d'},
+def:{'surface':'#161616','border':'#4a4a4a','text-typed':'#f0f0f0','text-pending':'#5e5e5e','cursor':'#a8bf8f','error':'#ff6370','success':'#a8bf8f','coach':'#d4d4d4','secondary':'#a8a8a8','accent':'#a8bf8f'}};
+var S={radius:0,tema:'omarchy',st:'typing'};
+var card=$('card');
+// The window and the sample card both follow the chosen Tema (tokens set on body, inherited).
+function apply(){var c=PAL[S.tema];ROLES.forEach(function(k){document.body.style.setProperty('--'+k,c[k])});card.style.setProperty('--card-radius',S.radius+'px');}
+var TXT='El niño comió una manzana.',POS=10;
+function paint(){
+  var h='',i,st=S.st;
+  for(i=0;i<TXT.length;i++){var cl=st==='passed'||i<POS?'t':i===POS?'c'+(st==='error'?' err':''):'p';h+='<span class="'+cl+'">'+TXT.charAt(i)+'</span>';}
+  $('txt').innerHTML=h;
+  card.className='card'+(st==='error'?' is-error flash':st==='passed'?' is-passed':'');
+  $('l1').textContent=st==='passed'?'96%. Bien.':'';
+  $('mk').classList.toggle('off',st!=='passed');
+  [].forEach.call(document.querySelectorAll('[data-st]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-st')===st))});
+}
+function fit(){
+  var box=$('pv'),f=$('fit'),w=card.offsetWidth,h=card.offsetHeight;
+  var k=Math.min(1,(box.clientWidth-48)/w,(box.clientHeight-92)/h);
+  card.style.transform='scale('+k+')';f.style.width=w*k+'px';f.style.height=h*k+'px';
+  $('scale').textContent='Vista al '+Math.round(k*100)+' %';
+}
+var t;
+function save(){clearTimeout(t);t=setTimeout(function(){$('status').textContent='Guardado. Se aplica en el próximo ejercicio.';$('srs').textContent='Guardado. Se aplica en el próximo ejercicio.'},400);$('status').textContent='Guardando…';}
+$('radius').addEventListener('input',function(e){S.radius=+e.target.value;$('rout').textContent=S.radius+' px';apply();save();});
+[].forEach.call(document.querySelectorAll('input[name=tema]'),function(r){r.addEventListener('change',function(e){S.tema=e.target.value;apply();save();});});
+[].forEach.call(document.querySelectorAll('[data-st]'),function(b){b.addEventListener('click',function(){S.st=b.getAttribute('data-st');paint();});});
+$('reset').addEventListener('click',function(){
+  S.radius=0;S.tema='omarchy';$('radius').value=0;$('rout').textContent='0 px';
+  document.querySelector('input[name=tema][value=omarchy]').checked=true;apply();save();});
+apply();paint();
+$('status').textContent='Guardado. Se aplica en el próximo ejercicio.';
+if(window.ResizeObserver)new ResizeObserver(fit).observe($('pv'));
+requestAnimationFrame(fit);
+})();
+</script>
+</body>
+</html>

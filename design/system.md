@@ -17,7 +17,8 @@ Fuentes de cada decisión:
 - La tarjeta es neutra y oscura. El verde salvia es solo un detalle: nunca
   rellena superficies grandes.
 - Los colores son roles, no valores fijos: la app puede tomarlos de esta paleta
-  por defecto, del tema de Omarchy del usuario o de su configuración
+  por defecto o del tema de Omarchy del usuario, según el tema elegido en la
+  configuración ("Por defecto" u "Omarchy")
   (`docs/product.md`, "Configuración").
 - El estado nunca depende solo del color: siempre lo acompaña el texto del
   entrenador.
@@ -99,13 +100,19 @@ licencia OFL), para no depender de lo instalado.
 
 Ancho y alto se adaptan al texto (`width: fit-content`).
 
+Con un radio mayor que 0, el relleno y los elementos de las esquinas se
+corren hacia adentro para no quedar recortados: relleno
+`calc(104px + r*.3) calc(64px + r*.25) calc(56px + r*.25)`; logo y
+"Posponer" desplazados `r*.3` desde su posición con radio 0 (una esquina
+redonda de radio r corta unos 0,29r de una esquina recta).
+
 ## Bordes y radio
 
 | Token | Valor | Uso |
 |---|---|---|
 | `--card-radius` | `0px` | Esquinas de la tarjeta; configurable por el usuario |
 | `--card-border` | `1px` | Borde de la tarjeta |
-| `--card-rule` | `3px` | Filete superior en el color del acento |
+| `--card-rule` | `3px` | Filete superior en el color del acento. Va dentro de la tarjeta, que lo recorta a sus esquinas (`overflow: hidden`): una franja de 3 px no puede llevar un radio mayor por sí misma |
 | `--focus-ring` | `3px`, desplazamiento `3px` | Foco visible en el color del acento |
 
 ## Superficie y fondo

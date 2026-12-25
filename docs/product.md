@@ -128,13 +128,20 @@ Colores:
   El tema se lee al arrancar: si se cambia con tekla abierta, se aplica en el
   próximo arranque. El logo de la tarjeta también toma el color del tema.
 - Fuera de Omarchy usa su paleta por defecto (`design/system.md`).
-- El usuario puede reemplazar cualquiera de los dos desde la configuración.
+- El usuario puede elegir cuál de los dos usar desde la configuración.
 
 La app tiene un panel de configuración para la apariencia. Ajustes definidos
 hasta ahora:
 
 - Radio de esquina de la tarjeta del ejercicio. Por defecto 0 px (esquinas
   rectas).
+- Tema: "Por defecto" (la paleta de tekla) u "Omarchy" (el tema activo del
+  sistema). Por defecto en Omarchy: Omarchy. No se eligen colores sueltos y el
+  panel no muestra los colores.
+
+No hay más ajustes por ahora. El panel se abre desde el lanzador de apps de
+Omarchy (entrada "tekla") y muestra una tarjeta de muestra que cambia en vivo
+mientras se ajusta.
 
 Las reglas del entrenamiento (precisión mínima, intentos, posposiciones,
 frecuencia) no se configuran: ver "Fuera del alcance".
