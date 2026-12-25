@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>tekla</title>
+    <link rel="stylesheet" href="/src/settings/settings.css" />
+  </head>
+  <body>
+    <main class="win">
+      <div class="pv" id="pv" role="group" aria-label="Tarjeta de muestra">
+        <div class="fit" id="fit"><article class="card" id="card" aria-hidden="true" inert></article></div>
+        <p class="scale" id="scale"></p>
+      </div>
+      <section class="set" aria-label="Ajustes">
+        <div class="row1">
+          <div>
+            <label class="l" for="radius">Radio de esquina</label>
+            <div class="rr"><input type="range" id="radius" min="0" max="64" step="1" value="0" /><output id="rout" for="radius">0 px</output></div>
+          </div>
+          <fieldset>
+            <legend>Tema</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="tema" value="default" /><span class="t">Por defecto</span></label>
+              <label class="opt"><input type="radio" name="tema" value="omarchy" /><span class="t">Omarchy</span><span class="s" id="oname"></span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+      <footer class="foot">
+        <p class="status" id="status" aria-hidden="true"></p>
+        <span class="sr" role="status" id="srs"></span>
+        <button type="button" class="reset" id="reset">Restablecer</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/settings/main.ts"></script>
+  </body>
+</html>

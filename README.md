@@ -25,6 +25,15 @@ Para que arranque sola, agregá esta línea a `~/.config/hypr/autostart.lua` (co
 o.launch_on_start("/home/<usuario>/.local/bin/tekla")
 ```
 
+Para abrir el panel de configuración desde el lanzador de apps de Omarchy (entrada "tekla"), instalá la entrada y el ícono:
+
+```bash
+sed "s|^Exec=.*|Exec=$HOME/.local/bin/tekla settings|" packaging/tekla.desktop > ~/.local/share/applications/tekla.desktop
+install -Dm644 packaging/tekla.svg ~/.local/share/icons/hicolor/scalable/apps/tekla.svg
+```
+
+El panel también se abre con `tekla settings`. Guarda los cambios solos en `~/.config/tekla/settings.json` y la app los aplica desde el próximo ejercicio.
+
 Para cerrarla: `pkill tekla`. El progreso se guarda en `~/.local/state/tekla/state.json`.
 
 ## Desarrollo

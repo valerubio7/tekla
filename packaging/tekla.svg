@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 100 100">
+  <defs>
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <symbol id="K" viewBox="0 0 60 72"><g fill="none" stroke="#000" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+    <mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use xlink:href="#K" x="21" y="18" width="46" height="55"/></mask>
+  </defs>
+  <rect x="14" y="14" width="80" height="80" fill="none" stroke="#a8a8a8" stroke-width="3"/>
+  <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect x="5" y="5" width="82" height="82" fill="#a8bf8f" mask="url(#mc)"/></g>
+  <circle cx="93" cy="8" r="2.4" fill="#a8bf8f"/><circle cx="97" cy="16" r="1.4" fill="#a8bf8f"/><circle cx="6" cy="96" r="1.6" fill="#a8bf8f"/>
+</svg>

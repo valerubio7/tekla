@@ -1,13 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { mountCard } from "./card";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
 import { createScheduler } from "./scheduler";
 import { parseState, serializeState, type State } from "./state";
 import { pickText } from "./texts";
-import { paletteFromTheme, paletteToCss, parseColorsToml } from "./theme";
+import { paletteCss, parseSettings, serializeSettings } from "./settings";
+import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from "./theme";
 
 const $ = (id: string) => document.getElementById(id)!;
+mountCard($("card")); // before any element of the card is looked up
 const input = $("input") as HTMLTextAreaElement;
 let hasCompose = false; // set from keyboard_info at startup
 let session = startSession(pickText(hasCompose));
@@ -164,21 +167,34 @@ const save = () => {
   invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history }) }).catch((e) => dev(`save_state failed: ${e}`));
 };
 
-// Colors: the active Omarchy theme (corrected for contrast), read once at startup; otherwise the CSS defaults stay.
-async function applyTheme() {
+// The Omarchy palette (corrected for contrast) is read once at startup; null when not on Omarchy.
+let omarchy: Palette | null = null;
+async function loadOmarchyPalette() {
   try {
     const toml = await invoke<string | null>("theme_colors");
     if (toml === null) { dev("theme: not Omarchy, default palette"); return; }
-    const css = paletteToCss(paletteFromTheme(parseColorsToml(toml)));
-    for (const [name, value] of Object.entries(css)) document.documentElement.style.setProperty(name, value);
-    dev(`theme: ${JSON.stringify(css)}`);
+    omarchy = paletteFromTheme(parseColorsToml(toml));
+    dev(`theme: ${JSON.stringify(paletteToCss(omarchy))}`);
   } catch (e) {
     dev(`theme_colors failed, default palette: ${e}`);
   }
 }
 
+// Settings written by `tekla settings`, applied before each exercise. A failed read keeps the current values.
+async function applySettings() {
+  try {
+    const s = parseSettings(await invoke<string | null>("load_settings"));
+    const root = document.documentElement.style;
+    root.setProperty("--card-radius", `${s.radius}px`);
+    for (const [name, value] of Object.entries(paletteCss(s, omarchy))) root.setProperty(name, value);
+    dev(`settings: ${serializeSettings(s)}`);
+  } catch (e) {
+    dev(`load_settings failed, keeping current values: ${e}`);
+  }
+}
+
 async function init() {
-  await applyTheme();
+  await loadOmarchyPalette();
   const raw = await invoke<string | null>("load_state").catch((e) => {
     canSave = false;
     dev(`load_state failed, not saving this run: ${e}`);
@@ -237,7 +253,7 @@ function showExercise() {
   shown = true;
   shownAt = Date.now();
   dev(`show postponesLeft=${left}`);
-  invoke("show_overlay").then(() => {
+  applySettings().then(() => invoke("show_overlay")).then(() => {
     input.focus();
     // Two frames so the window is mapped before the entrance starts.
     requestAnimationFrame(() => requestAnimationFrame(() => {

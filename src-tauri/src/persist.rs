@@ -19,23 +19,23 @@ fn state_dir() -> Result<PathBuf, String> {
 }
 
 /// None when the file does not exist; Err on any other IO error.
-fn load_from(dir: &Path) -> Result<Option<String>, String> {
-    match fs::read_to_string(dir.join(STATE_FILE)) {
+pub(crate) fn load_from(dir: &Path, file: &str) -> Result<Option<String>, String> {
+    match fs::read_to_string(dir.join(file)) {
         Ok(s) => Ok(Some(s)),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
         Err(e) => Err(e.to_string()),
     }
 }
 
-/// Write to a temp file in the same directory, fsync, then rename over state.json (atomic).
-fn save_to(dir: &Path, json: &str) -> Result<(), String> {
+/// Write to a temp file in the same directory, fsync, then rename over `file` (atomic).
+pub(crate) fn save_to(dir: &Path, file: &str, json: &str) -> Result<(), String> {
     let io = |e: std::io::Error| e.to_string();
     fs::create_dir_all(dir).map_err(io)?;
-    let tmp = dir.join(format!("{STATE_FILE}.tmp"));
+    let tmp = dir.join(format!("{file}.tmp"));
     let mut f = File::create(&tmp).map_err(io)?;
     f.write_all(json.as_bytes()).map_err(io)?;
     f.sync_all().map_err(io)?;
-    fs::rename(&tmp, dir.join(STATE_FILE)).map_err(io)
+    fs::rename(&tmp, dir.join(file)).map_err(io)
 }
 
 /// Keeps an unreadable state aside; never deletes it.
@@ -49,12 +49,12 @@ fn quarantine_in(dir: &Path) -> Result<(), String> {
 
 #[tauri::command]
 pub fn load_state() -> Result<Option<String>, String> {
-    load_from(&state_dir()?)
+    load_from(&state_dir()?, STATE_FILE)
 }
 
 #[tauri::command]
 pub fn save_state(json: String) -> Result<(), String> {
-    save_to(&state_dir()?, &json)
+    save_to(&state_dir()?, STATE_FILE, &json)
 }
 
 #[tauri::command]
@@ -148,10 +148,10 @@ mod tests {
     #[test]
     fn save_then_load_round_trips_and_overwrites() {
         let dir = scratch("roundtrip").join("nested");
-        assert_eq!(load_from(&dir).unwrap(), None);
-        save_to(&dir, "{\"a\":1}").unwrap();
-        save_to(&dir, "{\"a\":2}").unwrap();
-        assert_eq!(load_from(&dir).unwrap().as_deref(), Some("{\"a\":2}"));
+        assert_eq!(load_from(&dir, STATE_FILE).unwrap(), None);
+        save_to(&dir, STATE_FILE, "{\"a\":1}").unwrap();
+        save_to(&dir, STATE_FILE, "{\"a\":2}").unwrap();
+        assert_eq!(load_from(&dir, STATE_FILE).unwrap().as_deref(), Some("{\"a\":2}"));
         assert!(!dir.join("state.json.tmp").exists());
         fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
@@ -159,9 +159,9 @@ mod tests {
     #[test]
     fn quarantine_renames_and_keeps_the_content() {
         let dir = scratch("quarantine");
-        save_to(&dir, "garbage").unwrap();
+        save_to(&dir, STATE_FILE, "garbage").unwrap();
         quarantine_in(&dir).unwrap();
-        assert_eq!(load_from(&dir).unwrap(), None);
+        assert_eq!(load_from(&dir, STATE_FILE).unwrap(), None);
         let kept: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
         assert_eq!(kept.len(), 1);
         assert!(kept[0].file_name().unwrap().to_str().unwrap().starts_with("state.json.corrupt-"));

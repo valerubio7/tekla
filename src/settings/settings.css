@@ -1,0 +1,37 @@
+@import "../card.css";
+
+/* Settings window (design/panel-configuracion/02-muestra-arriba.html). Its colors are the tokens of the chosen Tema, set on :root by main.ts. */
+html, body { margin: 0; height: 100%; }
+body { background: var(--surface); color: var(--text-typed); font-family: var(--font-typewriter); font-size: 14px; }
+input, button { font: inherit; color: inherit; }
+
+.win { height: 100%; display: flex; flex-direction: column; }
+.l, legend { display: block; padding: 0; margin: 0 0 6px; font-size: 13px; color: var(--secondary); letter-spacing: .04em; text-transform: uppercase; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* Preview band: the same card as the overlay, scaled down to fit (main.ts). */
+.pv { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(500px 300px at 20% 10%, #2a2f4a, transparent 70%), radial-gradient(500px 400px at 90% 100%, #1f3a3a, transparent 70%), #15161e; }
+.fit { position: relative; }
+.pv .card { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.scale { position: absolute; right: 12px; bottom: 10px; margin: 0; font-size: 13px; color: #c0caf5; }
+
+.set { flex: none; padding: 16px 24px; }
+.row1 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.rr { display: flex; align-items: center; gap: 14px; height: 28px; }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 24px; margin: 0; }
+output { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-typed); }
+.opts { display: flex; gap: 6px; }
+.opt { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 10px; border: 1px solid var(--border); cursor: pointer; font-size: 13px; }
+.opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opt .t::before { content: "○ "; color: var(--secondary); }
+.opt .s { color: var(--secondary); padding-left: 2ch; }
+.opt:has(input:checked) { border-color: var(--accent); }
+.opt:has(input:checked) .t::before { content: "● "; color: var(--accent); }
+.opt:has(input:disabled), .opt input:disabled { cursor: not-allowed; }
+.opt:has(input:focus-visible) { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
+
+.foot { flex: none; height: 45px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid var(--border); }
+.status { margin: 0; font-size: 13px; color: var(--coach); }
+.reset { min-height: 32px; padding: 4px 14px; background: none; border: 1px solid var(--secondary); font-size: 13px; }
+.reset:hover { border-color: var(--text-typed); }

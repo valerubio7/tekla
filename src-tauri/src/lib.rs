@@ -1,4 +1,5 @@
 mod persist;
+mod settings;
 mod theme;
 
 /// colors.toml of the active Omarchy theme, or None when not on Omarchy.
@@ -7,10 +8,16 @@ fn theme_colors() -> Result<Option<String>, String> {
     theme::omarchy_theme_colors()
 }
 
+/// Name of the active Omarchy theme, or None when not on Omarchy.
+#[tauri::command]
+fn theme_name() -> Option<String> {
+    theme::omarchy_theme_name()
+}
+
 use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use wayland_client::{
     Connection, Dispatch, QueueHandle,
     globals::{GlobalListContents, registry_queue_init},
@@ -194,19 +201,54 @@ fn run_idle(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
+/// `tekla settings`: a normal window with the settings panel. No layer-shell, idle detection,
+/// safety net or Hyprland look changes; closing the window ends the process.
+fn run_settings() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![theme_colors, theme_name, log, settings::load_settings, settings::save_settings])
+        .setup(|app| {
+            // Before the window exists, so Hyprland already floats and centers it when it maps.
+            // The Wayland app-id of the window is the program name (seen with `hyprctl clients`), not the bundle identifier.
+            let class = std::env::current_exe().ok().and_then(|p| p.file_stem()?.to_str().map(str::to_owned)).unwrap_or_else(|| "tekla".into());
+            hyprctl_eval(&format!(r#"hl.window_rule({{ match = {{ class = {class:?} }}, float = true, center = true }})"#));
+            WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
+                .title("tekla")
+                .inner_size(1100.0, 560.0)
+                .resizable(false)
+                // Omarchy draws its own title bar (hyprbars); GTK decorations would add a second one.
+                .decorations(false)
+                .center()
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+
 pub fn run() {
+    if std::env::args().nth(1).as_deref() == Some("settings") {
+        return run_settings();
+    }
     tauri::Builder::default()
         .manage(OverlayState::default())
         .manage(SavedLook::default())
-        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, dev_interval_ms, theme_colors,
+        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, dev_interval_ms, theme_colors, theme_name,
             log,
+            settings::load_settings,
+            settings::save_settings,
             persist::load_state,
             persist::save_state,
             persist::quarantine_state,
             persist::keyboard_info
         ])
         .setup(|app| {
-            let win = app.get_webview_window("main").unwrap();
+            // Created here, not in tauri.conf.json, so `tekla settings` does not get an overlay window.
+            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("tekla")
+                .visible(false)
+                .decorations(false)
+                .transparent(true)
+                .build()?;
             let gtk_win = win.gtk_window()?;
             // Must happen before the window is realized/mapped, i.e. before the first show.
             gtk_win.init_layer_shell();

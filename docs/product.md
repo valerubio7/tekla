@@ -160,6 +160,10 @@ frecuencia) no se configuran: ver "Fuera del alcance".
 
 ## Ideas para más adelante
 
+- Más ajustes pedidos y postergados ("bueno no vamos a gregar nada de eso por
+  ahora"): el tiempo de inactividad, la cantidad de posposiciones y si bloquea
+  el escritorio o no. Falta definir qué significa cada uno.
+
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.
 - Ejercicios armados con el código de tus repos y los comandos que más usás,

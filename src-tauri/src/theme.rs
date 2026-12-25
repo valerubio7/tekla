@@ -42,13 +42,17 @@ fn theme_dirs() -> Vec<PathBuf> {
     dirs
 }
 
+/// Name of the active Omarchy theme ("Matte Black"), or None outside Omarchy.
+pub fn omarchy_theme_name() -> Option<String> {
+    let out = Command::new("omarchy").args(["theme", "current"]).output().ok().filter(|o| o.status.success())?;
+    let name = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    (!name.is_empty()).then_some(name)
+}
+
 /// Raw colors.toml of the active Omarchy theme; Ok(None) outside Omarchy or if the file is missing.
 pub fn omarchy_theme_colors() -> Result<Option<String>, String> {
-    let out = match Command::new("omarchy").args(["theme", "current"]).output() {
-        Ok(o) if o.status.success() => o,
-        _ => return Ok(None),
-    };
-    read_colors_from(&String::from_utf8_lossy(&out.stdout), &theme_dirs())
+    let Some(name) = omarchy_theme_name() else { return Ok(None) };
+    read_colors_from(&name, &theme_dirs())
 }
 
 #[cfg(test)]
