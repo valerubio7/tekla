@@ -30,7 +30,7 @@ Paleta por defecto (roles semánticos).
 | Token | Valor | Uso |
 |---|---|---|
 | `--surface` | `#161616` | Fondo de la tarjeta (se aplica al 50% de opacidad) |
-| `--border` | `#4a4a4a` | Borde de la tarjeta |
+| `--border` | `#4a4a4a` | Bordes y separadores del panel de configuración (la tarjeta no tiene contorno) |
 | `--text-typed` | `#f0f0f0` | Texto ya escrito |
 | `--text-pending` | `#5e5e5e` | Texto que falta escribir (2,7:1: por debajo del mínimo WCAG de 3:1 para texto grande; elegido así a propósito por el usuario) |
 | `--cursor` | `#a8bf8f` | Letra actual (igual al acento) |
@@ -111,7 +111,6 @@ redonda de radio r corta unos 0,29r de una esquina recta).
 | Token | Valor | Uso |
 |---|---|---|
 | `--card-radius` | `0px` | Esquinas de la tarjeta; configurable por el usuario |
-| `--card-border` | `1px` | Borde de la tarjeta |
 | `--card-rule` | `3px` | Filete superior en el color del acento. Va dentro de la tarjeta, que lo recorta a sus esquinas (`overflow: hidden`): una franja de 3 px no puede llevar un radio mayor por sí misma |
 | `--focus-ring` | `3px`, desplazamiento `3px` | Foco visible en el color del acento |
 
@@ -127,7 +126,7 @@ redonda de radio r corta unos 0,29r de una esquina recta).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--card-shadow` | `0 40px 120px #000c, 0 0 0 1px #000` | Sombra de la tarjeta |
+| `--card-shadow` | `0 40px 120px #000c` | Sombra de la tarjeta (sin contorno) |
 
 ## Movimiento
 
@@ -137,14 +136,14 @@ redonda de radio r corta unos 0,29r de una esquina recta).
 | `--enter-ease` | `cubic-bezier(.22,1.1,.36,1)` | "Resorte suave", leve rebote |
 | `--exit-duration` | `600ms` | Salida: vuelve a subir |
 | `--exit-ease` | `cubic-bezier(.4,0,1,1)` | Acelera al salir, pero se mueve desde el principio (con `.5,0,.75,0` la tarjeta casi no se movía los primeros 400 ms y después desaparecía de golpe) |
-| `--error-flash` | `450ms ease-out` | Destello del borde en rojo ante una tecla equivocada |
+| `--error-flash` | `450ms ease-out` | Destello rojo alrededor de la tarjeta ante una tecla equivocada |
 
 Con `prefers-reduced-motion: reduce`, la tarjeta aparece en su lugar sin
 recorrido y el destello de error no se anima.
 
 ## Componentes
 
-- **Tarjeta del ejercicio**: superficie al 50%, borde neutro, filete superior
+- **Tarjeta del ejercicio**: superficie al 92%, sin contorno, filete superior
   en acento, logo C de 44px en la esquina superior derecha.
 - **Interior de la tarjeta** (`design/interior-tarjeta/04-combinada.html`):
   solo el texto en el centro; logo arriba a la derecha; "Posponer (quedan N)"
@@ -161,10 +160,10 @@ recorrido y el destello de error no se anima.
   como un cursor: fijo mientras se tipea y 500 ms después de cada tecla, luego
   530 ms visible / 530 ms oculto (`step-end`). Fijo con movimiento reducido.
 - **Estados de la tarjeta**: error → la letra actual como bloque macizo en
-  `--error` con el texto en `--surface`, y el borde en `--error` con destello;
-  intento fallido → borde punteado `--secondary` y marca ✕ junto al
-  entrenador; aprobado → borde y línea del entrenador en `--success` con marca
-  ✓. Las marcas ✓/✕ y la forma distinguen los estados sin depender del color.
+  `--error` con el texto en `--surface`, y un destello rojo alrededor de la
+  tarjeta; intento fallido → marca ✕ junto al entrenador; aprobado → línea del
+  entrenador en `--success` con marca ✓. Las marcas ✓/✕ y el bloque de error
+  distinguen los estados sin depender del color.
 - **Logo**: dirección C, "golpe de tinta" (sello con la K recortada), dibujado
   como SVG con `currentColor`, en el color del acento.
   - Piezas: símbolo; logo con el nombre "tekla" (dibujado con trazos, no

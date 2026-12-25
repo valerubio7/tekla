@@ -9,9 +9,9 @@
   --font-typewriter: "Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
   --text-exercise: 30px;
   --card-min-width: 560px; --card-max-width: 1060px;
-  --card-radius: 0px; --card-border: 1px; --card-rule: 3px; --focus-ring: 3px; --focus-offset: 3px;
+  --card-radius: 0px; --card-rule: 3px; --focus-ring: 3px; --focus-offset: 3px;
   --card-opacity: 0.92;
-  --card-shadow: 0 40px 120px #000c, 0 0 0 1px #000;
+  --card-shadow: 0 40px 120px #000c;
   --error-flash: 450ms ease-out;
 }
 
@@ -28,7 +28,7 @@ button { font: inherit; cursor: pointer; }
 .card {
   position: relative; width: fit-content; min-width: var(--card-min-width); max-width: var(--card-max-width);
   padding: calc(104px + var(--card-radius) * .3) calc(64px + var(--card-radius) * .25) calc(56px + var(--card-radius) * .25);
-  border: var(--card-border) solid var(--border); border-radius: var(--card-radius); overflow: hidden;
+  border-radius: var(--card-radius); overflow: hidden;
   background: color-mix(in srgb, var(--surface) calc(var(--card-opacity) * 100%), transparent);
   box-shadow: var(--card-shadow); font-family: var(--font-typewriter); color: var(--text-typed);
 }
@@ -59,10 +59,7 @@ button { font: inherit; cursor: pointer; }
 .mk { width: 18px; height: 18px; vertical-align: -3px; margin-right: 10px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
 .mk.off { display: none; }
 
-/* Card state without color alone: dashed border for a failed attempt, drawn marks, coach text. */
-.is-error { border-color: var(--error); }
-.is-failed { border-color: var(--secondary); border-style: dashed; }
-.is-passed { border-color: var(--success); }
+/* No outline (user: "no me gusta q la tarjeta tenga contorno"): states read from the drawn marks, the error block and the coach text. */
 @keyframes flash {
   from { box-shadow: 0 0 0 8px color-mix(in srgb, var(--error) 60%, transparent), var(--card-shadow); }
   to { box-shadow: var(--card-shadow); }
