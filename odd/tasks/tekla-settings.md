@@ -17,7 +17,7 @@ Design: design/panel-configuracion/02-muestra-arriba.html (chosen), design/syste
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | `tekla settings` mode + settings window (B), settings file, daemon applies settings before each exercise, radius fixes in the card, desktop entry + icon files | S1-S7 | worker | |
+| T1 ✅ | `tekla settings` mode + settings window (B), settings file, daemon applies settings before each exercise, radius fixes in the card, desktop entry + icon files | S1-S7 | worker + parent fixes | 62eff10 |
 | T2 | User installs the desktop entry and icon, manual check | S1, S4 | parent + user | |
 
 ## Log
