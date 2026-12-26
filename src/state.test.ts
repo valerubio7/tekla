@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defaultProgress, type Progress } from "./curriculum";
+import { defaultProgress, markPresented, recordExercise, stageDone, unlockedKeys, type Progress } from "./curriculum";
 import { parseState, progressOf, serializeState, type State } from "./state";
 
 const NOW = 5_000;
@@ -80,5 +80,25 @@ describe("parseState", () => {
     const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), keyStats: { f: long } } }), NOW);
     expect(r.corrupt).toBe(false);
     expect(progressOf(r.state).keyStats.f).toEqual(Array(30).fill(true));
+  });
+
+  test("progress produced by recordExercise/markPresented up to stage done survives a save/load", () => {
+    let p = defaultProgress();
+    let seed = 1; // seeded misses (~2%), so no key is hit by a fixed period and every lesson unlocks
+    const miss = () => (seed = (seed * 16807) % 2147483647) % 100 < 2;
+    while (!stageDone(p)) {
+      p = markPresented(p);
+      const lesson = p.lesson;
+      while (p.lesson === lesson) {
+        const ks = unlockedKeys(lesson);
+        const keys = Array.from({ length: 40 }, (_, i) => ({ expected: ks[i % ks.length]!, ok: !miss() }));
+        p = recordExercise(p, { passed: true, keys, bestWpm: 30.5 });
+        const r = parseState(serializeState({ ...valid, version: 2, progress: p }), NOW);
+        expect(r.corrupt).toBe(false);
+        expect(progressOf(r.state)).toEqual(p);
+      }
+    }
+    p = markPresented(p);
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
   });
 });
