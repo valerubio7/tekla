@@ -87,6 +87,26 @@ describe("lessonText", () => {
     expect(share(L4, "", "d", { d: 1 })).toBeGreaterThan(share(L4, "", "d") * 1.3);
   });
 
+  test("focus apostrophe: contractions give it real weight in lesson 16", () => {
+    let withApostrophe = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const t = gen(FULL, "'", seed);
+      if (t.includes("'")) withApostrophe++;
+      for (const w of t.split(" ")) {
+        // never a leading apostrophe; inside a word it joins letters (don't, it's)
+        expect(w).not.toMatch(/^'/);
+      }
+    }
+    expect(withApostrophe).toBeGreaterThan(300 * 0.7);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 300; seed++) for (const w of gen(FULL, "'", seed).split(" ")) seen.add(w);
+    expect([...seen].some((w) => /^[a-z]+'[a-z]+$/.test(w))).toBe(true);
+  });
+
+  test("no contractions when the apostrophe is not the focus", () => {
+    for (let seed = 1; seed <= 200; seed++) expect(gen(FULL, "z", seed)).not.toMatch(/[a-z]'[a-z]/);
+  });
+
   test("deterministic for the same rng sequence", () => {
     expect(gen(L6, "ei", 7)).toBe(gen(L6, "ei", 7));
     expect(gen(L6, "ei", 7)).not.toBe(gen(L6, "ei", 8));

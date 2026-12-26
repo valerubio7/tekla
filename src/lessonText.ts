@@ -18,6 +18,8 @@ const VOWELS = "aeiou";
 const PUNCT = ";,./'";
 const FOCUS_WEIGHT = 3;
 const WEAK_WEIGHT = 4;
+const CONTRACTION_CHANCE = 0.4;
+const CONTRACTIONS = ["don't", "it's", "i'm", "can't", "isn't", "let's", "we're", "that's", "you're", "won't", "didn't", "he's", "she's", "i'll", "i've", "they're"];
 
 function pick<T>(items: T[], weights: number[], rng: () => number): T {
   const total = weights.reduce((a, b) => a + b, 0);
@@ -60,8 +62,15 @@ export function lessonText({ keys, focus, weak = {}, rng, length }: LessonTextOp
     return s.slice(0, target);
   };
 
+  // The apostrophe only attaches after a word, so as the focus it needs real words that contain it.
+  const contractions = focus.includes("'") && punct.includes("'")
+    ? CONTRACTIONS.filter((w) => [...w].every((c) => c === "'" || letters.includes(c)))
+    : [];
+
   const word = (max: number) => {
     if (vowels.length === 0) return group(max);
+    const fitting = contractions.filter((w) => w.length <= max);
+    if (fitting.length > 0 && rng() < CONTRACTION_CHANCE) return fitting[Math.floor(rng() * fitting.length)]!;
     const fit = real.map((w, i) => (w.length <= max ? (realWeights[i] ?? 0) : 0));
     if (fit.some((w) => w > 0) && rng() < 0.6) return pick(real, fit, rng);
     return pseudo(max);
