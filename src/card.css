@@ -71,6 +71,34 @@ button { font: inherit; cursor: pointer; }
 .post[hidden] { display: none; }
 .tm { position: absolute; left: calc(20px + var(--card-radius) * .3); bottom: calc(12px + var(--card-radius) * .3); height: 36px; display: flex; align-items: center; font-size: 15px; color: var(--secondary); font-variant-numeric: tabular-nums; visibility: hidden; }
 
+/* Lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html). Hidden unless the card has .pres, so the
+   settings preview and ordinary exercises are unchanged. In .pres the slide and the exercise share one grid cell: the card
+   keeps the slides' size when the first exercise replaces the last slide (.pex). */
+.tag, .slide, .prog { display: none; }
+.card.pres { display: grid; }
+.card.pres .slide, .card.pres .ex { grid-area: 1 / 1; }
+.card.pres .slide { display: block; }
+.card.pres .ex { display: flex; flex-direction: column; justify-content: center; visibility: hidden; }
+.card.pres.pex .slide { visibility: hidden; }
+.card.pres.pex .ex { visibility: visible; }
+.card.pres .tag { display: block; position: absolute; top: calc(32px + var(--card-radius) * .3); left: calc(32px + var(--card-radius) * .25); margin: 0; font-size: 15px; line-height: 20px; color: var(--secondary); }
+.card.pres:not(.pex) .prog { display: flex; position: absolute; left: calc(32px + var(--card-radius) * .25); bottom: calc(20px + var(--card-radius) * .25); align-items: center; gap: 8px; font-size: 15px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.prog .d { width: 8px; height: 8px; border: 1px solid var(--secondary); }
+.prog .d.on { background: var(--accent); border-color: var(--accent); }
+.prog .n { margin-left: 6px; }
+.card.pres .tm { left: 50%; transform: translateX(-50%); }
+.slide h2 { margin: 0; font-size: var(--text-exercise); line-height: 1.5; font-weight: 400; text-align: center; color: var(--text-typed); }
+.slide .body { margin: 28px auto 0; max-width: 720px; font-size: 18px; line-height: 27px; min-height: 54px; color: var(--coach); text-align: center; text-wrap: balance; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.slide.anim { animation: in 240ms ease-out; }
+/* One reserved coach line under the slide, so no state changes the card size. */
+.scoach { margin: 16px 0 0; height: 27px; font-size: 18px; line-height: 27px; color: var(--coach); text-align: center; white-space: nowrap; }
+.scoach.ok { color: var(--success); }
+.scoach.no { color: var(--text-typed); }
+.hint { margin: 16px 0 0; height: 20px; text-align: center; font-size: 15px; line-height: 20px; color: var(--secondary); }
+.hint kbd { display: inline-block; min-width: 28px; padding: 1px 7px; border: 1px solid var(--border); border-bottom-width: 2px; font: inherit; font-size: 13px; color: var(--text-typed); }
+.exk[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .flash, .txt .c { animation: none; }
+  .flash, .txt .c, .slide.anim { animation: none; }
 }

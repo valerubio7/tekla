@@ -1,0 +1,82 @@
+import { LESSONS, unlockedKeys } from "./curriculum";
+
+// Slides of a lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html).
+export type Slide = {
+  title: string;
+  body: string;
+  /** Key the slide waits for; null = explanation slide, advanced with Enter. */
+  wait: string | null;
+  /** Keyboard states: learned (on), hl (hands rest), origin (finger starts here), nw (key to press). */
+  keys: { learned?: string; hl?: string; origin?: string; nw?: string };
+  /** Show finger names on the highlighted keys. */
+  fingers?: boolean;
+};
+
+const NAMES: Record<string, string> = {
+  " ": "el espacio",
+  ";": "el punto y coma",
+  ",": "la coma",
+  ".": "el punto",
+  "/": "la barra",
+  "'": "el apóstrofo",
+};
+
+/** Name with article, as used in slides and feedback: "la f", "el espacio", "la coma". */
+export const keyName = (k: string) => NAMES[k] ?? `la ${k}`;
+const bare = (k: string) => (NAMES[k] ? NAMES[k].replace(/^(el|la) /, "") : k);
+
+export function feedback(pressed: string, wanted: string): { ok: boolean; text: string } {
+  if (pressed === wanted) return { ok: true, text: "Bien." };
+  return { ok: false, text: `Esa es ${keyName(pressed)}. Buscá ${keyName(wanted)} sin mirar.` };
+}
+
+const ROW_TAG = { guia: "Fila guía", superior: "Fila de arriba", inferior: "Fila de abajo" };
+export const tagOf = (lesson: number) =>
+  lesson > LESSONS.length ? "Etapa 1 completa" : `Lección ${lesson} de ${LESSONS.length} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
+
+const HOME8 = "asdfjkl;";
+const ORIGIN: Record<string, string> = {
+  ...Object.fromEntries([..."qwertyuiop"].map((k, i) => [k, "asdffjjkl;"[i]!])),
+  ...Object.fromEntries([..."zxcvbnm,./"].map((k, i) => [k, "asdffjjkl;"[i]!])),
+  g: "f", h: "j", "'": ";",
+};
+const RESTING = "dksla;";
+const TOP = "qwertyuiop";
+
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+// 03: "Dedo medio izquierdo." but "Índice izquierdo."
+const fingerTitle = (f: string) => (f.startsWith("índice") ? cap(f) : `Dedo ${f}`);
+
+function keySlide(n: number, i: number): Slide {
+  const { key, finger } = LESSONS[n - 1]!.keys[i]!;
+  const learned = [...unlockedKeys(n - 1), ...LESSONS[n - 1]!.keys.slice(0, i).map((k) => k.key)].join("");
+  const origin = ORIGIN[key]!;
+  const title = `Nueva: ${bare(key)}. ${fingerTitle(finger)}.`;
+  const go = `tocá ${keyName(key)} y volvé.`;
+  if (RESTING.includes(key)) {
+    return { title, body: "Es donde descansa ese dedo. Tocala sin mirar.", wait: key, keys: { learned, hl: HOME8, nw: key }, fingers: true };
+  }
+  const how = TOP.includes(key) ? "Subí" : "Bajá";
+  const body = "gh'".includes(key) ? `Estirá el ${finger} desde ${keyName(origin)}, ${go}` : `${how} desde ${keyName(origin)}, ${go}`;
+  return { title, body, wait: key, keys: { learned, origin, nw: key }, fingers: true };
+}
+
+const LESSON_1: Slide[] = [
+  { title: "Las manos van en la fila del medio.", body: "Los dedos descansan ahí: salen a buscar cada tecla y vuelven. No mires el teclado; mirá la pantalla.", wait: null, keys: { hl: HOME8 } },
+  { title: "Un dedo para cada tecla.", body: "Cada dedo tiene su tecla en la fila del medio. Los pulgares van en el espacio.", wait: null, keys: { hl: HOME8 + " " }, fingers: true },
+  { title: "Apoyá las manos en la fila del medio.", body: "Cuando estés, tocá espacio con un pulgar.", wait: " ", keys: { hl: HOME8, nw: " " } },
+  { title: "Tocá la f con el índice izquierdo.", body: "Buscala por el relieve, sin mirar.", wait: "f", keys: { hl: HOME8, nw: "f" }, fingers: true },
+  { title: "Ahora la j con el índice derecho.", body: "También tiene relieve.", wait: "j", keys: { hl: HOME8, learned: "f", nw: "j" }, fingers: true },
+  { title: "Vas a ir lento al principio. Es normal.", body: "Tocá espacio para empezar.", wait: " ", keys: { learned: "fj", nw: " " } },
+];
+
+const CLOSE: Slide[] = [
+  { title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: unlockedKeys(LESSONS.length).join("") } },
+];
+
+/** Slides of lesson `n` (1..16); 17 = the stage close. */
+export function slidesFor(n: number): Slide[] {
+  if (n > LESSONS.length) return CLOSE;
+  if (n === 1) return LESSON_1;
+  return LESSONS[n - 1]!.keys.map((_, i) => keySlide(n, i));
+}
