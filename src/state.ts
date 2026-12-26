@@ -1,4 +1,4 @@
-import { defaultProgress, LESSONS, type Progress } from "./curriculum";
+import { defaultProgress, LESSONS, STATS_WINDOW, type Progress } from "./curriculum";
 
 export type Attempt = { accuracy: number; wpm: number; errors: number };
 export type HistoryEntry = { at: number; text: string; outcome: "passed" | "released"; attempts: Attempt[] };
@@ -16,6 +16,7 @@ export const progressOf = (s: State): Progress => s.progress ?? defaultProgress(
 const fresh = (now: number): State => ({ lastFinishedAt: now, postponesUsed: 0, postponedUntil: 0, history: [] });
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isCount = (v: unknown, max = Infinity) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const isAttempt = (v: unknown) => isObj(v) && isNum(v.accuracy) && isNum(v.wpm) && isNum(v.errors);
@@ -32,10 +33,10 @@ const isProgress = (v: unknown): v is Progress =>
   Number.isInteger(v.lesson) &&
   (v.lesson as number) >= 1 &&
   (v.lesson as number) <= LESSONS.length + 1 &&
-  isNum(v.passedInLesson) &&
-  isNum(v.presented) &&
+  isCount(v.passedInLesson) &&
+  isCount(v.presented, LESSONS.length + 1) &&
   Array.isArray(v.recentWpm) &&
-  v.recentWpm.every(isNum) &&
+  v.recentWpm.every((w) => isNum(w) && w >= 0) &&
   isObj(v.keyStats) &&
   Object.values(v.keyStats).every((o) => Array.isArray(o) && o.every((b) => typeof b === "boolean"));
 
@@ -56,7 +57,10 @@ export function parseState(raw: string | null, now: number): { state: State; cor
       const { version, progress, ...base } = v;
       const state = { ...base } as State;
       if (isNum(version)) state.version = version;
-      if (isProgress(progress)) state.progress = progress;
+      if (isProgress(progress)) {
+        const keyStats = Object.fromEntries(Object.entries(progress.keyStats).map(([k, o]) => [k, o.slice(-STATS_WINDOW)]));
+        state.progress = { ...progress, keyStats };
+      }
       return { state, corrupt: false };
     }
   } catch {

@@ -67,11 +67,18 @@ describe("parseState", () => {
   });
 
   test("present-but-invalid progress falls back to default and keeps the history (not corrupt)", () => {
-    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 99 }]) {
+    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 99 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 99 }, { ...defaultProgress(), recentWpm: [-1] }]) {
       const r = parseState(JSON.stringify({ ...valid, version: 2, progress: bad }), NOW);
       expect(r.corrupt).toBe(false);
       expect(r.state.history).toEqual(valid.history);
       expect(progressOf(r.state)).toEqual(defaultProgress());
     }
+  });
+
+  test("keyStats longer than the window are cut to the last 30 outcomes", () => {
+    const long = [...Array(170).fill(false), ...Array(30).fill(true)];
+    const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), keyStats: { f: long } } }), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(progressOf(r.state).keyStats.f).toEqual(Array(30).fill(true));
   });
 });
