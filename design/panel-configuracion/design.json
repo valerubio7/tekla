@@ -1,0 +1,27 @@
+{
+  "title": "Panel de configuración",
+  "brief": "Ventana normal «tekla» (esquinas rectas, fuente de máquina de escribir, colores de design/system.md) abierta desde el lanzador de Omarchy, flotando sobre un escritorio Hyprland simulado. Ajustes: radio de esquina de la tarjeta (0–64 px, por defecto 0) y Tema (Por defecto / Omarchy, por defecto Omarchy; solo se muestra el nombre del tema activo, «Matte Black», sin colores). Incluye una tarjeta de muestra con el interior real que cambia mientras se ajusta, guardado automático («Guardado. Se aplica en el próximo ejercicio.») y Restablecer. La ventana y la muestra siguen el Tema elegido.",
+  "artboards": [
+    {
+      "file": "01-dos-columnas.html",
+      "title": "A · Dos columnas",
+      "tradeoff": "Ajustes a la izquierda, muestra a la derecha: la más previsible, con la ventana compacta y los dos ajustes siempre junto a la muestra. A cambio, la muestra queda a ~84 % y la columna de ajustes deja aire vacío abajo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-muestra-arriba.html",
+      "title": "B · Muestra arriba",
+      "tradeoff": "La tarjeta ocupa una franja a todo el ancho y los ajustes quedan en una banda baja, lado a lado; se lee de arriba abajo. A cambio, la muestra baja a ~82 % por la altura de la franja.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-muestra-al-centro.html",
+      "title": "C · Muestra al centro",
+      "tradeoff": "La tarjeta es la protagonista (~93 %) con una barra inferior delgada de radio y Tema. Es la más limpia; a cambio, la ventana es la más alta y los ajustes quedan en una franja apretada.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

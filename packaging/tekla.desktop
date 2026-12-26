@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=tekla
+Comment=Entrenamiento de tipeo sin mirar: abre el panel de configuración
+Exec=tekla settings
+Icon=tekla
+Categories=Education;
+Terminal=false

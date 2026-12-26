@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>tekla — 04 Desde arriba al centro</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif;color:#f2f2f2}
+.desk{position:absolute;inset:0;background:radial-gradient(1200px 700px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(1000px 800px at 90% 100%,#1f3a3a,transparent 70%),#15161e}
+.topbar{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#16161ee6;color:#c0caf5;font-size:14px;border-bottom:1px solid #2a2e45}
+.ws{display:flex;gap:6px}.ws span{width:24px;text-align:center;border-radius:5px;color:#7f87b0}.ws .on{background:#7aa2f7;color:#16161e;font-weight:700}
+.tray{display:flex;gap:18px;color:#a9b1d6}
+.tile{position:absolute;background:#1a1b26;border:2px solid #3b4261;border-radius:8px;overflow:hidden}
+.tile.active{border-color:#7aa2f7}
+.tt{height:26px;line-height:26px;padding:0 12px;font-size:13px;color:#a9b1d6;background:#16161e;border-bottom:1px solid #2a2e45}
+.tile pre{margin:0;padding:10px 14px;font:15px/22px ui-monospace,"DejaVu Sans Mono",monospace;color:#c0caf5;white-space:pre-wrap}
+.ed{left:10px;top:44px;width:1100px;height:1026px}.t1{left:1120px;top:44px;width:790px;height:600px}.t2{left:1120px;top:654px;width:790px;height:416px}
+.ln{display:inline-block;width:34px;color:#565f89}
+.k{color:#bb9af7}.f{color:#7aa2f7}.s{color:#9ece6a}.c{color:#6b739c}.n{color:#ff9e64}.g{color:#9ece6a}.y{color:#e0af68}.r{color:#f7768e}.p{color:#7dcfff}.d{color:#8089b3}
+.cursor{background:#c0caf5}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd24d;outline-offset:3px}
+
+.stage{position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;
+  --w:1060px;--r:0px;--dur:1000ms;--out:600ms;--dim:0;--blur:5px;--alpha:.5;
+  --ease:cubic-bezier(.22,1.1,.36,1);--ease-out:cubic-bezier(.5,0,.75,0)}
+.stage.shown{pointer-events:auto}
+.backdrop{position:absolute;inset:0;background:rgba(6,7,12,var(--dim));backdrop-filter:blur(var(--blur)) saturate(.8);-webkit-backdrop-filter:blur(var(--blur)) saturate(.8);opacity:0;transition:opacity var(--out) ease-in}
+.stage.shown .backdrop{opacity:1;transition:opacity var(--dur) ease-out}
+.card{position:relative;width:fit-content;min-width:min(560px,var(--w));max-width:var(--w);box-sizing:border-box;padding:56px 64px;background:rgba(18,19,22,var(--alpha));border:1px solid #33353d;border-top:4px solid #f2f2f2;border-radius:var(--r);box-shadow:0 40px 120px #000c,0 0 0 1px #000;
+  transform:translateY(-760px);transition:transform var(--out) var(--ease-out)}
+.stage.shown .card{transform:none;transition:transform var(--dur) var(--ease)}
+.stage.snap *{transition:none!important}
+/* Centered lines (user's choice); balanced wrapping keeps line lengths similar, so line starts stay close. */
+.txt{width:fit-content;margin:0 auto;text-align:center;font-size:30px;line-height:1.5;color:#f2f2f2;text-wrap:balance;overflow-wrap:anywhere}
+
+.demo{position:absolute;left:20px;bottom:20px;z-index:1000;width:560px;background:#000000f2;border:1px solid #666;border-radius:12px;padding:12px 14px;font-size:14px;color:#f2f2f2}
+.demo b{color:#ffd24d;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:150px 1fr 64px;gap:6px 10px;align-items:center;margin-bottom:10px}
+.grid label{color:#d8d8d8}.grid output{text-align:right;font-variant-numeric:tabular-nums}
+.grid input[type=range]{width:100%;accent-color:#ffd24d;min-height:24px}
+.grid select{grid-column:2/4;background:#222;color:#f2f2f2;border:1px solid #888;border-radius:8px;padding:6px 8px;min-height:36px}
+.demo button{background:#222;color:#f2f2f2;border:1px solid #888;border-radius:8px;padding:8px 12px;min-height:36px;font-size:14px}
+.demo button:hover{background:#333}
+.demo button.main{background:#ffd24d;color:#111;border-color:#ffd24d;font-weight:700}
+#copied{color:#8be28b;min-height:1.2em;margin:0}
+@media (prefers-reduced-motion:reduce){
+  .card,.backdrop,.stage.shown .card,.stage.shown .backdrop{transition:none!important}
+  .card{transform:none;opacity:0}.stage.shown .card{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div class="desk" aria-hidden="true" inert>
+  <header class="topbar">
+    <nav class="ws"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></nav>
+    <div class="clock">jue 24 dic &nbsp; 15:00</div>
+    <div class="tray"><span>vol 62%</span><span>wifi</span><span>bat 87%</span></div>
+  </header>
+  <section class="tile ed active"><div class="tt">nvim — src/main.ts</div><pre><span class="ln"> 1</span><span class="c">// Hora de tipear: dispara el ejercicio cuando el teclado está quieto.</span>
+<span class="ln"> 2</span><span class="k">import</span> { invoke } <span class="k">from</span> <span class="s">"@tauri-apps/api/core"</span>;
+<span class="ln"> 3</span><span class="k">import</span> { listen } <span class="k">from</span> <span class="s">"@tauri-apps/api/event"</span>;
+<span class="ln"> 4</span>
+<span class="ln"> 5</span><span class="k">const</span> TARGET = <span class="n">0.95</span>;
+<span class="ln"> 6</span><span class="k">const</span> MAX_ATTEMPTS = <span class="n">3</span>;
+<span class="ln"> 7</span>
+<span class="ln"> 8</span><span class="k">type</span> Session = {
+<span class="ln"> 9</span>  text: <span class="k">string</span>;
+<span class="ln">10</span>  pos: <span class="k">number</span>;
+<span class="ln">11</span>  errors: <span class="k">number</span>;
+<span class="ln">12</span>  attempt: <span class="k">number</span>;
+<span class="ln">13</span>};
+<span class="ln">14</span>
+<span class="ln">15</span><span class="k">function</span> <span class="f">accuracy</span>(s: Session): <span class="k">number</span> {
+<span class="ln">16</span>  <span class="k">const</span> typed = s.pos + s.errors;
+<span class="ln">17</span>  <span class="k">return</span> typed === <span class="n">0</span> ? <span class="n">1</span> : s.pos / typed;
+<span class="ln">18</span>}
+<span class="ln">19</span>
+<span class="ln">20</span><span class="k">async function</span> <span class="f">finish</span>(s: Session) {
+<span class="ln">21</span>  <span class="k">const</span> acc = <span class="f">accuracy</span>(s);
+<span class="ln">22</span>  <span class="k">if</span> (acc >= TARGET) {
+<span class="ln">23</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_passed"</span>, { acc });
+<span class="ln">24</span>    <span class="k">return</span>;
+<span class="ln">25</span>  }
+<span class="ln">26</span>  <span class="k">if</span> (s.attempt >= MAX_ATTEMPTS) {
+<span class="ln">27</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_failed"</span>, { acc });
+<span class="ln">28</span>    <span class="k">return</span>;
+<span class="ln">29</span>  }
+<span class="ln">30</span>  <span class="f">retry</span>(s.attempt + <span class="n">1</span>);
+<span class="ln">31</span>}
+<span class="ln">32</span>
+<span class="ln">33</span><span class="f">listen</span>(<span class="s">"tick"</span>, () => {
+<span class="ln">34</span>  <span class="k">if</span> (<span class="f">idleSeconds</span>() > <span class="n">8</span>) <span class="f">invoke</span>(<span class="s">"show_exercise"</span>);
+<span class="ln">35</span>});
+<span class="ln">36</span>
+<span class="ln">37</span><span class="c">// TODO: guardar la velocidad (ppm) junto con la precisión.</span>
+<span class="ln">38</span><span class="k">export</span> { accuracy, finish };
+<span class="ln">39</span></pre></section>
+  <section class="tile t1"><div class="tt">ghostty — bun run tauri dev</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> bun run tauri dev
+<span class="d">$ tauri dev</span>
+<span class="d">    Running BeforeDevCommand (`bun run dev`)</span>
+  <span class="g">VITE</span> v6.0.3  ready in <b>412 ms</b>
+  <span class="g">➜</span>  Local:   http://localhost:1420/
+<span class="d">    Info Watching /home/valerubio7/Projects/tekla/src-tauri for changes...</span>
+<span class="y">   Compiling</span> tekla v0.1.0 (/home/valerubio7/Projects/tekla/src-tauri)
+<span class="y">   Compiling</span> tauri-plugin-layer-shell v0.1.2
+<span class="g">    Finished</span> `dev` profile [unoptimized + debuginfo] in 6.81s
+<span class="d">     Running `target/debug/tekla`</span>
+[tekla] hyprland layout detected: us (compose: caps:shift_caps_toggle)
+[tekla] next interruption in 00:00:00
+[tekla] keyboard idle for 8s, opening exercise
+[tekla] surface: layer=overlay, keyboard_interactivity=exclusive</pre></section>
+  <section class="tile t2"><div class="tt">ghostty — ~/Projects/tekla</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> git status -sb
+## main...origin/main
+ <span class="y">M</span> src/main.ts
+ <span class="y">M</span> src/styles.css
+<span class="r">??</span> design/
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> git log --oneline -4
+<span class="y">a41c9e2</span> stop-on-error: el cursor no avanza
+<span class="y">7be03d1</span> coach: textos de intento fallido
+<span class="y">2f8d6aa</span> posponer hasta 2 veces
+<span class="y">c90b1e4</span> primer ejercicio en pantalla completa
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> <span class="cursor"> </span></pre></section>
+</div>
+
+<main class="stage" id="stage">
+  <div class="backdrop"></div>
+  <section class="card" role="dialog" aria-modal="true" aria-label="Ejercicio de tipeo">
+    <p class="txt">El niño comió una manzana en el jardín.</p>
+  </section>
+</main>
+
+<div class="demo" role="group" aria-label="Controles de la demo (no forman parte de la app)">
+  <div class="row"><b>Demo</b>
+    <button type="button" class="main" id="enter">Repetir entrada</button>
+    <button type="button" id="exit">Salida</button>
+    <button type="button" id="copy">Copiar como prompt</button>
+  </div>
+  <div class="grid">
+    <label for="txt">Texto de prueba</label>
+    <select id="txt">
+      <option value="El niño comió una manzana en el jardín.">Frase media (español)</option>
+      <option value="año">Muy corto</option>
+      <option value='git commit -m "fix: corregir el año"'>Comando de terminal</option>
+      <option value="const total = items.reduce((a, b) =&gt; a + b, 0);">Línea de código</option>
+      <option value="Escribir sin mirar el teclado no es un talento: es un hábito que se construye con práctica corta, todos los días, aunque al principio vayas mucho más lento.">Texto largo (varias líneas)</option>
+    </select>
+    <label for="w">Ancho máximo</label><input type="range" id="w" min="640" max="1400" step="20" value="1060"><output for="w"></output>
+    <label for="r">Radio de esquina</label><input type="range" id="r" min="0" max="48" step="2" value="0"><output for="r"></output>
+    <label for="dur">Duración de entrada</label><input type="range" id="dur" min="300" max="1400" step="50" value="1000"><output for="dur"></output>
+    <label for="alpha">Opacidad de la tarjeta</label><input type="range" id="alpha" min="40" max="100" step="5" value="50"><output for="alpha"></output>
+    <label for="dim">Oscurecer fondo</label><input type="range" id="dim" min="0" max="90" step="5" value="0"><output for="dim"></output>
+    <label for="blur">Desenfoque del fondo</label><input type="range" id="blur" min="0" max="30" step="1" value="5"><output for="blur"></output>
+    <label for="ease">Curva de movimiento</label>
+    <select id="ease">
+      <option value="spring">Resorte suave (leve rebote)</option>
+      <option value="decel">Desacelerada (sin rebote)</option>
+      <option value="sym">Simétrica (arranca y frena)</option>
+    </select>
+  </div>
+  <p id="copied" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var EASE = {
+    spring: ['Resorte suave', 'cubic-bezier(.22,1.1,.36,1)'],
+    decel:  ['Desacelerada',  'cubic-bezier(.16,1,.3,1)'],
+    sym:    ['Simétrica',     'cubic-bezier(.65,0,.35,1)']
+  };
+  var UNIT = { w:'px', r:'px', dur:'ms', alpha:'%', dim:'%', blur:'px' };
+  var ids = ['w','r','dur','alpha','dim','blur'], el = {};
+  ids.concat('ease', 'txt').forEach(function(i){ el[i] = document.getElementById(i); });
+  // The card sizes to its text: width grows up to the max, then the text wraps and the height grows.
+  el.txt.addEventListener('change', function(){ document.querySelector('.txt').textContent = el.txt.value; });
+  function apply(){
+    var s = stage.style;
+    s.setProperty('--w', el.w.value + 'px');
+    s.setProperty('--r', el.r.value + 'px');
+    s.setProperty('--dur', el.dur.value + 'ms');
+    s.setProperty('--out', Math.round(el.dur.value * 0.6) + 'ms');
+    s.setProperty('--alpha', el.alpha.value / 100);
+    s.setProperty('--dim', el.dim.value / 100);
+    s.setProperty('--blur', el.blur.value + 'px');
+    s.setProperty('--ease', EASE[el.ease.value][1]);
+    ids.forEach(function(i){ el[i].nextElementSibling.textContent = el[i].value + UNIT[i]; });
+  }
+  function enter(){
+    stage.classList.add('snap'); stage.classList.remove('shown'); void stage.offsetWidth;
+    stage.classList.remove('snap'); void stage.offsetWidth; stage.classList.add('shown');
+  }
+  function exit(){ stage.classList.remove('shown'); }
+  function prompt(){
+    return 'Ajustá la tarjeta del ejercicio flotante de tekla (variante 04, desde arriba al centro) con estos valores: ' +
+      'ancho y alto variables según el texto (mínimo 560px, máximo ' + el.w.value + 'px; si no entra, el texto baja de línea y crece el alto), radio de esquina ' + el.r.value + 'px, entrada de ' + el.dur.value + 'ms (salida ' +
+      Math.round(el.dur.value * 0.6) + 'ms) con la curva "' + EASE[el.ease.value][0] + '" ' + EASE[el.ease.value][1] +
+      ', opacidad de la tarjeta ' + el.alpha.value + '%, fondo oscurecido al ' + el.dim.value + '% y desenfoque de ' + el.blur.value + 'px. ' +
+      'La tarjeta entra desde el borde superior y se asienta en el centro; sale subiendo. El desenfoque real requiere una layerrule de Hyprland; el oscurecimiento no.';
+  }
+  function copy(){
+    var t = prompt(), msg = document.getElementById('copied');
+    function ok(){ msg.textContent = 'Copiado.'; }
+    function fallback(){
+      var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+      try { document.execCommand('copy') ? ok() : (msg.textContent = 'No se pudo copiar.'); } catch (e) { msg.textContent = 'No se pudo copiar.'; }
+      document.body.removeChild(a);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+  }
+  ids.concat('ease').forEach(function(i){ el[i].addEventListener('input', apply); });
+  document.getElementById('enter').addEventListener('click', enter);
+  document.getElementById('exit').addEventListener('click', exit);
+  document.getElementById('copy').addEventListener('click', copy);
+  apply();
+  requestAnimationFrame(function(){ requestAnimationFrame(enter); });
+})();
+</script>
+</body>
+</html>

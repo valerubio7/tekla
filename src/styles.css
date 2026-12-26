@@ -1,0 +1,23 @@
+@import "./card.css";
+
+/* Overlay: the window is transparent, only the card is drawn. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+
+.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.stage .card {
+  /* Parked above the top edge (the extra 200px hides the shadow). */
+  transform: translateY(calc(-50vh - 100% - 200px)); transition: transform var(--exit-duration) var(--exit-ease);
+}
+.stage.shown .card { transform: none; transition: transform var(--enter-duration) var(--enter-ease); }
+.stage.snap * { transition: none !important; }
+
+/* Off-screen but focusable: it only receives the keystrokes. */
+#input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+:root { --enter-duration: 1000ms; --enter-ease: cubic-bezier(.22, 1.1, .36, 1); --exit-duration: 600ms; --exit-ease: cubic-bezier(.4, 0, 1, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .card, .stage.shown .card { transition: none !important; }
+  .stage .card { transform: none; opacity: 0; }
+  .stage.shown .card { opacity: 1; }
+}

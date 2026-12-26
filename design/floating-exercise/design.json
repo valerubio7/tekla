@@ -1,0 +1,13 @@
+{
+  "title": "Ejercicio flotante de tekla",
+  "brief": "Ventana flotante (no pantalla completa) para el ejercicio de interrupción de tekla: bloquea el teclado igual, aparece con una animación fluida y se juzga sobre un escritorio Hyprland simulado a 1920×1080. Texto en español con ñ y tildes, stop-on-error, 3 intentos, Posponer (quedan N) y coach seco.",
+  "artboards": [
+    {
+      "file": "04-desde-arriba-al-centro.html",
+      "title": "Desde arriba al centro",
+      "tradeoff": "Mezcla el bloqueo evidente de la 01 con la llegada desde el borde de la 03: la tarjeta baja desde arriba y se asienta en el centro con un leve rebote mientras el fondo se oscurece, y no hay fase previa que retrase el ejercicio; cuesta tapar el contexto como la 01, y el desenfoque del fondo necesita una layerrule de Hyprland (sin ella queda solo el oscurecimiento, que funciona sin reglas).",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}
