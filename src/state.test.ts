@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseState, serializeState, type State } from "./state";
+import { defaultProgress, type Progress } from "./curriculum";
+import { parseState, progressOf, serializeState, type State } from "./state";
 
 const NOW = 5_000;
 const valid: State = {
@@ -48,5 +49,29 @@ describe("parseState", () => {
   test("non-object JSON is corrupt", () => {
     expect(parseState("null", NOW).corrupt).toBe(true);
     expect(parseState("[]", NOW).corrupt).toBe(true);
+  });
+
+  test("legacy state.json without version/progress loads, not corrupt, with default progress", () => {
+    const r = parseState(JSON.stringify(valid), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(r.state).toEqual(valid);
+    expect(progressOf(r.state)).toEqual(defaultProgress());
+  });
+
+  test("version and progress are written and read back", () => {
+    const progress: Progress = { lesson: 4, passedInLesson: 2, keyStats: { f: [true, false] }, recentWpm: [22], presented: 4 };
+    const withProgress: State = { ...valid, version: 2, progress };
+    expect(JSON.parse(serializeState(withProgress))).toMatchObject({ version: 2, progress });
+    expect(parseState(serializeState(withProgress), NOW)).toEqual({ state: withProgress, corrupt: false });
+    expect(progressOf(withProgress)).toEqual(progress);
+  });
+
+  test("present-but-invalid progress falls back to default and keeps the history (not corrupt)", () => {
+    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 99 }]) {
+      const r = parseState(JSON.stringify({ ...valid, version: 2, progress: bad }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect(r.state.history).toEqual(valid.history);
+      expect(progressOf(r.state)).toEqual(defaultProgress());
+    }
   });
 });
