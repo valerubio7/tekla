@@ -18,9 +18,10 @@ Design: design/panel-configuracion/02-muestra-arriba.html (chosen), design/syste
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
 | T1 ✅ | `tekla settings` mode + settings window (B), settings file, daemon applies settings before each exercise, radius fixes in the card, desktop entry + icon files | S1-S7 | worker + parent fixes | 62eff10 |
-| T2 | User installs the desktop entry and icon, manual check | S1, S4 | parent + user | |
+| T2 ✅ | User installs the desktop entry and icon, manual check | S1, S4 | parent + user | 5c5a074 |
 
 ## Log
 
 - L1 (user's request): "vamos a el panel de configuracion"; layout choice: "la B".
+- L3: Manual check: "no me gusta q la tarjeta tenga contorno" → card border and the 1px ring in the shadow removed; states read from marks, error block and coach (5c5a074). Extra settings asked then postponed: "bueno no vamos a gregar nada de eso por ahora" (recorded in docs/product.md, Ideas). Final: "si ya quedo". Verified: installed binary equals the release build, desktop entry Exec=~/.local/bin/tekla settings and icon installed, background tekla running, ~/.config/tekla/settings.json written by the panel.
 - L2 (technical decisions by the parent): the panel is a separate process (`tekla settings`) that writes `$XDG_CONFIG_HOME/tekla/settings.json` (fallback `~/.config/tekla/settings.json`) atomically; the background app reads it before each exercise, so no IPC is needed. The Omarchy theme keeps being read once at startup (product decision "en la proxima"); the "Omarchy" option is unavailable when not on Omarchy.
