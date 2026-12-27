@@ -18,7 +18,7 @@ Design: design/panel-amplio/01-barra-lateral.html (chosen; 02/03 and design/pane
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Settings model (block, cardMinutes, postpones) + configurable scheduler postpones; settings window can read state (load_state) and opens at ~1280×800 | S5–S8 | worker | |
+| T1 ✅ | Settings model (block, cardMinutes, postpones) + configurable scheduler postpones; settings window can read state (load_state) and opens at ~1280×800 | S5–S8 | worker | dd5c3a6 |
 | T2 | Overlay behaviour from settings: configurable/disabled emergency limit (Rust + countdown), non-blocking mode (on-demand keyboard, no blur, click outside dismisses), postpone limit | S5–S8 | worker + verify | |
 | T3 | Panel UI rewrite per design 01: rail, three sections, Progreso from state.json, Configuración controls, Apariencia | S1–S4 | worker | |
 | T4 | Docs, release build, manual check in the real app | all | parent + user | |
