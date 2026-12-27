@@ -1,4 +1,3 @@
-import type { Settings } from "./settings";
 import { ENGLISH_WORDS, SPANISH_WORDS } from "./words";
 
 export interface LessonTextOptions {
@@ -11,8 +10,6 @@ export interface LessonTextOptions {
   rng: () => number;
   /** Target length; default 30–45 chars chosen from rng. */
   length?: number;
-  /** Which word list the real words come from; default both. */
-  language?: Settings["language"];
 }
 
 const MIN_LEN = 30;
@@ -34,7 +31,7 @@ function pick<T>(items: T[], weights: number[], rng: () => number): T {
   return items[items.length - 1] as T;
 }
 
-export function lessonText({ keys, focus, weak = {}, rng, length, language = "both" }: LessonTextOptions): string {
+export function lessonText({ keys, focus, weak = {}, rng, length }: LessonTextOptions): string {
   const letters = [...new Set(keys)].filter((c) => c >= "a" && c <= "z");
   const punct = [...new Set(keys)].filter((c) => PUNCT.includes(c));
   const weight = (c: string) => (focus.includes(c) ? FOCUS_WEIGHT : 1) + (weak[c] ?? 0) * WEAK_WEIGHT;
@@ -43,7 +40,7 @@ export function lessonText({ keys, focus, weak = {}, rng, length, language = "bo
   const letter = (pool: string[]) => pick(pool, pool.map(weight), rng);
   const span = (min: number, max: number) => min + Math.floor(rng() * (max - min + 1));
 
-  const real = [...new Set([...(language === "en" ? [] : SPANISH_WORDS), ...(language === "es" ? [] : ENGLISH_WORDS)])].filter(
+  const real = [...new Set([...SPANISH_WORDS, ...ENGLISH_WORDS])].filter(
     (w) => w.length >= 2 && [...w].every((c) => letters.includes(c)),
   );
   const realWeights = real.map((w) => [...w].reduce((s, c) => s + weight(c) - 1, 1));
@@ -66,7 +63,7 @@ export function lessonText({ keys, focus, weak = {}, rng, length, language = "bo
   };
 
   // The apostrophe only attaches after a word, so as the focus it needs real words that contain it.
-  const contractions = language !== "es" && focus.includes("'") && punct.includes("'")
+  const contractions = focus.includes("'") && punct.includes("'")
     ? CONTRACTIONS.filter((w) => [...w].every((c) => c === "'" || letters.includes(c)))
     : [];
 

@@ -9,11 +9,9 @@ export type Settings = {
   cardMinutes: number;
   /** Postpones per exercise (0-5) or "unlimited". */
   postpones: number | "unlimited";
-  /** Language of the practice texts. */
-  language: "en" | "es" | "both";
 };
 
-export const DEFAULT_SETTINGS: Settings = { theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2, language: "both" };
+export const DEFAULT_SETTINGS: Settings = { theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2 };
 export const MAX_RADIUS = 64;
 
 const intIn = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
@@ -28,7 +26,7 @@ export function parseSettings(raw: string | null): Settings {
     return { ...DEFAULT_SETTINGS };
   }
   if (typeof v !== "object" || v === null || Array.isArray(v)) return { ...DEFAULT_SETTINGS };
-  const { theme, radius, block, cardMinutes, postpones, language } = v as Record<string, unknown>;
+  const { theme, radius, block, cardMinutes, postpones } = v as Record<string, unknown>;
   return {
     theme: theme === "omarchy" || theme === "default" ? theme : DEFAULT_SETTINGS.theme,
     radius: typeof radius === "number" && Number.isFinite(radius)
@@ -37,12 +35,11 @@ export function parseSettings(raw: string | null): Settings {
     block: typeof block === "boolean" ? block : DEFAULT_SETTINGS.block,
     cardMinutes: intIn(cardMinutes, 1, 10) ? cardMinutes : DEFAULT_SETTINGS.cardMinutes,
     postpones: postpones === "unlimited" || intIn(postpones, 0, 5) ? postpones : DEFAULT_SETTINGS.postpones,
-    language: language === "en" || language === "es" || language === "both" ? language : DEFAULT_SETTINGS.language,
   };
 }
 
 export const serializeSettings = (s: Settings): string => JSON.stringify({
-    theme: s.theme, radius: s.radius, block: s.block, cardMinutes: s.cardMinutes, postpones: s.postpones, language: s.language,
+    theme: s.theme, radius: s.radius, block: s.block, cardMinutes: s.cardMinutes, postpones: s.postpones,
   });
 
 /** CSS variables for the chosen Tema; `omarchy` is the cached Omarchy palette, null when not on Omarchy. */

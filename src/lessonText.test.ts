@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { lessonText } from "./lessonText";
-import { ENGLISH_WORDS, SPANISH_WORDS } from "./words";
 
 function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -111,42 +110,5 @@ describe("lessonText", () => {
   test("deterministic for the same rng sequence", () => {
     expect(gen(L6, "ei", 7)).toBe(gen(L6, "ei", 7));
     expect(gen(L6, "ei", 7)).not.toBe(gen(L6, "ei", 8));
-  });
-});
-
-describe("lessonText language", () => {
-  const only = (a: string[], b: string[]) => new Set(a.filter((w) => !b.includes(w) && w.length >= 6)); // shorter ones also come out of the random pseudo-words
-  const spOnly = only(SPANISH_WORDS, ENGLISH_WORDS);
-  const enOnly = only(ENGLISH_WORDS, SPANISH_WORDS);
-  const words = (language: "en" | "es" | "both") => {
-    const out = new Set<string>();
-    for (let seed = 1; seed <= 400; seed++)
-      for (const w of lessonText({ keys: FULL, focus: "e", rng: seeded(seed), language }).split(" ")) out.add(w);
-    return out;
-  };
-  test("en never yields a Spanish-only word, and does yield English ones", () => {
-    const w = words("en");
-    for (const x of w) expect(spOnly.has(x)).toBe(false);
-    expect([...w].some((x) => enOnly.has(x))).toBe(true);
-  });
-  test("es never yields an English-only word (nor contractions), and does yield Spanish ones", () => {
-    const w = words("es");
-    for (const x of w) expect(enOnly.has(x)).toBe(false);
-    expect([...w].some((x) => spOnly.has(x))).toBe(true);
-    const t = [...Array(300).keys()].map((s) => lessonText({ keys: FULL, focus: "'", rng: seeded(s + 1), language: "es" }));
-    for (const x of t) expect(x).not.toMatch(/\w'\w/);
-  });
-  test("both yields words from both lists; omitted language = both", () => {
-    const w = words("both");
-    expect([...w].some((x) => spOnly.has(x))).toBe(true);
-    expect([...w].some((x) => enOnly.has(x))).toBe(true);
-    expect(lessonText({ keys: FULL, focus: "e", rng: seeded(7) })).toBe(lessonText({ keys: FULL, focus: "e", rng: seeded(7), language: "both" }));
-  });
-  test("deterministic per language and still only unlocked keys", () => {
-    for (const language of ["en", "es"] as const) {
-      const a = lessonText({ keys: L6, focus: "ei", rng: seeded(3), language });
-      expect(a).toBe(lessonText({ keys: L6, focus: "ei", rng: seeded(3), language }));
-      for (const ch of a) expect(L6.includes(ch)).toBe(true);
-    }
   });
 });
