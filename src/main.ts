@@ -185,6 +185,7 @@ function drawSlide() {
 }
 
 function nextSlide() {
+  if (!shown) return; // hidden (postpone, timeout) while the 500 ms advance was pending: leave the presentation unmarked
   if (slideAt < slides.length - 1) {
     slideAt++;
     drawSlide();
