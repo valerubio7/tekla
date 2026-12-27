@@ -1,0 +1,27 @@
+{
+  "title": "Progreso en el panel de tekla",
+  "brief": "Ver el progreso de la etapa 1 dentro del panel de tekla: mapa de lecciones y qué te falta para pasar (docs/product.md, \"Los cuatro momentos\", 4. Progreso). Mismo panel y tema que design/panel-configuracion/02-muestra-arriba.html",
+  "artboards": [
+    {
+      "file": "01-pestanas.html",
+      "title": "A · Pestañas Configuración | Progreso",
+      "tradeoff": "Cada cosa tiene su lugar y se ve completa: mapa de 16 pasos y checklist con barras; pero hay que cambiar de pestaña, así que el progreso no se ve junto a los ajustes",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-un-solo-panel.html",
+      "title": "B · Un solo panel con scroll",
+      "tradeoff": "Elegida (contenido). El progreso es lo primero que se ve y lo que falta se lee de un vistazo en una frase; el detalle de cada condición queda resumido y los ajustes quedan bajo el scroll",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-dos-columnas.html",
+      "title": "C · Dos columnas: ajustes y progreso",
+      "tradeoff": "Ajustes y progreso a la vez, con la lección en curso expandida; cada columna queda angosta y la lista de 16 lecciones se desplaza dentro de su caja",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
