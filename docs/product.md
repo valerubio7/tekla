@@ -224,9 +224,6 @@ hasta ahora:
 - Tema: "Por defecto" (la paleta de tekla) u "Omarchy" (el tema activo del
   sistema). Por defecto en Omarchy: Omarchy. No se eligen colores sueltos y el
   panel no muestra los colores.
-- Caracteres del español (ñ, tildes, `¿ ¡ ü`): se tienen en cuenta o no. Si
-  no, los textos los traen sin esos caracteres ("manana", "cancion") y se
-  saltean las lecciones 19, 20 y 24. El idioma sigue siendo mixto.
 
 El panel se abre desde el lanzador de apps de Omarchy (entrada "tekla") y
 tiene tres secciones separadas ("son distintas secciones nose porque las pones
@@ -250,6 +247,14 @@ posponer"):
   defecto 3); "Sin límite si no bloquea".
 - Posponer: de 0 a 5 veces o "Sin límite" (por defecto 2); cada vez vuelve a
   los 15 minutos. Con 0 no aparece el botón.
+- Idioma ("desde configuracion podemos configurar como idioma a ingles, espanol
+  (incluiria la n y acentos) o ambos"): Inglés, Español o Ambos (por defecto).
+  Español incluye la ñ, las tildes y `¿ ¡ ü`; Ambos mezcla mitad y mitad, con
+  esos caracteres en la parte en español; Inglés no los trae y se saltean las
+  lecciones 19, 20 y 24. Elige las palabras reales de la etapa 1 (desde la
+  lección 4), las frases después de la etapa 1 y el texto real de las etapas
+  siguientes. Reemplaza el ajuste "Caracteres del español", que no llegó a
+  construirse.
 
 La precisión mínima, los intentos y la frecuencia no se configuran.
 

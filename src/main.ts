@@ -370,7 +370,7 @@ function recordExercise() {
 
 // Practice text of the current lesson; after stage 1 the real texts (L3).
 function exerciseText(): string {
-  if (stageDone(progress)) return pickText(hasCompose);
+  if (stageDone(progress)) return pickText(hasCompose, current.language);
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
   return lessonText({
@@ -378,6 +378,7 @@ function exerciseText(): string {
     focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""),
     weak,
     rng: Math.random,
+    language: current.language,
   });
 }
 
@@ -420,7 +421,10 @@ function showExercise() {
   if (!presenting) render(session.state);
   shown = true;
   shownAt = Date.now();
+  const usedLanguage = current.language;
   applySettings().then((s) => {
+    // The text above was picked with the previous load; redo it while the card is still parked and untouched.
+    if (!presenting && s.language !== usedLanguage) beginExercise(false);
     scheduler.setPostponeLimit(s.postpones);
     const left = scheduler.postponesLeft;
     postponeBtn.hidden = left === 0;

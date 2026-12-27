@@ -102,6 +102,11 @@ async function loadProgress() {
 }
 
 // ---- Configuración / Apariencia ----
+const LANG_NOTE = {
+  en: "Textos solo en inglés, sin ñ ni tildes.",
+  es: "Textos en español, con ñ y tildes.",
+  both: "Mitad en español (con ñ y tildes) y mitad en inglés.",
+};
 const UNLIMITED = 6; // stepper position of "Sin límite"
 const radio = (name: string, v: string) => document.querySelector<HTMLInputElement>(`input[name=${name}][value=${v}]`)!;
 const range = (id: string, v: number, min: number, max: number) => {
@@ -130,6 +135,8 @@ function apply() {
   $("pout").textContent = pp === UNLIMITED ? "Sin límite" : String(pp);
   ($("pm") as HTMLButtonElement).disabled = pp === 0;
   ($("pp") as HTMLButtonElement).disabled = pp === UNLIMITED;
+  radio("idi", settings.language).checked = true;
+  $("nid").textContent = LANG_NOTE[settings.language];
   $("npp").textContent = pp === 0 ? "Sin botón Posponer: el ejercicio es obligatorio." : "Cada vez vuelve a los 15 minutos.";
 }
 
@@ -157,10 +164,11 @@ const step = (d: number) => {
 };
 
 document.querySelectorAll<HTMLInputElement>("input[name=blq]").forEach((r) => r.addEventListener("change", () => change({ block: r.value === "si" })));
+document.querySelectorAll<HTMLInputElement>("input[name=idi]").forEach((r) => r.addEventListener("change", () => change({ language: r.value as Settings["language"] })));
 $("tiempo").addEventListener("input", (e) => change({ cardMinutes: Number((e.target as HTMLInputElement).value) }));
 $("pm").addEventListener("click", () => step(-1));
 $("pp").addEventListener("click", () => step(1));
-$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones }));
+$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones, language: DEFAULT_SETTINGS.language }));
 $("radio").addEventListener("input", (e) => change({ radius: Number((e.target as HTMLInputElement).value) }));
 document.querySelectorAll<HTMLInputElement>("input[name=tema]").forEach((r) => r.addEventListener("change", () => change({ theme: r.value as Settings["theme"] })));
 $("reset").addEventListener("click", () => change({ radius: DEFAULT_SETTINGS.radius, theme: DEFAULT_SETTINGS.theme }));

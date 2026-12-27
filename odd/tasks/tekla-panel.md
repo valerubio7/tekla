@@ -12,6 +12,7 @@ Design: design/panel-amplio/01-barra-lateral.html (chosen; 02/03 and design/pane
 - S5 (Bloquear el escritorio): "si la ventana bloque el escritorio o no"; no-block = "aparece igual pero al clickear fuera la quitas". Sí (default) = today's behaviour. No = the card appears the same, desktop blur included ("no entendiste, el fondo se debe desenfoicar sea cual sea la opcion de bloquear"), but without taking the keyboard exclusively, and a click outside the card dismisses it: it counts as a postpone, or as not passed when no postpones are left (docs/product.md: initial decision, to confirm).
 - S6 (Tiempo de la tarjeta): "cuanto tiempo se queda la tarjeta"; "Sin límite si no bloquea" → blocking: 1–10 min (default 3), after which it hides and counts as not passed (the emergency exit); not blocking: no limit.
 - S7 (Posponer): "cauntas veces se puede posponer"; "Sin límite" → 0–5 or "Sin límite" (default 2); each postpone returns after 15 min; 0 hides the button.
+- S9 (Idioma): "ante de eso desde configuracion podemos configurar como idioma a ingles, espanol (incluiria la n y acentos) o ambos" → Configuración › Idioma: Inglés | Español | Ambos (default Ambos, today's mix). Español includes ñ, accents and ¿ ¡ ü; Ambos = half and half, with those characters in the Spanish half; Inglés has none. It selects the real words of stage 1 (lessonText, from lesson 4) and the phrases after stage 1 (src/texts.ts). Replaces the never-built "Caracteres del español" toggle.
 - S8 (unchanged): exercises, lessons, presentation, scheduler timing, theme correction, no keystroke logging; an existing settings.json (theme, radius only) and state.json load unchanged.
 
 ## Tasks
@@ -21,7 +22,8 @@ Design: design/panel-amplio/01-barra-lateral.html (chosen; 02/03 and design/pane
 | T1 ✅ | Settings model (block, cardMinutes, postpones) + configurable scheduler postpones; settings window can read state (load_state) and opens at ~1280×800 | S5–S8 | worker | dd5c3a6 |
 | T2 ✅ | Overlay behaviour from settings: configurable/disabled emergency limit (Rust + countdown), non-blocking mode (on-demand keyboard, no blur, click outside dismisses), postpone limit | S5–S8 | worker + verify | 108c901, 71ec1a9, 33f730c |
 | T3 ✅ | Panel UI rewrite per design 01: rail, three sections, Progreso from state.json, Configuración controls, Apariencia | S1–S4 | worker | b626040, 363e899 |
-| T4 ✅ | Docs, release build, manual check in the real app | all | parent + user | (this commit) |
+| T4 ✅ | Docs, release build, manual check in the real app | all | parent + user | dbd36a0 |
+| T5 | Idioma setting: settings field, Configuración control, word and phrase selection by language | S9, S8 | worker | |
 
 ## Log
 
