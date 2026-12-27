@@ -471,8 +471,11 @@ function postpone(): boolean {
 postponeBtn.addEventListener("click", postpone);
 
 // Not blocking: a click on the backdrop (not the card) postpones, or releases the exercise when no postpones are left.
+// The press must start on the backdrop too: a drag from the card released outside reports its click on the stage.
+let pressedOnStage = false;
+stage.addEventListener("pointerdown", (ev) => { pressedOnStage = ev.target === stage; });
 stage.addEventListener("click", (ev) => {
-  if (blocking || ev.target !== stage || !shown || ended || postpone()) return;
+  if (blocking || ev.target !== stage || !pressedOnStage || !shown || ended || postpone()) return;
   if (presenting) {
     // Like the timeout during the slides: nothing recorded, presentation stays unmarked.
     shown = false;
