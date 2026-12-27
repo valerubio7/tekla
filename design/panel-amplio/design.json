@@ -5,7 +5,7 @@
     {
       "file": "01-barra-lateral.html",
       "title": "Barra lateral",
-      "tradeoff": "Una barra izquierda tranquila con el logo K y los nombres de las dos secciones (pestañas verticales, la activa en negrita), y el contenido en una columna centrada de 800 px. Progreso es una lectura de arriba hacia abajo: título, mapa en tres filas con su rótulo a la izquierda, frase y condiciones en renglones. Es la más familiar y la que mejor escala si se suman secciones, pero la barra gasta 240 px de ancho en solo dos destinos.",
+      "tradeoff": "Se mantiene la barra izquierda con las pestañas Progreso y Configuración, ahora más oscura y con el sello K grande y la palabra «tekla»; el contenido va en una hoja más clara y elevada, con el filete de acento y sombra suave, sin contornos. Una sola tipografía (la de máquina de escribir) en toda la ventana. El mapa de lecciones usa teclas con relieve: hecha = tecla normal con ✓, actual = tecla hundida con tinte de acento, ▶ y número subrayado, pendiente = tecla tenue con etiqueta legible. La frase se escribe letra por letra con cursor parpadeante (al instante con movimiento reducido) y las condiciones son un registro con ✓ / ○. En Configuración la tarjeta de muestra es la protagonista, con Tema como dos teclas conmutables y el radio con pista en colores de rol. Es la más familiar y escala si se suman secciones, pero la barra gasta 256 px en solo dos destinos.",
       "width": 1920,
       "height": 1080
     },
