@@ -93,13 +93,31 @@ se testea sin levantar la app.
 
 Un JSON en `~/.local/state/tekla/state.json`:
 
-- etapa actual y progreso,
-- estadísticas por tecla y por par de letras (velocidad, errores),
-- historial resumido por ejercicio (fecha, ppm, precisión, intentos),
+- `version` y `progress` (desde las lecciones): lección actual, ejercicios
+  aprobados en la lección, los últimos 30 aciertos o errores de cada tecla, la
+  velocidad de los últimos 3 aprobados y la última presentación mostrada
+  (`src/curriculum.ts`),
+- historial resumido por ejercicio (fecha, texto, resultado, ppm, precisión,
+  intentos),
 - hora del último ejercicio y posposiciones usadas.
 
 Se escribe de forma atómica (temporal + renombrar) para que un corte no
-corrompa el progreso.
+corrompa el progreso. `version` y `progress` son opcionales al leer: un archivo
+anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
+`progress` inválido se descarta (vuelve a la lección 1) sin perder el historial
+(`src/state.ts`). Todavía no hay estadísticas por par de letras.
+
+### Lecciones
+
+- `src/curriculum.ts`: las 16 lecciones de la etapa 1 y la regla para pasar de
+  lección (al menos 8 ejercicios aprobados, cada tecla nueva con ≥95% en sus
+  últimas 30 apariciones y la mediana de los últimos 3 aprobados ≥20 ppm).
+- `src/lessonText.ts` + `src/words.ts`: el texto de cada ejercicio, solo con las
+  teclas desbloqueadas.
+- `src/presentation.ts` + `src/keyboard.ts`: las diapositivas de cada lección
+  y el teclado dibujado (diseño: `design/presentacion-leccion/03-toca-para-seguir.html`).
+- Después de la lección 16, hasta que exista la etapa 2, los ejercicios usan
+  las frases de `src/texts.ts`.
 
 ### Inicio y salida de emergencia
 
@@ -112,6 +130,11 @@ corrompa el progreso.
   un temporizador en Rust que esconde la ventana si sigue visible más de
   3 minutos seguidos (el ejercicio cuenta como no aprobado), más el recurso de
   una terminal de texto (Ctrl+Alt+F3, `pkill tekla`). Es una red de seguridad, no una forma de saltear ejercicios.
+  Cuando una lección empieza con su presentación, las diapositivas tienen sus
+  3 minutos y el reloj vuelve a empezar con el ejercicio (comando
+  `restart_overlay_clock`): la tarjeta puede quedar como máximo 6 minutos. Si se
+  corta durante las diapositivas, no se anota ejercicio y la presentación se
+  vuelve a mostrar.
 
 ## Tests
 
@@ -140,8 +163,10 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 5. Estado persistente y detección de teclado.
 6. Inicio automático y salida de emergencia.
 
-Después: etapas y contenido, teclas débiles, señal sorpresa, diagnóstico y
-vista de progreso.
+7. Etapa 1: lecciones, presentación y progreso (`odd/tasks/tekla-lecciones.md`).
+
+Después: etapas 2 a 4, el ajuste de caracteres del español, pares de letras,
+señal sorpresa, diagnóstico y vista de progreso.
 
 ## Datos verificados en Hyprland 0.57
 
