@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { keyIdOfCode } from "./keyboard";
+import { capsNotice, keyIdOfCode } from "./keyboard";
 
 describe("keyIdOfCode", () => {
   test("letters, digits and symbols map to the drawn key id", () => {
@@ -25,5 +25,15 @@ describe("keyIdOfCode", () => {
   test("keys that are not drawn give undefined", () => {
     expect(keyIdOfCode("F5")).toBeUndefined();
     expect(keyIdOfCode("ControlLeft")).toBeUndefined();
+  });
+});
+
+describe("capsNotice", () => {
+  test("shows only with Caps Lock on and no other coach line", () => {
+    expect(capsNotice(true, [])).toBe("Bloq Mayús activado.");
+    expect(capsNotice(true, ["", ""])).toBe("Bloq Mayús activado.");
+    expect(capsNotice(false, ["", ""])).toBe("");
+    expect(capsNotice(true, ["Bien.", ""])).toBe("");
+    expect(capsNotice(true, ["", "Intento 2 de 3."])).toBe("");
   });
 });

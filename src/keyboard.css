@@ -37,3 +37,5 @@
   .key{transition:none}
   .kbd .key.held,.kbd .key.okf,.kbd .key.bad{translate:none}
 }
+/* Caps Lock active: a small round light (shape, not only color) in the corner of the Bloq keycap. */
+.key.caps-on::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px var(--accent)}

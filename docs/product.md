@@ -50,7 +50,13 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 2. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
 3. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
    corazón del producto.
-4. **Progreso**: ver cómo avanzás por las etapas.
+4. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
+   (el que se abre desde el lanzador), junto a la configuración, y muestra:
+   - el mapa de lecciones de la etapa: cuáles completaste, en cuál estás y
+     cuáles faltan;
+   - qué te falta para pasar de lección: ejercicios aprobados (de 8), el
+     acierto de cada tecla nueva en sus últimas 30 apariciones (≥95%) y la
+     velocidad (≥20 ppm).
 
 ## Reglas de la interrupción
 

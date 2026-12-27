@@ -88,3 +88,13 @@ export function pressKey(map: KeyMap, id: string, held: boolean) {
 export function clearPressed(map: KeyMap) {
   for (const cap of Object.values(map)) cap.classList.remove("held");
 }
+
+/** Lit Bloq keycap on the drawn keyboards while Caps Lock is active. */
+export function setCapsLight(maps: KeyMap[], on: boolean) {
+  for (const m of maps) m["caps"]?.classList.toggle("caps-on", on);
+}
+
+/** The coach notice for an active Caps Lock; "" when off or when another coach line is already showing. */
+export function capsNotice(caps: boolean, lines: string[]): string {
+  return caps && lines.every((l) => l === "") ? "Bloq Mayús activado." : "";
+}

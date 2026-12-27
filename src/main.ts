@@ -4,7 +4,7 @@ import { mountCard } from "./card";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
 import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExercise as recordProgress, stageDone, unlockedKeys } from "./curriculum";
-import { buildKeyboard, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, wantKey } from "./keyboard";
+import { buildKeyboard, capsNotice, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, setCapsLight, wantKey } from "./keyboard";
 import { lessonText } from "./lessonText";
 import { feedback, slidesFor, tagOf, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
@@ -101,7 +101,13 @@ function typeIn() {
 }
 
 // The coach reply is typed out letter by letter (34 ms; instant with reduced motion). Unchanged lines do not retype.
+let coachA = ""; // the coach lines without the Caps Lock notice
+let coachB = "";
+let capsOn = false; // Caps Lock, as last reported by a key event
 function setCoach(a: string, b: string) {
+  coachA = a;
+  coachB = b;
+  b = b || capsNotice(capsOn, [a]);
   const key = `${a}\n${b}`;
   if (key === coachKey) return;
   coachKey = key;
@@ -154,12 +160,14 @@ function feedChar(ch: string) {
   render(st);
 }
 
+let presFb: { ok: boolean; text: string } | null = null;
 function sayPres(fb: { ok: boolean; text: string } | null) {
+  presFb = fb;
   $("pcoach").className = `scoach${fb ? (fb.ok ? " ok" : " no") : ""}`;
   $("pmk").setAttribute("class", `mk${fb ? "" : " off"}`);
   if (fb) $("pmku").setAttribute("href", fb.ok ? "#ok" : "#no");
-  $("pct").textContent = fb?.text ?? "";
-  if (fb) $("sr").textContent = fb.text;
+  $("pct").textContent = fb?.text ?? capsNotice(capsOn, []);
+  if ($("pct").textContent) $("sr").textContent = $("pct").textContent;
 }
 
 function drawSlide() {
@@ -220,6 +228,12 @@ function slideKey(ch: string) {
 // Live keyboard: a physical key looks pressed on the drawn keyboards while held. Cosmetic only, never typed text.
 const clearAllPressed = () => { clearPressed(slideKeys); clearPressed(exKeys); };
 const livePress = (ev: KeyboardEvent, held: boolean) => {
+  const caps = ev.getModifierState("CapsLock");
+  if (caps !== capsOn) {
+    capsOn = caps;
+    setCapsLight([slideKeys, exKeys], caps);
+    if (presenting) { if (!presFb) sayPres(null); } else setCoach(coachA, coachB);
+  }
   const id = keyIdOfCode(ev.code);
   if (id === undefined) return;
   pressKey(slideKeys, id, held);
@@ -232,6 +246,7 @@ document.addEventListener("visibilitychange", clearAllPressed);
 // Enter and ← are not text: they never reach feedChar through insertText.
 input.addEventListener("keydown", (ev) => {
   livePress(ev, true);
+  if (ev.key === "Tab" && shown) ev.preventDefault(); // focus must stay in the card (S5c)
   if (!presenting || composing || !stage.classList.contains("shown")) return;
   if ((ev.key === "Enter" || ev.key === "ArrowLeft") && ev.repeat) {
     ev.preventDefault(); // one press = one step: a held key must not skip slides
