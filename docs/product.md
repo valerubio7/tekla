@@ -62,15 +62,16 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 
 - Aparece una vez por hora, sin límite diario, y solo después de unos segundos
   sin actividad en el teclado, nunca en medio de una frase.
-- Se puede posponer 2 veces; cada vez vuelve a los 15 minutos. Después el
-  ejercicio es obligatorio.
+- Se puede posponer 2 veces por defecto (configurable); cada vez vuelve a los
+  15 minutos. Después el ejercicio es obligatorio.
 - Lo pasás al llegar a una precisión mínima (por ejemplo 95%). La velocidad se
   registra.
 - Si fallás, lo repetís, hasta 3 intentos. Después del tercero la app te deja
   ir, anota el fallo y ese punto débil vuelve antes.
-- Si el ejercicio queda en pantalla más de 3 minutos seguidos, se esconde solo
-  y cuenta como no aprobado. Es la salida de emergencia: mientras está abierto,
-  el teclado y los atajos del sistema quedan bloqueados.
+- Si el ejercicio queda en pantalla más de 3 minutos seguidos (configurable),
+  se esconde solo y cuenta como no aprobado. Es la salida de emergencia:
+  mientras está abierto, el teclado y los atajos del sistema quedan bloqueados
+  (salvo que se apague "Bloquear el escritorio").
 - Durante el ejercicio puede aparecer una señal sorpresa en pantalla. Solo la
   atrapás si estás mirando la pantalla y no el teclado (ver Yechiam 2003).
 
@@ -227,12 +228,28 @@ hasta ahora:
   no, los textos los traen sin esos caracteres ("manana", "cancion") y se
   saltean las lecciones 19, 20 y 24. El idioma sigue siendo mixto.
 
-No hay más ajustes por ahora. El panel se abre desde el lanzador de apps de
-Omarchy (entrada "tekla") y muestra una tarjeta de muestra que cambia en vivo
-mientras se ajusta.
+El panel se abre desde el lanzador de apps de Omarchy (entrada "tekla") y
+tiene tres secciones separadas ("son distintas secciones nose porque las pones
+en el mismo"): Progreso, Configuración y Apariencia ("configuracion en realidad
+tiene q ser apariencia"). Diseño: `design/panel-amplio/01-barra-lateral.html`.
+Los ajustes de arriba (tema, radio y la tarjeta de muestra en vivo) van en
+Apariencia.
 
-Las reglas del entrenamiento (precisión mínima, intentos, posposiciones,
-frecuencia) no se configuran: ver "Fuera del alcance".
+Configuración ("en configuracion vamos a configurar si la ventana bloque el
+escritorio o no / cuanto tiempo se queda la tarjeta / cauntas veces se puede
+posponer"):
+
+- Bloquear el escritorio: sí (por defecto) es el comportamiento de siempre:
+  la tarjeta toma el teclado y desenfoca el escritorio. No: "aparece igual pero
+  al clickear fuera la quitas". Quitarla cuenta como posponer; sin
+  posposiciones disponibles, cuenta como no aprobado (decisión inicial, a
+  confirmar).
+- Tiempo de la tarjeta: con el escritorio bloqueado, de 1 a 10 minutos (por
+  defecto 3); "Sin límite si no bloquea".
+- Posponer: de 0 a 5 veces o "Sin límite" (por defecto 2); cada vez vuelve a
+  los 15 minutos. Con 0 no aparece el botón.
+
+La precisión mínima, los intentos y la frecuencia no se configuran.
 
 ## Fuera del alcance (a propósito)
 
@@ -242,15 +259,13 @@ frecuencia) no se configuran: ver "Fuera del alcance".
 - Pausar automáticamente con apps en pantalla completa o durante reuniones y
   llamadas. Para esos casos está la posposición limitada.
 - Cuentas, sincronización en la nube y rankings.
-- Que el usuario configure las reglas de aprobar o fallar. Los valores por
-  defecto de arriba son el producto; la configuración se agrega solo si el uso
-  real muestra que hace falta.
+- Que el usuario configure las reglas de aprobar o fallar (precisión mínima,
+  intentos). Los valores por defecto de arriba son el producto.
 
 ## Ideas para más adelante
 
-- Más ajustes pedidos y postergados ("bueno no vamos a gregar nada de eso por
-  ahora"): el tiempo de inactividad, la cantidad de posposiciones y si bloquea
-  el escritorio o no. Falta definir qué significa cada uno.
+- El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
+  postergado).
 
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.

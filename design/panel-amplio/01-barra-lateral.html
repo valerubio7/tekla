@@ -105,6 +105,20 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:colo
 input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--accent)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:7px;border:0;background:linear-gradient(180deg,var(--face),color-mix(in srgb,var(--face) 88%,#000));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-typed) 25%,transparent),0 3px 0 color-mix(in srgb,var(--surface) 40%,#000),0 6px 8px color-mix(in srgb,#000 50%,transparent)}
 input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:7px;border:0;background:var(--face);box-shadow:0 3px 0 color-mix(in srgb,var(--surface) 40%,#000)}
+.cfg{display:flex;flex-direction:column;gap:30px;margin-top:40px}
+.row{display:grid;grid-template-columns:250px 1fr;column-gap:40px;align-items:start}
+.row>.t{padding:0;font-size:19px;line-height:30px;color:var(--secondary);margin-top:10px}
+.row .ctl{min-height:60px;display:flex;align-items:center}
+.row .opts{padding-bottom:4px}
+.note{font-size:18px;line-height:27px;color:var(--coach);margin-top:12px;min-height:27px}
+.cfg .rad{width:100%}
+.cfg .rad[hidden]{display:none}
+.cfg .nolim{font-size:19px;line-height:30px;color:var(--text-typed)}
+.step{display:flex;align-items:center;gap:14px;padding-bottom:4px}
+.step output{width:170px;text-align:center;font-size:22px;color:var(--text-typed)}
+.sb{--fb:var(--face);--fa:color-mix(in srgb,var(--fb) 88%,#000);--sk:color-mix(in srgb,var(--surface) 40%,#000);width:50px;height:50px;border:0;border-radius:8px;font-size:26px;line-height:1;color:var(--text-typed);background:linear-gradient(180deg,var(--fb),var(--fa));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-typed) 20%,transparent),0 5px 0 var(--sk),0 8px 8px color-mix(in srgb,#000 55%,transparent)}
+.sb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sk)}
+.sb:disabled{cursor:default;color:var(--text-pending);transform:none}
 .hero{display:flex;justify-content:center;margin-top:30px}
 .sample{position:relative;overflow:hidden;width:740px;border-radius:var(--r);padding:calc(104px + var(--r)*.3) calc(56px + var(--r)*.25) calc(84px + var(--r)*.25);text-align:center;font-size:34px;line-height:1.5;font-variant-ligatures:none;background:color-mix(in srgb,var(--surface) 84%,var(--text-typed));box-shadow:0 28px 60px color-mix(in srgb,#000 55%,transparent),0 4px 12px color-mix(in srgb,#000 40%,transparent)}
 .sample::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--card-rule);background:var(--accent)}
@@ -152,11 +166,18 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:7px;bor
 <div class="bar" aria-hidden="true">tekla</div>
 <div class="app">
 <header class="rail"><svg class="logo" role="img" aria-label="tekla" width="96" height="96" viewBox="0 0 100 100"><use href="#C"/></svg><svg class="word" aria-hidden="true" width="132" height="35" viewBox="0 0 300 80"><use href="#W"/></svg>
-<div role="tablist" aria-label="Secciones" aria-orientation="vertical"><button role="tab" id="t1" aria-selected="true" aria-controls="p1" type="button">Progreso</button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="p2" type="button">Configuración</button></div></header>
+<div role="tablist" aria-label="Secciones" aria-orientation="vertical"><button role="tab" id="t1" aria-selected="true" aria-controls="p1" type="button">Progreso</button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="p2" type="button">Configuración</button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="p3" type="button">Apariencia</button></div></header>
 <main class="main"><div class="col">
 <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1"><h1 class="title">Progreso</h1><p class="stage" id="stage"></p>
 <div class="map" id="map"></div><p class="lead" id="sentence"></p><div class="conds" id="conds"></div></section>
 <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden><h1 class="title">Configuración</h1>
+<div class="cfg">
+<div class="row" role="group" aria-labelledby="lbq"><span class="t" id="lbq">Bloquear el escritorio</span><div><div class="ctl"><div class="opts"><label class="kt"><input type="radio" name="blq" value="si" checked><span><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><use href="#ok"/></svg>Sí</span></label><label class="kt"><input type="radio" name="blq" value="no"><span><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><use href="#ok"/></svg>No</span></label></div></div><p class="note" id="nblq" aria-live="polite"></p></div></div>
+<div class="row" role="group" aria-labelledby="ltm"><span class="t" id="ltm">Tiempo de la tarjeta</span><div><div class="ctl"><div class="rad" id="tmw"><input type="range" id="tiempo" min="1" max="10" step="1" value="3" aria-labelledby="ltm"><output for="tiempo" id="tout">3 min</output></div><p class="nolim" id="nolim" hidden>Sin límite: se queda hasta que la hagas o la quites.</p></div><p class="note" id="ntm">Después se va sola y cuenta como no aprobado.</p></div></div>
+<div class="row" role="group" aria-labelledby="lpp"><span class="t" id="lpp">Posponer</span><div><div class="ctl"><div class="step"><button class="sb" type="button" id="pm" aria-label="Menos posposiciones">−</button><output id="pout" aria-live="polite">2</output><button class="sb" type="button" id="pp" aria-label="Más posposiciones">+</button></div></div><p class="note" id="npp">Cada vez vuelve a los 15 minutos.</p></div></div>
+</div>
+<div class="foot"><button class="link" type="button" id="reset2">Restablecer</button><p class="status" role="status"><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><use href="#ok"/></svg><span id="st2">Guardado. Se aplica en el próximo ejercicio.</span></p></div></section>
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden><h1 class="title">Apariencia</h1>
 <div class="hero"><div class="sample" id="sample" aria-hidden="true"><svg class="logo" width="48" height="48" viewBox="0 0 100 100"><use href="#C"/></svg><span class="t">sede li</span><span class="c">l</span><span class="p">a died hike</span></div></div>
 <div class="set">
 <fieldset class="fld" id="tema"><legend>Tema</legend><div class="opts"><label class="kt"><input type="radio" name="tema" value="def" checked><span><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><use href="#ok"/></svg>Por defecto</span></label><label class="kt"><input type="radio" name="tema" value="matte"><span><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><use href="#ok"/></svg>Omarchy · Matte Black</span></label></div></fieldset>
@@ -238,6 +259,23 @@ function setPal(p){
  [].forEach.call(document.querySelectorAll('button[data-pal]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-pal')===p))});
  document.querySelector('input[name=tema][value='+p+']').checked=true;
 }
+var blq='si',tmv=3,ppv=2;
+function cfg(){
+ var no=blq==='no';
+ $('nblq').textContent=no?'La tarjeta aparece igual; hacé clic afuera para quitarla (cuenta como posponer).':'La tarjeta toma el teclado y desenfoca el escritorio hasta que termines.';
+ $('tmw').hidden=no;$('nolim').hidden=!no;$('ntm').hidden=no;
+ $('tout').textContent=tmv+' min';$('tiempo').value=tmv;$('tiempo').style.setProperty('--p',((tmv-1)/9*100)+'%');
+ $('pout').textContent=ppv===6?'Sin límite':String(ppv);
+ $('pm').disabled=ppv===0;$('pp').disabled=ppv===6;
+ $('npp').textContent=ppv===0?'Sin botón Posponer: el ejercicio es obligatorio.':'Cada vez vuelve a los 15 minutos.';
+ document.querySelector('input[name=blq][value='+blq+']').checked=true;
+}
+function saved2(){$('st2').textContent='Guardado. Se aplica en el próximo ejercicio.'}
+[].forEach.call(document.querySelectorAll('input[name=blq]'),function(i){i.addEventListener('change',function(){blq=i.value;cfg();saved2()})});
+$('tiempo').addEventListener('input',function(){tmv=+this.value;cfg();saved2()});
+$('pm').addEventListener('click',function(){if(ppv>0)ppv--;cfg();saved2()});
+$('pp').addEventListener('click',function(){if(ppv<6)ppv++;cfg();saved2()});
+$('reset2').addEventListener('click',function(){blq='si';tmv=3;ppv=2;cfg();saved2()});
 function saved(){$('st').textContent='Guardado. Se aplica en el próximo ejercicio.'}
 function setR(v){$('radio').value=v;$('rout').textContent=v+' px';document.documentElement.style.setProperty('--r',v+'px');$('radio').style.setProperty('--p',(v/64*100)+'%')}
 [].forEach.call(document.querySelectorAll('input[name=tema]'),function(i){i.addEventListener('change',function(){setPal(i.value);saved()})});
@@ -262,7 +300,9 @@ if(h.d&&D[h.d])data=h.d;
 renderData();
 if(h.p)setPal(h.p);
 if(h.r)setR(+h.r);else setR(0);
-if(h.s==='cfg')sel(tabs[1]);
+if(h.b==='no')blq='no';if(h.t)tmv=+h.t;if(h.pp)ppv=+h.pp;
+cfg();
+if(h.s==='cfg')sel(tabs[1]);if(h.s==='apa')sel(tabs[2]);
 })();
 </script>
 </body>
