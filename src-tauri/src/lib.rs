@@ -59,9 +59,11 @@ fn show_overlay(app: AppHandle, block: Option<bool>, minutes: Option<i64>) -> Re
     let block = block.unwrap_or(true);
     let win = app.get_webview_window("main").ok_or("no main window")?;
     // Not blocking: the keyboard is only given on demand (click) and the desktop is neither blurred nor restyled.
-    win.gtk_window().map_err(|e| e.to_string())?.set_keyboard_mode(if block { KeyboardMode::Exclusive } else { KeyboardMode::OnDemand });
-    hyprland_layer_rule(block);
+    let gtk_win = win.gtk_window().map_err(|e| e.to_string())?;
+    gtk_win.set_keyboard_mode(if block { KeyboardMode::Exclusive } else { KeyboardMode::OnDemand });
+    gtk_win.set_namespace(layer_namespace(block));
     if block {
+        hyprland_layer_rule();
         apply_exercise_look(&app);
     }
     *app.state::<OverlayState>().0.lock().unwrap() = (Some(Instant::now()), emergency_limit(block, minutes));
@@ -83,12 +85,17 @@ fn restart_overlay_clock(app: AppHandle) {
 /// shortcut: re-applied before every show because a config reload (e.g. an Omarchy theme change)
 /// drops runtime rules; duplicates pile up until the next reload. Upgrade by listening to Hyprland's
 /// `configreloaded` event if that ever matters.
-fn hyprland_layer_rule(block: bool) {
+fn hyprland_layer_rule() {
     // The layer covers the whole screen, so the whole desktop is blurred behind it (the design's backdrop).
     // animation "fade": Hyprland fades the layer, and its blur with it, in (layersIn) and out (layersOut),
     // so the desktop does not snap into blur; the card's slide is still tekla's CSS.
-    // Not blocking sets blur = false so a rule from an earlier blocking show does not keep blurring.
-    hyprctl_eval(&format!(r#"hl.layer_rule({{ match = {{ namespace = "tekla" }}, blur = {block}, animation = "fade" }})"#));
+    hyprctl_eval(r#"hl.layer_rule({ match = { namespace = "tekla" }, blur = true, animation = "fade" })"#);
+}
+
+/// Layer namespace per mode. Runtime layer rules pile up in Hyprland (a later `blur = false` did not undo the
+/// blur), so the non-blocking card uses a namespace that no tekla rule matches instead of overriding the rule.
+fn layer_namespace(block: bool) -> &'static str {
+    if block { "tekla" } else { "tk-libre" }
 }
 
 fn hyprctl_eval(code: &str) {
@@ -320,6 +327,13 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn non_blocking_layer_escapes_the_blur_rule() {
+        // Hyprland keeps every runtime layer rule: the non-blocking layer must not match the "tekla" blur rule at all.
+        assert_eq!(layer_namespace(true), "tekla");
+        assert!(!layer_namespace(false).contains("tekla"));
+    }
 
     #[test]
     fn emergency_limit_rules() {
