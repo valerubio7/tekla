@@ -241,7 +241,9 @@ posponer"):
 
 - Bloquear el escritorio: sí (por defecto) es el comportamiento de siempre:
   la tarjeta toma el teclado y desenfoca el escritorio. No: "aparece igual pero
-  al clickear fuera la quitas". Quitarla cuenta como posponer; sin
+  al clickear fuera la quitas": el escritorio se desenfoca igual ("el fondo se
+  debe desenfoicar sea cual sea la opcion de bloquear"), pero la tarjeta no toma
+  el teclado de forma exclusiva. Quitarla cuenta como posponer; sin
   posposiciones disponibles, cuenta como no aprobado (decisión inicial, a
   confirmar).
 - Tiempo de la tarjeta: con el escritorio bloqueado, de 1 a 10 minutos (por

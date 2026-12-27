@@ -58,12 +58,10 @@ const RESTORE_DELAY_MS: u64 = 600;
 fn show_overlay(app: AppHandle, block: Option<bool>, minutes: Option<i64>) -> Result<(), String> {
     let block = block.unwrap_or(true);
     let win = app.get_webview_window("main").ok_or("no main window")?;
-    // Not blocking: the keyboard is only given on demand (click) and the desktop is neither blurred nor restyled.
+    // Not blocking: the keyboard is only given on demand (click). The card looks the same in both modes, blur included.
     win.gtk_window().map_err(|e| e.to_string())?.set_keyboard_mode(if block { KeyboardMode::Exclusive } else { KeyboardMode::OnDemand });
-    hyprland_layer_rule(block);
-    if block {
-        apply_exercise_look(&app);
-    }
+    hyprland_layer_rule();
+    apply_exercise_look(&app);
     *app.state::<OverlayState>().0.lock().unwrap() = (Some(Instant::now()), emergency_limit(block, minutes));
     win.show().map_err(|e| e.to_string())?;
     win.set_focus().map_err(|e| e.to_string())
@@ -83,12 +81,11 @@ fn restart_overlay_clock(app: AppHandle) {
 /// shortcut: re-applied before every show because a config reload (e.g. an Omarchy theme change)
 /// drops runtime rules; duplicates pile up until the next reload. Upgrade by listening to Hyprland's
 /// `configreloaded` event if that ever matters.
-fn hyprland_layer_rule(block: bool) {
+fn hyprland_layer_rule() {
     // The layer covers the whole screen, so the whole desktop is blurred behind it (the design's backdrop).
     // animation "fade": Hyprland fades the layer, and its blur with it, in (layersIn) and out (layersOut),
     // so the desktop does not snap into blur; the card's slide is still tekla's CSS.
-    // Not blocking sets blur = false so a rule from an earlier blocking show does not keep blurring.
-    hyprctl_eval(&format!(r#"hl.layer_rule({{ match = {{ namespace = "tekla" }}, blur = {block}, animation = "fade" }})"#));
+    hyprctl_eval(r#"hl.layer_rule({ match = { namespace = "tekla" }, blur = true, animation = "fade" })"#);
 }
 
 fn hyprctl_eval(code: &str) {
