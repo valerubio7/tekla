@@ -1,0 +1,27 @@
+{
+  "title": "Rediseño del panel de tekla",
+  "brief": "Rediseño del panel (opción B de design/progreso-panel, ahora partido en dos secciones separadas: «Progreso», que es la que abre, y «Configuración», cada una con su propia navegación) con identidad propia de tekla —máquina de escribir, tarjeta flotante, teclas— y sin la estética de Omarchy (ventana de mosaico, cajas finas de 1 px, interfaz monoespaciada de terminal). Del tema de Omarchy toma solo los colores, por roles. Cada artboard trae un interruptor de demo (no es parte de la app) para alternar la paleta «Por defecto» y Matte Black, más los tres datos de muestra: lección 1 recién empezada, lección 6 y etapa completa.",
+  "artboards": [
+    {
+      "file": "01-papel-y-tinta.html",
+      "title": "Papel y tinta",
+      "tradeoff": "Progreso y Configuración son secciones distintas, no una sola vista: se cambia entre ellas con pestañas de índice de carpeta tipeadas bajo la cinta del título (la activa se funde con la hoja y las demás quedan como solapas más bajas; flechas, Inicio y Fin cambian de pestaña). Abre en Progreso: mapa, frase, las tres condiciones y la nota de etapa. Configuración trae solo Tema como tecla, radio con la tarjeta de muestra viva, estado y Restablecer. Es la más fiel a la máquina de escribir (renglones, margen, teclas con relieve, títulos tipeados) y la más recargada, con tipografía monoespaciada en bastante superficie; las líneas dobles y el margen son decoración que hay que cuidar de no confundir con una terminal. Al separar las secciones vuelve a la ventana original de 1100×560 sin scroll en ninguna de las dos; el costo es que ajustar y ver el avance ya no se hace de un vistazo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-como-la-tarjeta.html",
+      "title": "Como la tarjeta",
+      "tradeoff": "Progreso y Configuración son secciones distintas: un control segmentado en la cabecera de la tarjeta alterna entre ellas (la opción activa se eleva y lleva el filete de acento; flechas, Inicio y Fin cambian de opción) y sus esquinas siguen el radio elegido. Abre en Progreso: una tarjeta con el mapa, la frase, la nota y las tres condiciones con barras. Configuración es otra tarjeta con Tema, radio, la tarjeta de muestra viva, estado y Restablecer. Es la más coherente con la tarjeta del ejercicio y la más fácil de pasar a código, pero con radio 0 pierde parte de su gracia y es la que más se parece a un panel de ajustes genérico. Texto de interfaz en sans y máquina de escribir solo en títulos y frase. Cada sección entra sin scroll en la ventana original de 1100×560; Progreso queda con aire de sobra, Configuración todavía más.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-tipografico.html",
+      "title": "Tipográfico",
+      "tradeoff": "Progreso y Configuración son secciones distintas: son dos palabras grandes en la cabecera, y la activa va en negrita, a todo contraste y con subrayado de acento mientras la otra queda en tono secundario (flechas, Inicio y Fin las alternan). Abre en Progreso: el número de lección enorme, el mapa de teclas escritas, la frase y las tres condiciones. Configuración queda en controles discretos en línea: Tema, radio con la tarjeta de muestra, Restablecer y estado. Es la más limpia y la que más se aleja de Omarchy, y se lee de un vistazo en qué lección vas; a cambio, hecha / en curso / pendiente se distinguen por marca, subrayado y tono, no por relieve, y es la menos táctil. Para que Progreso entrara sin scroll en la ventana original de 1100×560 hubo que achicar el número de lección (de 220 a 180 px) y apretar el mapa; Configuración queda bastante vacía, un costo de separar secciones.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
