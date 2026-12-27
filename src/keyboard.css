@@ -8,7 +8,7 @@
 .key{--fb0:color-mix(in srgb,var(--surface) 86%,var(--text-typed));--fa0:color-mix(in srgb,var(--surface) 92%,var(--text-typed));--fb:var(--fb0);--fa:var(--fa0);--sk:color-mix(in srgb,var(--surface) 50%,#000);--sy:4px;--dn:3px;position:relative;height:var(--u);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border-radius:6px;background:linear-gradient(180deg,var(--fb),var(--fa));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-typed) 20%,transparent),0 var(--sy) 0 var(--sk),0 calc(var(--sy) + 3px) 7px color-mix(in srgb,#000 55%,transparent);color:var(--text-pending);font-size:20px;line-height:1;transition:translate 80ms ease-out,--sy 80ms ease-out}
 .key b{font-weight:400}
 /* Finger name on the keycap, on slides that ask for it (fingers:true). */
-.key .fn{display:none;margin-top:5px;font-style:normal;font-size:11px;line-height:1;color:var(--secondary)}
+.key .fn{display:none;margin-top:5px;font-style:normal;font-size:10px;letter-spacing:-.4px;white-space:nowrap;line-height:1;color:var(--secondary)}
 .show-fingers .key:is([data-st=hl],[data-st=new],[data-st=origin]) .fn{display:block}
 .show-fingers .key.bump::after{display:none}
 .key.mod{align-items:flex-start;padding-left:9px;font-size:12px}
@@ -23,6 +23,8 @@
 /* The key to press pulses (soft ring loop around the keycap). */
 @keyframes pulse{0%,100%{outline-offset:2px;outline-color:var(--accent)}50%{outline-offset:5px;outline-color:color-mix(in srgb,var(--accent) 35%,transparent)}}
 .key.want{outline:3px solid var(--accent);outline-offset:3px;animation:pulse 1400ms ease-in-out infinite}
+/* Live press (physical key held): neutral face down. Declared before okf/bad so their faces win. */
+.kbd .key.held{--sy:1px;translate:0 var(--dn);--fb:color-mix(in srgb,var(--surface) 70%,var(--text-typed));--fa:var(--fb)}
 /* Feedback on the keycap: right = success face, wrong = error face; both press down (plus the coach mark). */
 .kbd .key.okf,.kbd .key.bad{--sy:1px;translate:0 var(--dn);outline:none;animation:none}
 .key.okf::before,.key.bad::before{display:none}
@@ -33,5 +35,5 @@
 @media (prefers-reduced-motion: reduce) {
   .key.want{animation:none}
   .key{transition:none}
-  .key.okf,.key.bad{translate:none}
+  .kbd .key.held,.kbd .key.okf,.kbd .key.bad{translate:none}
 }

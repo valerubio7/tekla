@@ -4,7 +4,7 @@ import { mountCard } from "./card";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
 import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExercise as recordProgress, stageDone, unlockedKeys } from "./curriculum";
-import { buildKeyboard, flashKey, paintKeyboard, wantKey } from "./keyboard";
+import { buildKeyboard, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, wantKey } from "./keyboard";
 import { lessonText } from "./lessonText";
 import { feedback, slidesFor, tagOf, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
@@ -169,6 +169,7 @@ function drawSlide() {
   $("ptag").textContent = tagOf(presLesson);
   $("ptitle").textContent = s.title;
   $("pbody").textContent = s.body;
+  clearAllPressed();
   paintKeyboard(slideKeys, s.keys);
   $("pkbd").classList.toggle("show-fingers", !!s.fingers);
   wantKey(slideKeys, s.wait);
@@ -216,10 +217,25 @@ function slideKey(ch: string) {
   }
 }
 
+// Live keyboard: a physical key looks pressed on the drawn keyboards while held. Cosmetic only, never typed text.
+const clearAllPressed = () => { clearPressed(slideKeys); clearPressed(exKeys); };
+const livePress = (ev: KeyboardEvent, held: boolean) => {
+  const id = keyIdOfCode(ev.code);
+  if (id === undefined) return;
+  pressKey(slideKeys, id, held);
+  pressKey(exKeys, id, held);
+};
+input.addEventListener("keyup", (ev) => livePress(ev, false));
+window.addEventListener("blur", clearAllPressed);
+document.addEventListener("visibilitychange", clearAllPressed);
+
 // Enter and ← are not text: they never reach feedChar through insertText.
 input.addEventListener("keydown", (ev) => {
+  livePress(ev, true);
   if (!presenting || composing || !stage.classList.contains("shown")) return;
-  if (ev.key === "Enter") {
+  if ((ev.key === "Enter" || ev.key === "ArrowLeft") && ev.repeat) {
+    ev.preventDefault(); // one press = one step: a held key must not skip slides
+  } else if (ev.key === "Enter") {
     ev.preventDefault();
     if (slides[slideAt]!.wait === null) nextSlide();
   } else if (ev.key === "ArrowLeft") {
@@ -356,6 +372,7 @@ function beginExercise(first: boolean) {
   revealed = 0; // input stays ignored until the text has typed itself in
   setCoach("", "");
   unlocked = unlockedKeys(progress.lesson).join("");
+  clearAllPressed();
   card.classList.toggle("pres", first);
   card.classList.toggle("pex", first);
   $("exk").hidden = !(first && !stageDone(progress));
@@ -403,6 +420,7 @@ function showExercise() {
 
 // Plays the exit (card goes back up) and resolves when it is over, so the window is hidden only afterwards.
 function closeCard(): Promise<void> {
+  clearAllPressed();
   clearInterval(revealTimer);
   clearTimeout(revealWait);
   stage.classList.remove("shown");

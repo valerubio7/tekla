@@ -67,3 +67,24 @@ export function flashKey(map: KeyMap, c: string, cls: "okf" | "bad", ms: number)
   cap.classList.add(cls);
   return setTimeout(() => cap.classList.remove(cls), ms);
 }
+
+const CODE_ID: Record<string, string> = {
+  Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+  Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/",
+  Space: "sp", Tab: "tab", CapsLock: "caps", Enter: "en", Backspace: "bk", ShiftLeft: "ls", ShiftRight: "rs",
+};
+
+/** Drawn key id of a physical key (`KeyboardEvent.code`); undefined when the keyboard does not draw it. */
+export function keyIdOfCode(code: string): string | undefined {
+  const m = /^(?:Key([A-Z])|Digit(\d))$/.exec(code);
+  return m ? (m[1] ?? m[2]!).toLowerCase() : CODE_ID[code];
+}
+
+/** Live press face on a keycap while the physical key is held; `held` false releases it. */
+export function pressKey(map: KeyMap, id: string, held: boolean) {
+  map[id]?.classList.toggle("held", held);
+}
+
+export function clearPressed(map: KeyMap) {
+  for (const cap of Object.values(map)) cap.classList.remove("held");
+}
