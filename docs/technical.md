@@ -187,7 +187,7 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 7. Etapa 1: lecciones, presentación y progreso (`odd/tasks/tekla-lecciones.md`).
 8. Panel con Progreso, Configuración y Apariencia (`odd/tasks/tekla-panel.md`).
 
-Después: etapas 2 a 4, el ajuste de caracteres del español, pares de letras,
+Después: etapas 2 a 4, pares de letras,
 señal sorpresa y diagnóstico.
 
 ## Datos verificados en Hyprland 0.57

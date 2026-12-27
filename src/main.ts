@@ -18,8 +18,7 @@ mountCard($("card")); // before any element of the card is looked up
 const input = $("input") as HTMLTextAreaElement;
 const slideKeys = buildKeyboard($("pkbd"));
 const exKeys = buildKeyboard($("exk"));
-let hasCompose = false; // set from keyboard_info at startup
-let session = startSession(pickText(hasCompose));
+let session = startSession(pickText());
 
 // Lifecycle log to stderr. Never log typed characters: tekla does not record what you type.
 const dev = (line: string) => invoke("log", { line: `${new Date().toISOString().slice(11, 23)} ${line}` });
@@ -344,12 +343,10 @@ async function init() {
   try {
     const kb = await invoke<{ layout: string; keymap: string; kbOptions: string }>("keyboard_info");
     dev(`keyboard ${JSON.stringify(kb)}`);
-    hasCompose = kb.kbOptions.includes("compose");
   } catch (e) {
     dev(`keyboard_info failed: ${e}`);
-    hasCompose = false;
   }
-  dev(`hasCompose=${hasCompose} state=${JSON.stringify(scheduler.snapshot())}`);
+  dev(`state=${JSON.stringify(scheduler.snapshot())}`);
   ready = true;
 }
 init();
@@ -370,7 +367,7 @@ function recordExercise() {
 
 // Practice text of the current lesson; after stage 1 the real texts (L3).
 function exerciseText(): string {
-  if (stageDone(progress)) return pickText(hasCompose);
+  if (stageDone(progress)) return pickText();
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
   return lessonText({
