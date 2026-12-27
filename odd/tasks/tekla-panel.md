@@ -13,6 +13,7 @@ Design: design/panel-amplio/01-barra-lateral.html (chosen; 02/03 and design/pane
 - S6 (Tiempo de la tarjeta): "cuanto tiempo se queda la tarjeta"; "Sin límite si no bloquea" → blocking: 1–10 min (default 3), after which it hides and counts as not passed (the emergency exit); not blocking: no limit.
 - S7 (Posponer): "cauntas veces se puede posponer"; "Sin límite" → 0–5 or "Sin límite" (default 2); each postpone returns after 15 min; 0 hides the button.
 - S9 (Idioma): "ante de eso desde configuracion podemos configurar como idioma a ingles, espanol (incluiria la n y acentos) o ambos" → Configuración › Idioma: Inglés | Español | Ambos (default Ambos, today's mix). Español includes ñ, accents and ¿ ¡ ü; Ambos = half and half, with those characters in the Spanish half; Inglés has none. It selects the real words of stage 1 (lessonText, from lesson 4) and the phrases after stage 1 (src/texts.ts). Replaces the never-built "Caracteres del español" toggle.
+- S3b (Progreso, less text): "disminui la verbosidad de texto en el progreso" → the sentence says only what is missing (e.g. "Faltan 4 ejercicios."), no "Ya tenés…" part; the ledger uses short values ("4/8", "f 100 % · j 100 %", "i 22/30" only while short of 30, "51 ppm") with the ✓ / ○ marks.
 - S8 (unchanged): exercises, lessons, presentation, scheduler timing, theme correction, no keystroke logging; an existing settings.json (theme, radius only) and state.json load unchanged.
 
 ## Tasks
@@ -23,7 +24,8 @@ Design: design/panel-amplio/01-barra-lateral.html (chosen; 02/03 and design/pane
 | T2 ✅ | Overlay behaviour from settings: configurable/disabled emergency limit (Rust + countdown), non-blocking mode (on-demand keyboard, no blur, click outside dismisses), postpone limit | S5–S8 | worker + verify | 108c901, 71ec1a9, 33f730c |
 | T3 ✅ | Panel UI rewrite per design 01: rail, three sections, Progreso from state.json, Configuración controls, Apariencia | S1–S4 | worker | b626040, 363e899 |
 | T4 ✅ | Docs, release build, manual check in the real app | all | parent + user | dbd36a0 |
-| T5 | Idioma setting: settings field, Configuración control, word and phrase selection by language | S9, S8 | worker | |
+| T5 ✅ | Idioma setting: settings field, Configuración control, word and phrase selection by language | S9, S8 | worker | f83c6dc |
+| T6 ✅ | Progreso with less text | S3b | worker | (this commit) |
 
 ## Log
 
