@@ -33,7 +33,7 @@ sed "s|^Exec=.*|Exec=$HOME/.local/bin/tekla settings|" packaging/tekla.desktop >
 install -Dm644 packaging/tekla.svg ~/.local/share/icons/hicolor/scalable/apps/tekla.svg
 ```
 
-El panel también se abre con `tekla settings`. Guarda los cambios solos en `~/.config/tekla/settings.json` y la app los aplica desde el próximo ejercicio.
+El panel también se abre con `tekla settings`. Tiene tres secciones: Progreso (tu lección y lo que te falta para pasar), Configuración (si la tarjeta bloquea el escritorio, cuánto tiempo se queda y cuántas veces se puede posponer) y Apariencia (tema y radio). Guarda los cambios solos en `~/.config/tekla/settings.json` y la app los aplica desde el próximo ejercicio.
 
 Para cerrarla: `pkill tekla`. El progreso se guarda en `~/.local/state/tekla/state.json`.
 
