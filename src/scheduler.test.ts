@@ -63,3 +63,45 @@ describe("scheduler persistence", () => {
     expect(s.snapshot()).toEqual({ lastFinishedAt: T0, postponesUsed: 1, postponedUntil: T0 + 5 * MIN });
   });
 });
+
+describe("configurable postpone limit", () => {
+  const due = T0 + 60 * MIN;
+  const make = (limit: number | "unlimited") => createScheduler(T0, undefined, undefined, {}, limit);
+
+  test("default limit is 2", () => {
+    expect(createScheduler(T0).postponesLeft).toBe(2);
+  });
+  test("limit 0 rejects the first postpone and leaves state unchanged", () => {
+    const s = make(0);
+    expect(s.postponesLeft).toBe(0);
+    expect(s.postpone(due)).toBe(false);
+    expect(s.snapshot()).toEqual({ lastFinishedAt: T0, postponesUsed: 0, postponedUntil: 0 });
+  });
+  test("limit 5 allows five, rejects the sixth", () => {
+    const s = make(5);
+    for (let i = 0; i < 5; i++) expect(s.postpone(due + i * 15 * MIN)).toBe(true);
+    expect(s.postponesLeft).toBe(0);
+    expect(s.postpone(due + 90 * MIN)).toBe(false);
+  });
+  test("unlimited always allows and postponesLeft is Infinity", () => {
+    const s = make("unlimited");
+    expect(s.postponesLeft).toBe(Infinity);
+    for (let i = 0; i < 20; i++) expect(s.postpone(due + i * 15 * MIN)).toBe(true);
+    expect(s.postponesLeft).toBe(Infinity);
+  });
+  test("lowering the limit below the postpones used clamps postponesLeft at 0", () => {
+    const s = make(5);
+    for (let i = 0; i < 3; i++) s.postpone(due + i * 15 * MIN);
+    s.setPostponeLimit(1);
+    expect(s.postponesLeft).toBe(0);
+    expect(s.postpone(due + 60 * MIN)).toBe(false);
+  });
+  test("changing the limit later applies to the current count", () => {
+    const s = make(0);
+    s.setPostponeLimit(2);
+    expect(s.postponesLeft).toBe(2);
+    expect(s.postpone(due)).toBe(true);
+    s.setPostponeLimit("unlimited");
+    expect(s.postponesLeft).toBe(Infinity);
+  });
+});

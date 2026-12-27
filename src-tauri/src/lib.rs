@@ -215,7 +215,7 @@ fn run_idle(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 /// safety net or Hyprland look changes; closing the window ends the process.
 fn run_settings() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![theme_colors, theme_name, log, settings::load_settings, settings::save_settings])
+        .invoke_handler(tauri::generate_handler![theme_colors, theme_name, log, settings::load_settings, settings::save_settings, persist::load_state])
         .setup(|app| {
             // Before the window exists, so Hyprland already floats and centers it when it maps.
             // The Wayland app-id of the window is the program name (seen with `hyprctl clients`), not the bundle identifier.
@@ -223,8 +223,8 @@ fn run_settings() {
             hyprctl_eval(&format!(r#"hl.window_rule({{ match = {{ class = {class:?} }}, float = true, center = true }})"#));
             WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
                 .title("tekla")
-                .inner_size(1100.0, 560.0)
-                .resizable(false)
+                .inner_size(1280.0, 800.0)
+                .resizable(true)
                 // Omarchy draws its own title bar (hyprbars); GTK decorations would add a second one.
                 .decorations(false)
                 .center()
