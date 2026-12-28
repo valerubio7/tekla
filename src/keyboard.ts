@@ -1,5 +1,5 @@
 import { LESSONS } from "./curriculum";
-import type { Slide } from "./presentation";
+import { shiftFor, type Slide } from "./presentation";
 
 // US keycap keyboard (design/presentacion-leccion/03-toca-para-seguir.html). Decorative: the card marks it aria-hidden.
 type Def = { l: string; id: string; w: number; mod?: boolean };
@@ -17,6 +17,15 @@ const ROWS: Def[][] = [
 const idOf = (c: string) => (c === " " ? "sp" : c);
 const FINGER: Record<string, string> = {};
 for (const lesson of LESSONS) for (const lk of lesson.keys) FINGER[idOf(lk.key)] = lk.finger.split(" ")[0]!;
+
+FINGER.ls = FINGER.rs = "meñique";
+
+/** Drawn key ids to mark for a wanted char: a capital marks its letter and the opposite Shift. */
+export function newIds(c: string | undefined): string[] {
+  if (c === undefined) return [];
+  const sh = shiftFor(c);
+  return sh ? [c.toLowerCase(), sh] : [idOf(c)];
+}
 
 export type KeyMap = Record<string, HTMLElement>;
 
@@ -47,9 +56,10 @@ export function buildKeyboard(el: HTMLElement): KeyMap {
 /** off = not learned, on = learned, hl = where the hands rest, origin = finger starts here, new = the key to press. */
 export function paintKeyboard(map: KeyMap, marks: Slide["keys"]) {
   const has = (s: string | undefined, c: string) => s !== undefined && c.length === 1 && s.includes(c);
+  const nw = newIds(marks.nw?.length === 1 ? marks.nw : undefined);
   for (const [id, cap] of Object.entries(map)) {
     const c = id === "sp" ? " " : id;
-    cap.dataset.st = has(marks.nw, c) ? "new" : has(marks.origin, c) ? "origin" : has(marks.hl, c) ? "hl" : has(marks.learned, c) ? "on" : "off";
+    cap.dataset.st = nw.includes(id) ? "new" : marks.hlKeys?.includes(id) ? "hl" : has(marks.origin, c) ? "origin" : has(marks.hl, c) ? "hl" : has(marks.learned, c) ? "on" : "off";
     cap.classList.remove("want", "okf", "bad");
   }
 }
@@ -57,7 +67,7 @@ export function paintKeyboard(map: KeyMap, marks: Slide["keys"]) {
 /** The pulsing ring on the key being asked for; null clears it. */
 export function wantKey(map: KeyMap, c: string | null) {
   for (const cap of Object.values(map)) cap.classList.remove("want");
-  if (c !== null) map[idOf(c)]?.classList.add("want");
+  for (const id of newIds(c ?? undefined)) map[id]?.classList.add("want");
 }
 
 /** Brief success/error face on a keycap (the coach line says the same in text). */

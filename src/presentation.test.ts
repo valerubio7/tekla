@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { LESSONS, unlockedKeys } from "./curriculum";
-import { feedback, keyName, slidesFor, tagOf } from "./presentation";
+import { defaultProgress } from "./curriculum";
+import { feedback, keyName, presentationFor, shiftFor, shiftNotice, slidesFor, tagOf } from "./presentation";
 
 const HOME8 = "asdfjkl;";
 const set = (s: string | undefined) => [...(s ?? "")].sort().join("");
 
 describe("slidesFor", () => {
-  test("catalog: every lesson 1-16 and the stage close have slides", () => {
-    for (let n = 1; n <= 17; n++) expect(slidesFor(n).length).toBeGreaterThan(0);
+  test("catalog: every lesson 1-19 has slides", () => {
+    for (let n = 1; n <= 19; n++) expect(slidesFor(n).length).toBeGreaterThan(0);
   });
 
   test("lessons 2-16: one key-waiting slide per new key, in order, with fingers", () => {
@@ -57,12 +58,43 @@ describe("slidesFor", () => {
     ]);
   });
 
-  test("stage close: exact copy of the design", () => {
-    const [s, ...rest] = slidesFor(17);
+  test("stage-1 close: exact copy of the design", () => {
+    const { slides: [s, ...rest] } = presentationFor({ ...defaultProgress(), lesson: 17 });
     expect(rest).toEqual([]);
     expect(s).toMatchObject({ title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " " });
     expect(s!.fingers).toBeUndefined();
     expect(set(s!.keys.learned)).toBe(set("asdfghjkl;qwertyuiopzxcvbnm,./' "));
+  });
+
+  test("stage-2 close and lessons 17, 19: one Enter slide each", () => {
+    const { slides: [c, ...rest], tag } = presentationFor({ ...defaultProgress(), lesson: 20, stageClosed: 1 });
+    expect(rest).toEqual([]);
+    expect(tag).toBe("Etapa 2 completa");
+    expect(c).toMatchObject({ title: "Fluidez completa.", body: "Ahora, símbolos. Tocá espacio para seguir.", wait: " " });
+    expect(slidesFor(17)).toHaveLength(1);
+    expect(slidesFor(17)[0]).toMatchObject({ title: "Ya sabés todas las letras.", body: "Ahora, palabras reales. Leé la palabra entera antes de tipearla.", wait: null });
+    expect(slidesFor(19)).toHaveLength(1);
+    expect(slidesFor(19)[0]).toMatchObject({ title: "Frases completas: mayúscula al empezar y punto al terminar.", wait: null });
+  });
+
+  test("lesson 18: Shift slide with both Shift keys and the little finger, then F and J", () => {
+    const s = slidesFor(18);
+    expect(s.map((x) => x.wait)).toEqual([null, "F", "J"]);
+    expect(s[0]).toMatchObject({ title: "Mayúsculas: Shift con la mano opuesta.", fingers: true });
+    expect(s[0]!.keys.hlKeys).toEqual(["ls", "rs"]);
+    expect(s[1]).toMatchObject({ title: "Tocá la F mayúscula: Shift derecho + f.", keys: { nw: "F" } });
+    expect(s[2]).toMatchObject({ title: "Ahora la J: Shift izquierdo + j.", keys: { nw: "J" } });
+  });
+
+  test("selection by progress: close 1, lesson 17, lesson 18, close 2 (each once)", () => {
+    const at = (lesson: number, extra = {}) => presentationFor({ ...defaultProgress(), lesson, ...extra });
+    expect(at(17).tag).toBe("Etapa 1 completa");
+    expect(at(17, { stageClosed: 1 }).tag).toBe("Lección 17 de 19 · Palabras");
+    expect(at(17, { stageClosed: 1 }).slides).toEqual(slidesFor(17));
+    expect(at(18, { stageClosed: 1 }).tag).toBe("Lección 18 de 19 · Mayúsculas");
+    expect(at(20, { stageClosed: 1 }).tag).toBe("Etapa 2 completa");
+    expect(at(20, { stageClosed: 2 }).tag).toBe("Etapa 2 completa");
+    expect(at(5).tag).toBe("Lección 5 de 16 · Fila guía");
   });
 
   test("generated wording: resting, stretch, top and bottom row keys", () => {
@@ -117,6 +149,26 @@ describe("naming and feedback", () => {
     expect(tagOf(6)).toBe("Lección 6 de 16 · Fila de arriba");
     expect(tagOf(11)).toBe("Lección 11 de 16 · Fila de abajo");
     expect(tagOf(16)).toBe("Lección 16 de 16 · Fila guía");
-    expect(tagOf(17)).toBe("Etapa 1 completa");
+    expect(tagOf(17)).toBe("Lección 17 de 19 · Palabras");
+    expect(tagOf(19)).toBe("Lección 19 de 19 · Frases");
+  });
+
+  test("capitals are named and fed back", () => {
+    expect(keyName("F")).toBe("la F mayúscula");
+    expect(feedback("f", "F")).toEqual({ ok: false, text: "Esa es la f. Buscá la F mayúscula sin mirar." });
+    expect(feedback("F", "F")).toEqual({ ok: true, text: "Bien." });
+  });
+
+  test("shift hand: opposite Shift is needed, same hand gets the notice, no Shift seen gets nothing", () => {
+    expect(shiftFor("F")).toBe("rs");
+    expect(shiftFor("J")).toBe("ls");
+    expect(shiftFor("f")).toBeUndefined();
+    expect(shiftNotice("F", "ls")).toBe("Shift con la otra mano.");
+    expect(shiftNotice("J", "rs")).toBe("Shift con la otra mano.");
+    expect(shiftNotice("F", "rs")).toBe("");
+    expect(shiftNotice("J", "ls")).toBe("");
+    expect(shiftNotice("F", null)).toBe("");
+    expect(shiftNotice("f", "ls")).toBe("");
+    expect(shiftNotice(".", "ls")).toBe("");
   });
 });

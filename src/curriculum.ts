@@ -2,10 +2,16 @@ import { PASS_ACCURACY, type KeyOutcome } from "./engine/session";
 
 export type Row = "guia" | "superior" | "inferior";
 export type LessonKey = { key: string; finger: string };
-export type Lesson = { id: number; row: Row; keys: LessonKey[] };
+export type Stage = 1 | 2;
+/** What a stage-2 lesson assesses instead of new keys: 17 each lowercase letter, 18 the capitals together, 19 the exercise itself. */
+export type Assesses = "letters" | "capitals" | "sentences";
+export type Lesson = { id: number; stage: Stage; row: Row; keys: LessonKey[]; assesses?: Assesses };
 
 export const MIN_EXERCISES = 8;
-export const MIN_WPM = 20;
+export const MIN_WPM = 20; // stage 1's threshold, kept for compatibility; use minWpmFor
+const STAGE_MIN_WPM: Record<Stage, number> = { 1: 20, 2: 25 };
+/** Last lesson id of each stage: a stage is complete when progress.lesson is past it. */
+export const STAGE_LAST: Record<Stage, number> = { 1: 16, 2: 19 };
 export const STATS_WINDOW = 30;
 const WPM_WINDOW = 3;
 
@@ -31,30 +37,60 @@ const PLAN: [Row, string][] = [
   ["guia", "'"],
 ];
 
-export const LESSONS: readonly Lesson[] = PLAN.map(([row, keys], i) => ({
-  id: i + 1,
-  row,
-  keys: Array.from(keys).map((key) => ({ key, finger: FINGER[key]! })),
-}));
+const STAGE2: [Row, Assesses][] = [["guia", "letters"], ["guia", "capitals"], ["guia", "sentences"]];
+
+export const LESSONS: readonly Lesson[] = [
+  ...PLAN.map(([row, keys], i): Lesson => ({
+    id: i + 1,
+    stage: 1,
+    row,
+    keys: Array.from(keys).map((key) => ({ key, finger: FINGER[key]! })),
+  })),
+  // Stage 2 adds no keys (they are all unlocked); numbering stays global.
+  ...STAGE2.map(([row, assesses], i): Lesson => ({ id: PLAN.length + i + 1, stage: 2, row, keys: [], assesses })),
+];
+
+export const stageOf = (lesson: number): Stage => LESSONS[lesson - 1]!.stage;
+export const minWpmFor = (lesson: number): number => STAGE_MIN_WPM[stageOf(lesson)];
+/** True once every lesson of `stage` is done (lesson 20 = stage 2 complete until stage 3 exists). */
+export const stageComplete = (p: Progress, stage: Stage) => p.lesson > STAGE_LAST[stage];
 
 /** All keys of lessons 1..n, space included. */
 export const unlockedKeys = (n: number): string[] =>
   LESSONS.slice(0, n).flatMap((l) => l.keys.map((k) => k.key));
 
 export type Progress = {
-  lesson: number; // 1..16; 17 = stage 1 complete
+  lesson: number; // 1..19; 17 = stage 1 complete (start of stage 2); 20 = stage 2 complete
   passedInLesson: number;
   keyStats: Record<string, boolean[]>; // last STATS_WINDOW outcomes per key, oldest first
   recentWpm: number[]; // best-attempt WPM of the last passed exercises in this lesson
-  presented: number; // highest lesson whose presentation was shown
+  presented: number; // highest lesson whose presentation was shown (a stage-close slide does not count, see stageClosed)
+  stageClosed?: Stage | 0; // highest stage whose close slide was shown; absent in files of the stage-1-only build
+  capsRing?: boolean[]; // last STATS_WINDOW outcomes of all uppercase keys together, oldest first (lesson 18's rule)
 };
 
 export const defaultProgress = (): Progress => ({ lesson: 1, passedInLesson: 0, keyStats: {}, recentWpm: [], presented: 0 });
 
-export const stageDone = (p: Progress) => p.lesson > LESSONS.length;
+/** Stage 1 complete. Kept with its stage-1 meaning (lesson > 16) for existing callers; for the whole curriculum use stageComplete(p, 2) / curriculumDone. */
+export const stageDone = (p: Progress) => stageComplete(p, 1);
+const curriculumDone = (p: Progress) => p.lesson > LESSONS.length;
 
-export const needsPresentation = (p: Progress) => p.presented < p.lesson;
-export const markPresented = (p: Progress): Progress => ({ ...p, presented: p.lesson });
+/**
+ * Close slide pending, if any: 1 = "Fundamentos completos" (entering lesson 17), 2 = stage-2 close (entering lesson 20).
+ * Sequence: completing 16 -> close 1, then lesson 17's slides (presented < 17); completing 19 -> close 2, then fallback texts.
+ * `stageClosed` is separate from `presented` so a stage-1-only file with presented 16 or 17 at lesson 17 still gets close 1
+ * (parseState clamps its presented to 16 when stageClosed is absent).
+ */
+export const pendingClose = (p: Progress): Stage | null =>
+  stageComplete(p, 1) && (p.stageClosed ?? 0) < 1 ? 1 : stageComplete(p, 2) && (p.stageClosed ?? 0) < 2 ? 2 : null;
+
+export const needsPresentation = (p: Progress) => pendingClose(p) !== null || (!curriculumDone(p) && p.presented < p.lesson);
+export const markPresented = (p: Progress): Progress => {
+  const close = pendingClose(p);
+  if (close === 1) return { ...p, stageClosed: 1 };
+  if (close === 2) return { ...p, stageClosed: 2, presented: p.lesson };
+  return { ...p, presented: p.lesson };
+};
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -62,22 +98,30 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
 
+const accurate = (o: readonly boolean[]) => o.length >= STATS_WINDOW && o.filter(Boolean).length / o.length >= PASS_ACCURACY;
+
+function accuracyOk(p: Progress): boolean {
+  const lesson = LESSONS[p.lesson - 1]!;
+  if (lesson.assesses === "letters") return Array.from("abcdefghijklmnopqrstuvwxyz").every((c) => accurate(p.keyStats[c] ?? []));
+  if (lesson.assesses === "capitals") return accurate(p.capsRing ?? []);
+  if (lesson.assesses === "sentences") return true; // a passed exercise already needs PASS_ACCURACY
+  return lesson.keys.every(({ key }) => accurate(p.keyStats[key] ?? []));
+}
+
 function unlocks(p: Progress): boolean {
   if (p.passedInLesson < MIN_EXERCISES) return false;
-  const keysOk = LESSONS[p.lesson - 1]!.keys.every(({ key }) => {
-    const o = p.keyStats[key] ?? [];
-    return o.length >= STATS_WINDOW && o.filter(Boolean).length / o.length >= PASS_ACCURACY;
-  });
-  return keysOk && p.recentWpm.length > 0 && median(p.recentWpm) >= MIN_WPM;
+  return accuracyOk(p) && p.recentWpm.length > 0 && median(p.recentWpm) >= minWpmFor(p.lesson);
 }
 
 /** Records one finished exercise. `keys` is the session's per-position log; `bestWpm` the best attempt's WPM. */
 export function recordExercise(p: Progress, ex: { passed: boolean; keys: readonly KeyOutcome[]; bestWpm: number }): Progress {
-  if (stageDone(p)) return p;
+  if (curriculumDone(p)) return p;
   const keyStats: Record<string, boolean[]> = { ...p.keyStats };
   for (const { expected, ok } of ex.keys) keyStats[expected] = [...(keyStats[expected] ?? []), ok].slice(-STATS_WINDOW);
 
   let next: Progress = { ...p, keyStats };
+  const caps = ex.keys.filter(({ expected }) => /^[A-Z]$/.test(expected)).map(({ ok }) => ok);
+  if (caps.length) next.capsRing = [...(p.capsRing ?? []), ...caps].slice(-STATS_WINDOW);
   if (ex.passed) {
     next = {
       ...next,

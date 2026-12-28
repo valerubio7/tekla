@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defaultProgress, LESSONS, MIN_EXERCISES, MIN_WPM, STATS_WINDOW, type Progress } from "./curriculum";
+import { defaultProgress, LESSONS, MIN_EXERCISES, MIN_WPM, STATS_WINDOW, type Progress, STAGE_LAST } from "./curriculum";
 import { lessonStates, plain, progressView } from "./progressView";
 
 const rep = (n: number, ok: boolean) => Array<boolean>(n).fill(ok);
@@ -11,10 +11,14 @@ describe("lessonStates", () => {
     expect(s.slice(0, 5)).toEqual(Array(5).fill("done"));
     expect(s[5]).toBe("cur");
     expect(s.slice(6)).toEqual(Array(10).fill("pend"));
-    expect(s).toHaveLength(LESSONS.length);
+    expect(s).toHaveLength(STAGE_LAST[1]);
   });
-  test("stage complete = all done", () => {
-    expect(lessonStates(at(LESSONS.length + 1))).toEqual(Array(LESSONS.length).fill("done"));
+  test("stage 1 complete = stage 2 map: lessons 17-19, first current", () => {
+    expect(lessonStates(at(STAGE_LAST[1] + 1))).toEqual(["cur", "pend", "pend"]);
+    expect(lessonStates(at(18))).toEqual(["done", "cur", "pend"]);
+  });
+  test("stage 2 complete = all done", () => {
+    expect(lessonStates(at(STAGE_LAST[2] + 1))).toEqual(["done", "done", "done"]);
   });
 });
 
@@ -49,10 +53,64 @@ describe("sentence", () => {
     const v = progressView(at(6, { keyStats: { e: [...rep(19, true), false], i: [] } }));
     expect(v.conds[1]!.items[0]).toEqual({ text: "e 20/30 · i 0/30", ok: false });
   });
-  test("stage complete", () => {
+  test("stage 1 view up to lesson 16", () => {
+    expect(progressView(at(16)).stage).toBe("Etapa 1 · Fundamentos");
+  });
+});
+
+const ALPHA = Array.from("abcdefghijklmnopqrstuvwxyz");
+const letters = (extra: Record<string, boolean[]> = {}) => ({ ...Object.fromEntries(ALPHA.map((c) => [c, rep(STATS_WINDOW, true)])), ...extra });
+
+describe("stage 2", () => {
+  test("lesson 17: only the letters short of 95 % or 30 appearances", () => {
+    const p = at(17, { passedInLesson: 5, recentWpm: [22], keyStats: letters({ q: rep(21, true), z: [...rep(27, true), false, false, false] }) });
+    const v = progressView(p);
+    expect(v.stage).toBe("Etapa 2 · Fluidez");
+    expect(v.conds.map((c) => [c.label, c.items])).toEqual([
+      ["Ejercicios", [{ text: "5/8", ok: false }]],
+      ["Letras", [{ text: "q 21/30 · z 90 %", ok: false }]],
+      ["Velocidad", [{ text: "22 ppm", ok: false }]],
+    ]);
+    expect(plain(v.sentence)).toBe("Faltan 3 ejercicios, 9 apariciones de la q, 5 puntos de acierto en la z y 3 ppm.");
+  });
+  test("lesson 17: more than 3 short letters are counted, not listed (terse)", () => {
+    const short = rep(20, true);
+    const p = at(17, { passedInLesson: 5, recentWpm: [22], keyStats: letters({ q: short, v: short, x: short, y: short, z: short }) });
+    const v = progressView(p);
+    expect(v.conds[1]!.items).toEqual([{ text: "q 20/30 · v 20/30 · x 20/30 · +2", ok: false }]);
+    expect(plain(v.sentence)).toBe("Faltan 3 ejercicios, 5 letras por mejorar y 3 ppm.");
+  });
+  test("lesson 17: all letters met", () => {
+    const p = at(17, { passedInLesson: MIN_EXERCISES, recentWpm: [25], keyStats: letters() });
+    const v = progressView(p);
+    expect(v.conds[1]!.items).toEqual([{ text: "Todas ≥ 95 %", ok: true }]);
+    expect(plain(v.sentence)).toBe("Listo: el próximo ejercicio aprobado la cierra.");
+  });
+  test("lesson 17: letters short by the same amount read de cada letra", () => {
+    expect(plain(progressView(at(17, { passedInLesson: MIN_EXERCISES, recentWpm: [25] })).sentence)).toBe("Faltan 30 apariciones de cada letra.");
+  });
+  test("lesson 18: capitals count and accuracy", () => {
+    const base = { passedInLesson: MIN_EXERCISES, recentWpm: [25] };
+    const few = progressView(at(18, { ...base, capsRing: rep(26, true) }));
+    expect(few.conds.map((c) => [c.label, c.items])).toEqual([
+      ["Ejercicios", [{ text: "8/8", ok: true }]],
+      ["Mayúsculas", [{ text: "26/30", ok: false }]],
+      ["Velocidad", [{ text: "25 ppm", ok: true }]],
+    ]);
+    expect(plain(few.sentence)).toBe("Faltan 4 mayúsculas.");
+    const low = progressView(at(18, { ...base, capsRing: [...rep(28, true), false, false] }));
+    expect(low.conds[1]!.items).toEqual([{ text: "93 %", ok: false }]);
+    expect(plain(low.sentence)).toBe("Faltan 2 puntos de acierto en las mayúsculas.");
+  });
+  test("lesson 19: no accuracy row, speed vs 25 ppm", () => {
+    const v = progressView(at(19, { passedInLesson: 5, recentWpm: [22] }));
+    expect(v.conds.map((c) => c.label)).toEqual(["Ejercicios", "Velocidad"]);
+    expect(plain(v.sentence)).toBe("Faltan 3 ejercicios y 3 ppm.");
+  });
+  test("stage 2 complete", () => {
     const v = progressView(at(LESSONS.length + 1));
-    expect(plain(v.sentence)).toBe("Etapa 1 completa.");
-    expect(v.stage).toBe("Etapa 1 · Fundamentos · completa");
+    expect(plain(v.sentence)).toBe("Etapa 2 completa.");
+    expect(v.stage).toBe("Etapa 2 · Fluidez · completa");
     expect(v.conds.every((c) => c.items.every((i) => i.ok))).toBe(true);
   });
 });

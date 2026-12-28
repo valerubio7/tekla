@@ -141,9 +141,33 @@ los umbrales de su etapa. Todo el texto es en inglés.
 
 | Lección | Qué suma | Ejemplo |
 |---|---|---|
-| 17 | Palabras reales en minúscula | `window time people` |
-| 18 | Mayúsculas: Shift con la mano opuesta a la letra | `New York` |
-| 19 | Frases completas | `The quick brown fox jumps.` |
+| 17 | Palabras reales en minúscula | `people would think about water` |
+| 18 | Mayúsculas: Shift con la mano opuesta a la letra | `New York is far from London` |
+| 19 | Frases completas | `I don't think it's ready, but we can try.` |
+
+La etapa 2 deja de pensar letra por letra y pasa a palabras y frases reales, en
+inglés. Cada lección funciona como en la etapa 1: presentación en la tarjeta,
+el primer ejercicio con el teclado dibujado y después ejercicios cortos.
+
+- **Lección 17 · palabras reales**: una diapositiva (Enter): "Ya sabés todas
+  las letras. Ahora, palabras reales. Leé la palabra entera antes de
+  tipearla." Palabras comunes en minúscula; las letras más débiles y los pares
+  más usados del inglés (`th`, `he`, `in`, `er`) aparecen más seguido.
+- **Lección 18 · mayúsculas**: "Mayúsculas: Shift con la mano opuesta." (las
+  dos Shift resaltadas, "meñique"), después "Tocá la F mayúscula: Shift derecho
+  + f." y "Ahora la J: Shift izquierdo + j.". Si se usa el Shift de la misma
+  mano que la letra, la letra cuenta como bien tipeada y el entrenador avisa
+  "Shift con la otra mano." ("Solo un aviso del entrenador"). Ejercicios con
+  nombres y comienzos de frase.
+- **Lección 19 · frases completas**: "Frases completas: mayúscula al empezar y
+  punto al terminar." Frases reales con mayúscula, coma, punto y apóstrofo;
+  sin números ni símbolos (etapa 3).
+- **Cierre**: "Fluidez completa. Ahora, símbolos."
+- **Desbloqueo**: al menos 8 ejercicios aprobados en la lección ("8, como en la
+  etapa 1"), ≥25 ppm ("Fija en 25 ppm") y 95% de precisión en lo que la lección
+  enseña: lección 17, cada letra en sus últimas 30 apariciones; lección 18, las
+  mayúsculas en sus últimas 30; lección 19, el texto completo. Cerca de una
+  semana para toda la etapa.
 
 ### Lecciones de la etapa 3
 
