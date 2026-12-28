@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { capsNotice, keyIdOfCode } from "./keyboard";
+import { capsNotice, keyIdOfCode, newIds } from "./keyboard";
 
 describe("keyIdOfCode", () => {
   test("letters, digits and symbols map to the drawn key id", () => {
@@ -35,5 +35,15 @@ describe("capsNotice", () => {
     expect(capsNotice(false, ["", ""])).toBe("");
     expect(capsNotice(true, ["Bien.", ""])).toBe("");
     expect(capsNotice(true, ["", "Intento 2 de 3."])).toBe("");
+  });
+});
+
+describe("newIds", () => {
+  test("a capital marks the letter and the opposite Shift; a lowercase key only itself", () => {
+    expect(newIds("F")).toEqual(["f", "rs"]);
+    expect(newIds("J")).toEqual(["j", "ls"]);
+    expect(newIds("f")).toEqual(["f"]);
+    expect(newIds(" ")).toEqual(["sp"]);
+    expect(newIds(undefined)).toEqual([]);
   });
 });

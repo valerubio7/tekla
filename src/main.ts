@@ -3,10 +3,11 @@ import { listen } from "@tauri-apps/api/event";
 import { mountCard } from "./card";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
-import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExercise as recordProgress, stageDone, unlockedKeys } from "./curriculum";
+import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExercise as recordProgress, stageComplete, unlockedKeys } from "./curriculum";
 import { buildKeyboard, capsNotice, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, setCapsLight, wantKey } from "./keyboard";
 import { lessonText } from "./lessonText";
-import { feedback, slidesFor, tagOf, type Slide } from "./presentation";
+import { stage2Text } from "./stage2Text";
+import { feedback, presentationFor, shiftNotice, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
 import { pickText } from "./texts";
@@ -55,7 +56,9 @@ let slides: Slide[] = [];
 let slideAt = 0;
 let slideLock = false; // "Bien." is on screen; the next slide comes by itself
 let slideTimer: ReturnType<typeof setTimeout> | undefined;
-let presLesson = 1;
+let presTag = "";
+let shiftsHeld = { ls: false, rs: false }; // which Shift keys are down (cosmetic: only to coach the Shift hand)
+const shiftUsed = () => (shiftsHeld.ls === shiftsHeld.rs ? null : shiftsHeld.ls ? "ls" : "rs");
 
 function render(st: SessionState) {
   const chars = Array.from(st.text);
@@ -146,7 +149,9 @@ function feedChar(ch: string) {
     }
   } else {
     coachResult = null;
-    setCoach("", st.attempt > 1 ? `Intento ${st.attempt} de ${MAX_ATTEMPTS}.` : "");
+    // A correct capital typed with the Shift of its own hand still counts; the coach only says so.
+    const accepted = st.cursor > before.cursor && st.errors === before.errors;
+    setCoach("", (accepted ? shiftNotice(ch, shiftUsed()) : "") || (st.attempt > 1 ? `Intento ${st.attempt} de ${MAX_ATTEMPTS}.` : ""));
   }
   // A wrong key (errors grew within the same attempt) marks the current char and flashes the border.
   flashError = st.attempt === before.attempt && st.errors > before.errors;
@@ -174,7 +179,7 @@ function drawSlide() {
   const s = slides[slideAt]!;
   clearTimeout(slideTimer);
   slideLock = false;
-  $("ptag").textContent = tagOf(presLesson);
+  $("ptag").textContent = presTag;
   $("ptitle").textContent = s.title;
   $("pbody").textContent = s.body;
   clearAllPressed();
@@ -204,6 +209,12 @@ function nextSlide() {
   presenting = false;
   progress = markPresented(progress);
   save();
+  if (needsPresentation(progress)) { // the stage-1 close is followed by lesson 17's slides in the same visit
+    presenting = true;
+    loadPresentation();
+    drawSlide();
+    return;
+  }
   invoke("restart_overlay_clock").catch((e) => dev(`restart_overlay_clock failed: ${e}`));
   shownAt = Date.now();
   beginExercise(true);
@@ -213,20 +224,21 @@ function nextSlide() {
 function slideKey(ch: string) {
   const s = slides[slideAt]!;
   if (slideLock || s.wait === null || !stage.classList.contains("shown")) return;
-  const c = ch.toLowerCase();
+  const c = /^[A-Z]$/.test(s.wait) ? ch : ch.toLowerCase(); // a wanted capital must come as a capital
   const fb = feedback(c, s.wait);
-  sayPres(fb);
+  const notice = fb.ok ? shiftNotice(c, shiftUsed()) : "";
+  sayPres(notice ? { ...fb, text: `${fb.text} ${notice}` } : fb);
   if (fb.ok) {
     slideLock = true;
-    flashKey(slideKeys, c, "okf", 400);
+    flashKey(slideKeys, c.toLowerCase(), "okf", 400);
     slideTimer = setTimeout(nextSlide, 500);
   } else {
-    flashKey(slideKeys, c, "bad", 450);
+    flashKey(slideKeys, c.toLowerCase(), "bad", 450);
   }
 }
 
 // Live keyboard: a physical key looks pressed on the drawn keyboards while held. Cosmetic only, never typed text.
-const clearAllPressed = () => { clearPressed(slideKeys); clearPressed(exKeys); };
+const clearAllPressed = () => { clearPressed(slideKeys); clearPressed(exKeys); shiftsHeld = { ls: false, rs: false }; };
 const livePress = (ev: KeyboardEvent, held: boolean) => {
   const caps = ev.getModifierState("CapsLock");
   if (caps !== capsOn) {
@@ -236,6 +248,7 @@ const livePress = (ev: KeyboardEvent, held: boolean) => {
   }
   const id = keyIdOfCode(ev.code);
   if (id === undefined) return;
+  if (id === "ls" || id === "rs") shiftsHeld[id] = held;
   pressKey(slideKeys, id, held);
   pressKey(exKeys, id, held);
 };
@@ -365,14 +378,15 @@ function recordExercise() {
   save();
 }
 
-// Practice text of the current lesson; after stage 1 the real texts (L3).
+// Practice text of the current lesson; after stage 2 the real texts (L3).
 function exerciseText(): string {
-  if (stageDone(progress)) return pickText();
+  if (stageComplete(progress, 2)) return pickText();
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
+  if (progress.lesson > 16) return stage2Text({ lesson: progress.lesson as 17 | 18 | 19, weak, rng: Math.random });
   return lessonText({
     keys: unlockedKeys(progress.lesson).join(""),
-    focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""),
+    focus: LESSONS[progress.lesson - 1]!.keys.map((lk) => lk.key).join(""),
     weak,
     rng: Math.random,
   });
@@ -391,16 +405,19 @@ function beginExercise(first: boolean) {
   clearAllPressed();
   card.classList.toggle("pres", first);
   card.classList.toggle("pex", first);
-  $("exk").hidden = !(first && !stageDone(progress));
+  $("exk").hidden = !(first && !stageComplete(progress, 2));
   render(session.state);
+}
+
+function loadPresentation() {
+  ({ slides, tag: presTag } = presentationFor(progress));
+  slideAt = 0;
 }
 
 function showExercise() {
   presenting = needsPresentation(progress);
   if (presenting) {
-    slides = slidesFor(progress.lesson);
-    slideAt = 0;
-    presLesson = progress.lesson;
+    loadPresentation();
     ended = false;
     flashError = false;
     coachResult = null;

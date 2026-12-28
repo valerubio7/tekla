@@ -17,9 +17,9 @@ Product: docs/product.md ("Etapas", "Lecciones de la etapa 2"). Previous: odd/ta
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Curriculum + progress: lessons 17–19, per-stage thresholds (20/25 ppm), lesson-specific accuracy rule, stage boundaries, state compatibility | S1, S4, S7 | worker + verify | |
-| T2 | Stage-2 content: English word lists with bigram weighting, capitalised words, sentences; generator per lesson | S5 | worker | |
-| T3 | Presentation + flow: slides 17–19 and stage-2 close, Shift-hand detection and coach notice, keyboard marking letter + opposite Shift | S2, S3, S5, S7 | worker | |
+| T1 ✅ | Curriculum + progress: lessons 17–19, per-stage thresholds (20/25 ppm), lesson-specific accuracy rule, stage boundaries, state compatibility | S1, S4, S7 | worker + verify + native review | 40ae809 |
+| T2 ✅ | Stage-2 content: English word lists with bigram weighting, capitalised words, sentences; generator per lesson | S5 | worker | cac020b |
+| T3 ✅ | Presentation + flow: slides 17–19 and stage-2 close, Shift-hand detection and coach notice, keyboard marking letter + opposite Shift | S2, S3, S5, S7 | worker | (this commit) |
 | T4 | Panel Progreso for stage 2 | S6 | worker | |
 | T5 | Docs, build, manual check | all | parent + user | |
 

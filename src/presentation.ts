@@ -1,4 +1,4 @@
-import { LESSONS, STAGE_LAST, unlockedKeys } from "./curriculum";
+import { LESSONS, pendingClose, STAGE_LAST, unlockedKeys, type Progress } from "./curriculum";
 
 // Slides of a lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html).
 export type Slide = {
@@ -7,7 +7,7 @@ export type Slide = {
   /** Key the slide waits for; null = explanation slide, advanced with Enter. */
   wait: string | null;
   /** Keyboard states: learned (on), hl (hands rest), origin (finger starts here), nw (key to press). */
-  keys: { learned?: string; hl?: string; origin?: string; nw?: string };
+  keys: { learned?: string; hl?: string; origin?: string; nw?: string; hlKeys?: string[] };
   /** Show finger names on the highlighted keys. */
   fingers?: boolean;
 };
@@ -22,7 +22,7 @@ const NAMES: Record<string, string> = {
 };
 
 /** Name with article, as used in slides and feedback: "la f", "el espacio", "la coma". */
-export const keyName = (k: string) => NAMES[k] ?? `la ${k}`;
+export const keyName = (k: string) => NAMES[k] ?? (/^[A-Z]$/.test(k) ? `la ${k} mayúscula` : `la ${k}`);
 const bare = (k: string) => (NAMES[k] ? NAMES[k].replace(/^(el|la) /, "") : k);
 
 export function feedback(pressed: string, wanted: string): { ok: boolean; text: string } {
@@ -31,8 +31,21 @@ export function feedback(pressed: string, wanted: string): { ok: boolean; text: 
 }
 
 const ROW_TAG = { guia: "Fila guía", superior: "Fila de arriba", inferior: "Fila de abajo" };
+const STAGE2_TAG: Record<number, string> = { 17: "Palabras", 18: "Mayúsculas", 19: "Frases" };
 export const tagOf = (lesson: number) =>
-  lesson > STAGE_LAST[1] ? "Etapa 1 completa" : `Lección ${lesson} de ${STAGE_LAST[1]} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
+  lesson > STAGE_LAST[2] ? "Etapa 2 completa"
+  : lesson > STAGE_LAST[1] ? `Lección ${lesson} de ${STAGE_LAST[2]} · ${STAGE2_TAG[lesson]}`
+  : `Lección ${lesson} de ${STAGE_LAST[1]} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
+
+// Shift hand (S3): the hand of a letter comes from the stage-1 finger table; a capital wants the opposite Shift.
+const HAND: Record<string, "izquierdo" | "derecho"> = {};
+for (const l of LESSONS) for (const k of l.keys) HAND[k.key] = k.finger.endsWith("izquierdo") ? "izquierdo" : "derecho";
+/** Drawn id of the Shift a capital should use (opposite hand); undefined when `c` is not a capital letter. */
+export const shiftFor = (c: string): "ls" | "rs" | undefined =>
+  /^[A-Z]$/.test(c) ? (HAND[c.toLowerCase()] === "izquierdo" ? "rs" : "ls") : undefined;
+/** Coach notice when a capital was typed with the Shift of its own hand; "" otherwise (or when no Shift was seen). */
+export const shiftNotice = (c: string, used: "ls" | "rs" | null): string =>
+  used !== null && shiftFor(c) !== undefined && shiftFor(c) !== used ? "Shift con la otra mano." : "";
 
 const HOME8 = "asdfjkl;";
 const ORIGIN: Record<string, string> = {
@@ -70,13 +83,31 @@ const LESSON_1: Slide[] = [
   { title: "Vas a ir lento al principio. Es normal.", body: "Tocá espacio para empezar.", wait: " ", keys: { learned: "fj", nw: " " } },
 ];
 
-const CLOSE: Slide[] = [
-  { title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: unlockedKeys(STAGE_LAST[1]).join("") } },
-];
+const LEARNED16 = unlockedKeys(STAGE_LAST[1]).join("");
+const CLOSE: Record<1 | 2, Slide[]> = {
+  1: [{ title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
+  2: [{ title: "Fluidez completa.", body: "Ahora, símbolos. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
+};
 
-/** Slides of lesson `n` (1..16); 17 = the stage close. */
+const STAGE2: Record<17 | 18 | 19, Slide[]> = {
+  17: [{ title: "Ya sabés todas las letras.", body: "Ahora, palabras reales. Leé la palabra entera antes de tipearla.", wait: null, keys: { learned: LEARNED16 } }],
+  18: [
+    { title: "Mayúsculas: Shift con la mano opuesta.", body: "Se tocan con el meñique de la mano contraria a la letra.", wait: null, keys: { learned: LEARNED16, hlKeys: ["ls", "rs"] }, fingers: true },
+    { title: "Tocá la F mayúscula: Shift derecho + f.", body: "Shift con el meñique derecho; la f, con el índice izquierdo.", wait: "F", keys: { learned: LEARNED16, nw: "F" }, fingers: true },
+    { title: "Ahora la J: Shift izquierdo + j.", body: "Shift con el meñique izquierdo; la j, con el índice derecho.", wait: "J", keys: { learned: LEARNED16, nw: "J" }, fingers: true },
+  ],
+  19: [{ title: "Frases completas: mayúscula al empezar y punto al terminar.", body: "Frases reales, con coma y apóstrofo donde van.", wait: null, keys: { learned: LEARNED16 } }],
+};
+
+/** Slides of lesson `n` (1..19). */
 export function slidesFor(n: number): Slide[] {
-  if (n > STAGE_LAST[1]) return CLOSE;
+  if (n > STAGE_LAST[1]) return STAGE2[n as 17 | 18 | 19];
   if (n === 1) return LESSON_1;
   return LESSONS[n - 1]!.keys.map((_, i) => keySlide(n, i));
+}
+
+/** What to present now: a pending stage close, else the current lesson's slides (each set is shown once, see markPresented). */
+export function presentationFor(p: Progress): { slides: Slide[]; tag: string } {
+  const close = pendingClose(p);
+  return close ? { slides: CLOSE[close], tag: `Etapa ${close} completa` } : { slides: slidesFor(p.lesson), tag: tagOf(p.lesson) };
 }
