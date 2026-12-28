@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defaultProgress, LESSONS, MIN_EXERCISES, MIN_WPM, STATS_WINDOW, type Progress } from "./curriculum";
+import { defaultProgress, LESSONS, MIN_EXERCISES, MIN_WPM, STATS_WINDOW, type Progress, STAGE_LAST } from "./curriculum";
 import { lessonStates, plain, progressView } from "./progressView";
 
 const rep = (n: number, ok: boolean) => Array<boolean>(n).fill(ok);
@@ -11,10 +11,10 @@ describe("lessonStates", () => {
     expect(s.slice(0, 5)).toEqual(Array(5).fill("done"));
     expect(s[5]).toBe("cur");
     expect(s.slice(6)).toEqual(Array(10).fill("pend"));
-    expect(s).toHaveLength(LESSONS.length);
+    expect(s).toHaveLength(STAGE_LAST[1]);
   });
   test("stage complete = all done", () => {
-    expect(lessonStates(at(LESSONS.length + 1))).toEqual(Array(LESSONS.length).fill("done"));
+    expect(lessonStates(at(STAGE_LAST[1] + 1))).toEqual(Array(STAGE_LAST[1]).fill("done"));
   });
 });
 

@@ -10,7 +10,7 @@ export type View = { stage: string; sentence: Part[]; conds: Cond[] };
 export const plain = (parts: Part[]) => parts.map((p) => p.text).join("");
 
 export const lessonStates = (p: Progress): LessonState[] =>
-  LESSONS.map((l) => (stageDone(p) || l.id < p.lesson ? "done" : l.id === p.lesson ? "cur" : "pend"));
+  LESSONS.filter((l) => l.stage === 1).map((l) => (stageDone(p) || l.id < p.lesson ? "done" : l.id === p.lesson ? "cur" : "pend"));
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);

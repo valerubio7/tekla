@@ -1,4 +1,4 @@
-import { LESSONS, unlockedKeys } from "./curriculum";
+import { LESSONS, STAGE_LAST, unlockedKeys } from "./curriculum";
 
 // Slides of a lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html).
 export type Slide = {
@@ -32,7 +32,7 @@ export function feedback(pressed: string, wanted: string): { ok: boolean; text: 
 
 const ROW_TAG = { guia: "Fila guía", superior: "Fila de arriba", inferior: "Fila de abajo" };
 export const tagOf = (lesson: number) =>
-  lesson > LESSONS.length ? "Etapa 1 completa" : `Lección ${lesson} de ${LESSONS.length} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
+  lesson > STAGE_LAST[1] ? "Etapa 1 completa" : `Lección ${lesson} de ${STAGE_LAST[1]} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
 
 const HOME8 = "asdfjkl;";
 const ORIGIN: Record<string, string> = {
@@ -71,12 +71,12 @@ const LESSON_1: Slide[] = [
 ];
 
 const CLOSE: Slide[] = [
-  { title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: unlockedKeys(LESSONS.length).join("") } },
+  { title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: unlockedKeys(STAGE_LAST[1]).join("") } },
 ];
 
 /** Slides of lesson `n` (1..16); 17 = the stage close. */
 export function slidesFor(n: number): Slide[] {
-  if (n > LESSONS.length) return CLOSE;
+  if (n > STAGE_LAST[1]) return CLOSE;
   if (n === 1) return LESSON_1;
   return LESSONS[n - 1]!.keys.map((_, i) => keySlide(n, i));
 }

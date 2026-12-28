@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defaultProgress, markPresented, recordExercise, stageDone, unlockedKeys, type Progress } from "./curriculum";
+import { defaultProgress, markPresented, needsPresentation, pendingClose, recordExercise, stageComplete, unlockedKeys, type Progress } from "./curriculum";
 import { parseState, progressOf, serializeState, type State } from "./state";
 
 const NOW = 5_000;
@@ -67,7 +67,7 @@ describe("parseState", () => {
   });
 
   test("present-but-invalid progress falls back to default and keeps the history (not corrupt)", () => {
-    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 99 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 99 }, { ...defaultProgress(), recentWpm: [-1] }]) {
+    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 21 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 21 }, { ...defaultProgress(), stageClosed: 3 }, { ...defaultProgress(), capsRing: [1] }, { ...defaultProgress(), recentWpm: [-1] }]) {
       const r = parseState(JSON.stringify({ ...valid, version: 2, progress: bad }), NOW);
       expect(r.corrupt).toBe(false);
       expect(r.state.history).toEqual(valid.history);
@@ -86,11 +86,14 @@ describe("parseState", () => {
     let p = defaultProgress();
     let seed = 1; // seeded misses (~2%), so no key is hit by a fixed period and every lesson unlocks
     const miss = () => (seed = (seed * 16807) % 2147483647) % 100 < 2;
-    while (!stageDone(p)) {
-      p = markPresented(p);
+    while (!stageComplete(p, 2)) {
+      while (needsPresentation(p)) {
+        p = markPresented(p);
+        expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
+      }
       const lesson = p.lesson;
       while (p.lesson === lesson) {
-        const ks = unlockedKeys(lesson);
+        const ks = [...unlockedKeys(lesson), ...(lesson >= 18 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "")];
         const keys = Array.from({ length: 40 }, (_, i) => ({ expected: ks[i % ks.length]!, ok: !miss() }));
         p = recordExercise(p, { passed: true, keys, bestWpm: 30.5 });
         const r = parseState(serializeState({ ...valid, version: 2, progress: p }), NOW);
@@ -98,7 +101,42 @@ describe("parseState", () => {
         expect(progressOf(r.state)).toEqual(p);
       }
     }
+    expect(p.lesson).toBe(20);
+    expect(pendingClose(p)).toBe(2);
     p = markPresented(p);
+    expect(needsPresentation(p)).toBe(false);
     expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
+  });
+
+  test("S7: a stage-1-only file at lesson 17 (presented 16 or 17) loads and still shows the stage-1 close, then lesson 17", () => {
+    for (const presented of [16, 17]) {
+      const old = { lesson: 17, passedInLesson: 0, keyStats: { f: [true] }, recentWpm: [], presented };
+      const r = parseState(JSON.stringify({ ...valid, version: 2, progress: old }), NOW);
+      expect(r.corrupt).toBe(false);
+      let p = progressOf(r.state);
+      expect(p.keyStats).toEqual(old.keyStats);
+      expect(pendingClose(p)).toBe(1);
+      expect(needsPresentation(p)).toBe(true);
+      p = markPresented(p);
+      expect(needsPresentation(p)).toBe(true); // lesson 17's slides
+      expect(markPresented(p).presented).toBe(17);
+      expect(needsPresentation(markPresented(p))).toBe(false);
+    }
+  });
+
+  test("old files below lesson 17 load unchanged", () => {
+    const old = { lesson: 16, passedInLesson: 3, keyStats: { "'": [true] }, recentWpm: [21], presented: 16 };
+    expect(progressOf(parseState(JSON.stringify({ ...valid, version: 2, progress: old }), NOW).state)).toEqual(old);
+  });
+
+  test("a new-build file at lesson 17 with the close already shown keeps presented 17", () => {
+    const p: Progress = { ...defaultProgress(), lesson: 17, presented: 17, stageClosed: 1 };
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
+  });
+
+  test("capsRing longer than the window is cut to the last 30", () => {
+    const capsRing = [...Array(10).fill(false), ...Array(30).fill(true)];
+    const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), capsRing } }), NOW);
+    expect(progressOf(r.state).capsRing).toEqual(Array(30).fill(true));
   });
 });

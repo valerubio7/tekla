@@ -35,6 +35,8 @@ const isProgress = (v: unknown): v is Progress =>
   (v.lesson as number) <= LESSONS.length + 1 &&
   isCount(v.passedInLesson) &&
   isCount(v.presented, LESSONS.length + 1) &&
+  (v.stageClosed === undefined || v.stageClosed === 0 || v.stageClosed === 1 || v.stageClosed === 2) &&
+  (v.capsRing === undefined || (Array.isArray(v.capsRing) && v.capsRing.every((b) => typeof b === "boolean"))) &&
   Array.isArray(v.recentWpm) &&
   v.recentWpm.every((w) => isNum(w) && w >= 0) &&
   isObj(v.keyStats) &&
@@ -60,6 +62,10 @@ export function parseState(raw: string | null, now: number): { state: State; cor
       if (isProgress(progress)) {
         const keyStats = Object.fromEntries(Object.entries(progress.keyStats).map(([k, o]) => [k, o.slice(-STATS_WINDOW)]));
         state.progress = { ...progress, keyStats };
+        if (progress.capsRing) state.progress.capsRing = progress.capsRing.slice(-STATS_WINDOW);
+        // Stage-1-only build: presented 16/17 at lesson 17 meant "stage 1 done" and the close slide was not tracked;
+        // clamp so the stage-1 close is shown (then lesson 17's slides) instead of skipped.
+        if (progress.stageClosed === undefined && progress.presented > 16) state.progress.presented = 16;
       }
       return { state, corrupt: false };
     }
