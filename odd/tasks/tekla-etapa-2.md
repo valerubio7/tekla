@@ -21,9 +21,10 @@ Product: docs/product.md ("Etapas", "Lecciones de la etapa 2"). Previous: odd/ta
 | T2 ✅ | Stage-2 content: English word lists with bigram weighting, capitalised words, sentences; generator per lesson | S5 | worker | cac020b |
 | T3 ✅ | Presentation + flow: slides 17–19 and stage-2 close, Shift-hand detection and coach notice, keyboard marking letter + opposite Shift | S2, S3, S5, S7 | worker | (this commit) |
 | T4 ✅ | Panel Progreso for stage 2 | S6 | worker | (this commit) |
-| T5 | Docs, build, manual check | all | parent + user | |
+| T5 ✅ | Docs, build, manual check | all | parent + user | 32f36f4 |
 
 ## Log
 
 - L1 (user's request): "bueno ahora volveme a deifnir la etapa 2"; choices: "Fija en 25 ppm (Recomendado)", "Solo un aviso del entrenador (Recomendado)", "8, como en la etapa 1 (Recomendado)"; "Programala directamente". Definition commit ef40f7a.
+- L3: Manual check by the user on the installed build, starting from a lesson-17 progress as the previous build wrote it (presented 16, no stageClosed): stage-1 close, lesson 17 slide, exercises and the panel's "Etapa 2 · Fluidez": "todo joya". Lesson 18 (Shift hand) was not exercised by hand; covered by tests. Real progress restored from state.json.antes-etapa2.
 - L2 (parent decisions): stats keep keying by the expected character, so capitals are their own keys (`F` ≠ `f`); lesson 18's rule aggregates the last 30 uppercase outcomes. Lesson numbering is global (17–19); lesson 20 = stage 2 complete until stage 3 exists, then exercises fall back to src/texts.ts. Risk for T1: item 1 (meaning of a stored progress at lesson 17 changes).
