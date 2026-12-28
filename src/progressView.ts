@@ -1,5 +1,5 @@
 // Pure view model of the Progreso section: from (Progress, LESSONS) to what the panel shows.
-import { LESSONS, MIN_EXERCISES, MIN_WPM, STATS_WINDOW, stageDone, type Progress } from "./curriculum";
+import { LESSONS, MIN_EXERCISES, STAGE_LAST, STATS_WINDOW, minWpmFor, stageComplete, type Progress, type Stage } from "./curriculum";
 import { PASS_ACCURACY } from "./engine/session";
 
 export type LessonState = "done" | "cur" | "pend";
@@ -9,8 +9,14 @@ export type View = { stage: string; sentence: Part[]; conds: Cond[] };
 
 export const plain = (parts: Part[]) => parts.map((p) => p.text).join("");
 
-export const lessonStates = (p: Progress): LessonState[] =>
-  LESSONS.filter((l) => l.stage === 1).map((l) => (stageDone(p) || l.id < p.lesson ? "done" : l.id === p.lesson ? "cur" : "pend"));
+/** The stage Progreso shows: stage 2 from lesson 17 on (it stays shown once complete, until stage 3 exists). */
+export const currentStage = (p: Progress): Stage => (stageComplete(p, 1) ? 2 : 1);
+
+/** States of the current stage's lessons, in order. */
+export const lessonStates = (p: Progress): LessonState[] => {
+  const st = currentStage(p);
+  return LESSONS.filter((l) => l.stage === st).map((l) => (stageComplete(p, st) || l.id < p.lesson ? "done" : l.id === p.lesson ? "cur" : "pend"));
+};
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -18,7 +24,9 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
 
-const STAGE = "Etapa 1 · Fundamentos";
+const SHOWN = 3; // letters named one by one in Progreso before they are only counted
+const STAGE: Record<Stage, string> = { 1: "Etapa 1 · Fundamentos", 2: "Etapa 2 · Fluidez" };
+const CAPS = "mayúsculas";
 const PASS_PCT = Math.round(PASS_ACCURACY * 100);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 // "la e" / "el espacio" as parts, the key itself in bold.
@@ -29,59 +37,74 @@ const join = (items: Part[][]): Part[] =>
 
 type KeyView = { key: string; n: number; pct: number; ok: boolean };
 
-function keyView(p: Progress, key: string): KeyView {
-  const o = (p.keyStats[key] ?? []).slice(-STATS_WINDOW);
+function keyView(outcomes: readonly boolean[], key: string): KeyView {
+  const o = outcomes.slice(-STATS_WINDOW);
   const ratio = o.length ? o.filter(Boolean).length / o.length : 0;
   return { key, n: o.length, pct: Math.floor(ratio * 100), ok: o.length >= STATS_WINDOW && ratio >= PASS_ACCURACY };
 }
 
 export function progressView(p: Progress): View {
-  if (stageDone(p)) {
+  const stage = currentStage(p);
+  if (stageComplete(p, stage)) {
     return {
-      stage: `${STAGE} · completa`,
-      sentence: [{ text: "Etapa 1 completa." }],
+      stage: `${STAGE[stage]} · completa`,
+      sentence: [{ text: `Etapa ${stage} completa.` }],
       conds: [
         { label: "Ejercicios", items: [{ text: `${MIN_EXERCISES}/${MIN_EXERCISES}`, ok: true }] },
-        { label: "Teclas", items: [{ text: `Todas ≥ ${PASS_PCT} %`, ok: true }] },
-        { label: "Velocidad", items: [{ text: `≥ ${MIN_WPM} ppm`, ok: true }] },
+        { label: stage === 1 ? "Teclas" : "Acierto", items: [{ text: `Todas ≥ ${PASS_PCT} %`, ok: true }] },
+        { label: "Velocidad", items: [{ text: `≥ ${minWpmFor(STAGE_LAST[stage])} ppm`, ok: true }] },
       ],
     };
   }
 
-  const keys = LESSONS[p.lesson - 1]!.keys.map(({ key }) => keyView(p, key));
+  const lesson = LESSONS[p.lesson - 1]!;
+  const letters = lesson.assesses === "letters";
+  // What the lesson's accuracy rule looks at: its keys, every letter (17), the capitals together (18) or nothing (19).
+  const names = letters ? Array.from("abcdefghijklmnopqrstuvwxyz") : lesson.keys.map((k) => k.key);
+  const keys =
+    lesson.assesses === "capitals" ? [keyView(p.capsRing ?? [], CAPS)]
+    : lesson.assesses === "sentences" ? []
+    : names.map((c) => keyView(p.keyStats[c] ?? [], c));
+  const minWpm = minWpmFor(p.lesson);
   const wpm = p.recentWpm.length ? median(p.recentWpm) : null;
   const exercisesOk = p.passedInLesson >= MIN_EXERCISES;
-  const speedOk = wpm !== null && wpm >= MIN_WPM;
+  const speedOk = wpm !== null && wpm >= minWpm;
   const label = (k: KeyView) => (k.key === " " ? "espacio" : k.key);
-  // One line for the keys already met, one for those still missing.
+  const value = (k: KeyView) => (k.n < STATS_WINDOW ? `${k.n}/${STATS_WINDOW}` : `${k.pct} %`);
+  // One line for the keys already met, one for those still missing; stage 2's letters list only the missing ones.
   const keyItems = [true, false]
     .map((ok) => ({
       ok,
-      list: keys.filter((k) => k.ok === ok).map((k) => (k.n < STATS_WINDOW ? `${label(k)} ${k.n}/${STATS_WINDOW}` : `${label(k)} ${k.pct} %`)),
+      list: keys.filter((k) => k.ok === ok).map((k) => (k.key === CAPS ? value(k) : `${label(k)} ${value(k)}`)),
     }))
-    .filter((g) => g.list.length)
-    .map((g) => ({ text: g.list.join(" · "), ok: g.ok }));
-  const conds: Cond[] = [
-    { label: "Ejercicios", items: [{ text: `${p.passedInLesson}/${MIN_EXERCISES}`, ok: exercisesOk }] },
-    { label: "Teclas", items: keyItems },
-    { label: "Velocidad", items: [{ text: wpm === null ? "sin datos" : `${Math.floor(wpm)} ppm`, ok: speedOk }] },
-  ];
+    .filter((g) => g.list.length && !(letters && g.ok))
+    // Terse: at most SHOWN missing letters are named, the rest are counted ("+2").
+    .map((g) => ({ text: (letters && g.list.length > SHOWN ? [...g.list.slice(0, SHOWN), `+${g.list.length - SHOWN}`] : g.list).join(" · "), ok: g.ok }));
+  if (letters && !keyItems.length) keyItems.push({ text: `Todas ≥ ${PASS_PCT} %`, ok: true });
+  const conds: Cond[] = [{ label: "Ejercicios", items: [{ text: `${p.passedInLesson}/${MIN_EXERCISES}`, ok: exercisesOk }] }];
+  if (keys.length) conds.push({ label: lesson.assesses === "capitals" ? "Mayúsculas" : letters ? "Letras" : "Teclas", items: keyItems });
+  conds.push({ label: "Velocidad", items: [{ text: wpm === null ? "sin datos" : `${Math.floor(wpm)} ppm`, ok: speedOk }] });
 
   const short = keys.filter((k) => !k.ok);
-  // Several keys with the same shortfall (lesson start) read "de cada tecla".
-  const same = short.length > 1 && short.every((k) => k.n < STATS_WINDOW && k.n === short[0]!.n);
+  // Every key short by the same amount (lesson start) reads "de cada tecla".
+  const same = short.length > 1 && short.length === keys.length && short.every((k) => k.n < STATS_WINDOW && k.n === short[0]!.n);
   const missing: Part[][] = [];
   if (!exercisesOk) missing.push([{ text: plural(MIN_EXERCISES - p.passedInLesson, "ejercicio", "ejercicios"), bold: true }]);
-  for (const k of same ? [short[0]!] : short) {
-    const what = same ? [{ text: " de cada tecla" }] : k.key === " " ? [{ text: " del " }, { text: "espacio", bold: true }] : [{ text: " de la " }, { text: k.key, bold: true }];
+  if (letters && !same && short.length > SHOWN) missing.push([{ text: plural(short.length, "letra", "letras"), bold: true }, { text: " por mejorar" }]);
+  else for (const k of same ? [short[0]!] : short) {
+    const what = same ? [{ text: ` de cada ${letters ? "letra" : "tecla"}` }] : refDe(k.key);
     missing.push(
-      k.n < STATS_WINDOW
-        ? [{ text: plural(STATS_WINDOW - k.n, "aparición", "apariciones"), bold: true }, ...what]
-        : [{ text: plural(PASS_PCT - k.pct, "punto", "puntos"), bold: true }, { text: " de acierto en " }, ...ref(k.key)],
+      k.key === CAPS
+        ? k.n < STATS_WINDOW
+          ? [{ text: plural(STATS_WINDOW - k.n, "mayúscula", CAPS), bold: true }]
+          : [{ text: plural(PASS_PCT - k.pct, "punto", "puntos"), bold: true }, { text: " de acierto en las " }, { text: CAPS, bold: true }]
+        : k.n < STATS_WINDOW
+          ? [{ text: plural(STATS_WINDOW - k.n, "aparición", "apariciones"), bold: true }, ...what]
+          : [{ text: plural(PASS_PCT - k.pct, "punto", "puntos"), bold: true }, { text: " de acierto en " }, ...ref(k.key)],
     );
   }
-  if (!speedOk) missing.push([{ text: `${Math.ceil(MIN_WPM - (wpm ?? 0))} ppm`, bold: true }]);
+  if (!speedOk) missing.push([{ text: `${Math.ceil(minWpm - (wpm ?? 0))} ppm`, bold: true }]);
 
   const sentence: Part[] = missing.length ? [{ text: "Faltan " }, ...join(missing), { text: "." }] : [{ text: "Listo: el próximo ejercicio aprobado la cierra." }];
-  return { stage: STAGE, sentence, conds };
+  return { stage: STAGE[stage], sentence, conds };
 }

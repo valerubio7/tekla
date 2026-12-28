@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { LESSONS } from "../curriculum";
-import { lessonStates, progressView, type Part, type View } from "../progressView";
+import { currentStage, lessonStates, progressView, type Part, type View } from "../progressView";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "../settings";
 import { parseState, progressOf } from "../state";
 import { paletteFromTheme, parseColorsToml, type Palette } from "../theme";
@@ -26,20 +26,26 @@ const icon = (id: string) => {
 };
 
 // ---- Progreso ----
-const ROWS: [string, number[]][] = [["Fila guía", [1, 2, 3, 4, 5, 16]], ["Fila de arriba", [6, 7, 8, 9, 10]], ["Fila de abajo", [11, 12, 13, 14, 15]]];
+const ROWS: Record<1 | 2, [string, number[]][]> = {
+  1: [["Fila guía", [1, 2, 3, 4, 5, 16]], ["Fila de arriba", [6, 7, 8, 9, 10]], ["Fila de abajo", [11, 12, 13, 14, 15]]],
+  2: [["Fluidez", [17, 18, 19]]],
+};
+// Stage-2 lessons add no keys: one wide keycap says what they practise.
+const STAGE2_CAP: Record<number, string> = { 17: "palabras", 18: "Aa", 19: "frase." };
 const STATE_TEXT = { done: "hecha", cur: "lección actual", pend: "pendiente" };
 type States = ReturnType<typeof lessonStates>;
 
-function renderMap(states: States) {
-  $("map").replaceChildren(...ROWS.map(([title, ids]) => {
+function renderMap(states: States, stage: 1 | 2) {
+  const first = ROWS[stage][0]![1][0]!;
+  $("map").replaceChildren(...ROWS[stage].map(([title, ids]) => {
     const row = el("div", "mrow"), ol = el("ol");
     for (const n of ids) {
-      const s = states[n - 1]!, li = el("li", "ls"), caps = el("span", "keys"), num = el("span", "n");
+      const s = states[n - first]!, li = el("li", "ls"), caps = el("span", "keys"), num = el("span", "n");
       li.dataset.st = s;
       if (s === "cur") li.setAttribute("aria-current", "step");
       caps.setAttribute("aria-hidden", "true");
-      const chars = LESSONS[n - 1]!.keys.map(({ key }) => key);
-      for (const c of chars) caps.append(el("span", "lk" + (c === " " ? " sp" : ""), c === " " ? undefined : c));
+      const chars = stage === 2 ? [STAGE2_CAP[n]!] : LESSONS[n - 1]!.keys.map(({ key }) => key);
+      for (const c of chars) caps.append(el("span", "lk" + (c === " " ? " sp" : c.length > 1 ? " w" : ""), c === " " ? undefined : c));
       num.setAttribute("aria-hidden", "true");
       if (s === "done") num.append(icon("ok"));
       if (s === "cur") num.append(icon("now"));
@@ -77,9 +83,9 @@ function typeIn(box: HTMLElement, parts: Part[]) {
   }, 34);
 }
 
-function renderProgress(v: View, states: States) {
+function renderProgress(v: View, states: States, stage: 1 | 2) {
   $("stage").textContent = v.stage;
-  renderMap(states);
+  renderMap(states, stage);
   typeIn($("sentence"), v.sentence);
   $("conds").replaceChildren(...v.conds.map((c) => {
     const w = el("div", "cond"), vs = el("div", "vs");
@@ -98,7 +104,7 @@ async function loadProgress() {
   // Unreadable or missing state: the lesson-1 default view, never an error dump.
   const raw = await invoke<string | null>("load_state").catch((e) => { log(`load_state failed, showing lesson 1: ${e}`); return null; });
   const p = progressOf(parseState(raw, Date.now()).state);
-  renderProgress(progressView(p), lessonStates(p));
+  renderProgress(progressView(p), lessonStates(p), currentStage(p));
 }
 
 // ---- Configuración / Apariencia ----
