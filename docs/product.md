@@ -50,21 +50,28 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 2. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
 3. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
    corazón del producto.
-4. **Progreso**: ver cómo avanzás por las etapas.
+4. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
+   (el que se abre desde el lanzador), junto a la configuración, y muestra:
+   - el mapa de lecciones de la etapa: cuáles completaste, en cuál estás y
+     cuáles faltan;
+   - qué te falta para pasar de lección: ejercicios aprobados (de 8), el
+     acierto de cada tecla nueva en sus últimas 30 apariciones (≥95%) y la
+     velocidad (≥20 ppm).
 
 ## Reglas de la interrupción
 
 - Aparece una vez por hora, sin límite diario, y solo después de unos segundos
   sin actividad en el teclado, nunca en medio de una frase.
-- Se puede posponer 2 veces; cada vez vuelve a los 15 minutos. Después el
-  ejercicio es obligatorio.
+- Se puede posponer 2 veces por defecto (configurable); cada vez vuelve a los
+  15 minutos. Después el ejercicio es obligatorio.
 - Lo pasás al llegar a una precisión mínima (por ejemplo 95%). La velocidad se
   registra.
 - Si fallás, lo repetís, hasta 3 intentos. Después del tercero la app te deja
   ir, anota el fallo y ese punto débil vuelve antes.
-- Si el ejercicio queda en pantalla más de 3 minutos seguidos, se esconde solo
-  y cuenta como no aprobado. Es la salida de emergencia: mientras está abierto,
-  el teclado y los atajos del sistema quedan bloqueados.
+- Si el ejercicio queda en pantalla más de 3 minutos seguidos (configurable),
+  se esconde solo y cuenta como no aprobado. Es la salida de emergencia:
+  mientras está abierto, el teclado y los atajos del sistema quedan bloqueados
+  (salvo que se apague "Bloquear el escritorio").
 - Durante el ejercicio puede aparecer una señal sorpresa en pantalla. Solo la
   atrapás si estás mirando la pantalla y no el teclado (ver Yechiam 2003).
 
@@ -72,16 +79,95 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 
 | Etapa | Qué aprendés | Para pasar |
 |---|---|---|
-| 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Todas las letras con ≥95% de precisión |
-| 2. Fluidez | Palabras y frases reales, mayúsculas, tildes y ñ con compose | Texto real con ≥95% y una velocidad mínima |
+| 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Las 16 lecciones: cada una con ≥95% y ≥20 ppm |
+| 2. Fluidez | Palabras y frases reales, mayúsculas, tildes y ñ con compose | Texto real con ≥95% y ≥25 ppm |
 | 3. Símbolos | Puntuación, código, comandos de terminal | Snippets y comandos con ≥93% |
-| 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal |
+| 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal, que calcula tekla |
 
 Los umbrales de cada etapa son estimaciones iniciales, a ajustar con el uso.
 
+### Lecciones de la etapa 1
+
+Las teclas se suman por filas y por dedo: cada lección agrega un par de teclas
+espejo, que van con el mismo dedo en cada mano. Primero la fila guía, después la
+de arriba y al final la de abajo. En la fila de arriba el orden sigue la
+frecuencia de las letras: la `e` es la más común en español y en inglés.
+
+| Fila | Lecciones |
+|---|---|
+| Guía | 1 `f j` · 2 `d k` · 3 `s l` · 4 `a ;` · 5 `g h` |
+| Superior | 6 `e i` · 7 `r u` · 8 `t y` · 9 `w o` · 10 `q p` |
+| Inferior | 11 `v m` · 12 `c ,` · 13 `b n` · 14 `x .` · 15 `z /` |
+| Guía (cierre) | 16 `'` (meñique derecho; se usa en la etapa 2 para las tildes) |
+
+La etapa 1 enseña solo las tres filas de letras y lo que está en ellas
+(`; , . / '`). Los números y el resto de los símbolos quedan para la etapa 3:
+primero tiene que estar firme la posición base.
+
+- **Presentación** (`design/presentacion-leccion/03-toca-para-seguir.html`):
+  cuando se desbloquea una lección, la próxima interrupción empieza con una
+  presentación tipo diapositivas dentro de la tarjeta, con un teclado dibujado
+  con teclas en relieve que resalta las teclas nuevas. Las diapositivas de
+  explicación se pasan con Enter; las demás esperan que toques la tecla pedida
+  en tu teclado y dicen si acertaste ("Bien.") o qué tecla tocaste. La lección 1
+  empieza con dos de explicación (manos en la fila del medio y no mirar; un dedo
+  para cada tecla, con el nombre del dedo en cada tecla) y sigue con espacio,
+  `f` y `j`. Las demás piden cada tecla nueva desde la tecla de partida. Al
+  terminar la etapa hay una de cierre ("Fundamentos completos. Ahora, palabras
+  reales.").
+- **Primer ejercicio**: el primer ejercicio de cada lección, justo después de
+  la presentación, muestra el teclado dibujado debajo del texto y marca la
+  próxima tecla. Los siguientes se tipean sin teclado. La tarjeta mantiene el
+  tamaño de las diapositivas.
+- **Texto**: solo con las teclas ya desbloqueadas, y las nuevas y las más
+  débiles aparecen más seguido. Sin vocales (lecciones 1 a 3) son
+  combinaciones de letras (`fj jf fjf`); desde la `a` (lección 4) se suman
+  pseudopalabras pronunciables ("fadsa") y palabras reales cortas ("sala",
+  "falda").
+- **Desbloqueo**: la lección siguiente se abre cuando se cumplen las tres
+  condiciones: al menos 8 ejercicios hechos en la lección, cada tecla nueva con
+  ≥95% de aciertos en sus últimas 30 apariciones, y ≥20 ppm con las teclas de
+  la lección. Con unas 8 interrupciones por día, la etapa 1 lleva 3 a 4
+  semanas.
+- Al completar la lección 16 se pasa a la etapa 2.
+
+Las etapas 2 y 3 siguen el mismo mecanismo (presentación, al menos 8
+ejercicios por lección, texto que le da más peso a lo nuevo y a lo débil), con
+los umbrales de su etapa. El texto real es mitad en español y mitad en inglés.
+
+### Lecciones de la etapa 2
+
+| Lección | Qué suma | Ejemplo |
+|---|---|---|
+| 17 | Palabras reales en minúscula | `casa perro window` |
+| 18 | Mayúsculas: Shift con la mano opuesta a la letra | `Buenos Aires` |
+| 19 | Tildes y `ü` con compose (compose, `'` o `"`, vocal) | `canción, pingüino` |
+| 20 | ñ con compose (compose, `~`, `n`) | `año, niño` |
+| 21 | Frases completas mezcladas | `El niño comió una manzana.` |
+
+### Lecciones de la etapa 3
+
+| Lección | Qué suma | Ejemplo |
+|---|---|---|
+| 22 | Fila de números | `2026 404 8080` |
+| 23 | Puntuación: `: " - ? !` | `"hola" - ok?` |
+| 24 | `¿ ¡` con compose (necesitan `?` y `!`) | `¿Dónde? ¡Ya!` |
+| 25 | Pares: `( ) [ ] { } < >` | `fn(a[0])` |
+| 26 | Operadores: `= + * \| & _ \` | `a == b && c` |
+| 27 | Terminal: `~ $ # @ % ^` y backtick | `~/.config $HOME` |
+| 28 | Snippets de código reales: TypeScript/JavaScript, Rust, Python y Go | `const x = a ?? b;` |
+| 29 | Comandos de terminal reales | `ls -la \| grep ts` |
+
+### Etapa 4
+
+No suma teclas. Mezcla texto, código y comandos, y agrega desafíos cortos de
+velocidad: 15 s lo más rápido posible sin bajar del 95%. La meta personal la
+calcula tekla a partir del diagnóstico inicial; por eso la etapa 4 necesita el
+diagnóstico.
+
 Tipos de ejercicio por etapa:
 
-- Etapa 1: repaso de la lección y teclas débiles. Todavía no podés con texto real.
+- Etapa 1: repaso de la lección y teclas débiles, solo con las teclas desbloqueadas.
 - Etapas 2 y 3: teclas débiles y texto real corto (una frase, un snippet, un comando).
 - Etapa 4: se suman desafíos cortos de velocidad.
 
@@ -138,13 +224,32 @@ hasta ahora:
 - Tema: "Por defecto" (la paleta de tekla) u "Omarchy" (el tema activo del
   sistema). Por defecto en Omarchy: Omarchy. No se eligen colores sueltos y el
   panel no muestra los colores.
+- Caracteres del español (ñ, tildes, `¿ ¡ ü`): se tienen en cuenta o no. Si
+  no, los textos los traen sin esos caracteres ("manana", "cancion") y se
+  saltean las lecciones 19, 20 y 24. El idioma sigue siendo mixto.
 
-No hay más ajustes por ahora. El panel se abre desde el lanzador de apps de
-Omarchy (entrada "tekla") y muestra una tarjeta de muestra que cambia en vivo
-mientras se ajusta.
+El panel se abre desde el lanzador de apps de Omarchy (entrada "tekla") y
+tiene tres secciones separadas ("son distintas secciones nose porque las pones
+en el mismo"): Progreso, Configuración y Apariencia ("configuracion en realidad
+tiene q ser apariencia"). Diseño: `design/panel-amplio/01-barra-lateral.html`.
+Los ajustes de arriba (tema, radio y la tarjeta de muestra en vivo) van en
+Apariencia.
 
-Las reglas del entrenamiento (precisión mínima, intentos, posposiciones,
-frecuencia) no se configuran: ver "Fuera del alcance".
+Configuración ("en configuracion vamos a configurar si la ventana bloque el
+escritorio o no / cuanto tiempo se queda la tarjeta / cauntas veces se puede
+posponer"):
+
+- Bloquear el escritorio: sí (por defecto) es el comportamiento de siempre:
+  la tarjeta toma el teclado y desenfoca el escritorio. No: "aparece igual pero
+  al clickear fuera la quitas". Quitarla cuenta como posponer; sin
+  posposiciones disponibles, cuenta como no aprobado (decisión inicial, a
+  confirmar).
+- Tiempo de la tarjeta: con el escritorio bloqueado, de 1 a 10 minutos (por
+  defecto 3); "Sin límite si no bloquea".
+- Posponer: de 0 a 5 veces o "Sin límite" (por defecto 2); cada vez vuelve a
+  los 15 minutos. Con 0 no aparece el botón.
+
+La precisión mínima, los intentos y la frecuencia no se configuran.
 
 ## Fuera del alcance (a propósito)
 
@@ -154,15 +259,13 @@ frecuencia) no se configuran: ver "Fuera del alcance".
 - Pausar automáticamente con apps en pantalla completa o durante reuniones y
   llamadas. Para esos casos está la posposición limitada.
 - Cuentas, sincronización en la nube y rankings.
-- Que el usuario configure las reglas de aprobar o fallar. Los valores por
-  defecto de arriba son el producto; la configuración se agrega solo si el uso
-  real muestra que hace falta.
+- Que el usuario configure las reglas de aprobar o fallar (precisión mínima,
+  intentos). Los valores por defecto de arriba son el producto.
 
 ## Ideas para más adelante
 
-- Más ajustes pedidos y postergados ("bueno no vamos a gregar nada de eso por
-  ahora"): el tiempo de inactividad, la cantidad de posposiciones y si bloquea
-  el escritorio o no. Falta definir qué significa cada uno.
+- El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
+  postergado).
 
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.

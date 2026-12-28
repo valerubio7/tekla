@@ -14,9 +14,21 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
 </defs></svg>`;
 
 const INNER = `<div class="rule"></div>
+  <p class="tag" id="ptag"></p>
   <svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg>
-  <p class="txt" id="text"></p>
-  <div class="coach"><span class="l l1"><svg class="mk off" id="mk" viewBox="0 0 20 20" aria-hidden="true"><use id="mku" href="#ok"/></svg><span id="l1"></span></span><span class="l l2" id="l2"></span></div>
+  <div class="slide" id="slide">
+    <h2 id="ptitle"></h2>
+    <div class="kbd" id="pkbd" aria-hidden="true"></div>
+    <p class="body" id="pbody"></p>
+    <p class="scoach" id="pcoach"><svg class="mk off" id="pmk" viewBox="0 0 20 20" aria-hidden="true"><use id="pmku" href="#ok"/></svg><span id="pct"></span></p>
+    <p class="hint" id="phint"><kbd>Enter</kbd> seguir<span id="phb"> &nbsp;·&nbsp; <kbd>←</kbd> volver</span></p>
+  </div>
+  <div class="ex" id="ex">
+    <p class="txt" id="text"></p>
+    <div class="coach"><span class="l l1"><svg class="mk off" id="mk" viewBox="0 0 20 20" aria-hidden="true"><use id="mku" href="#ok"/></svg><span id="l1"></span></span><span class="l l2" id="l2"></span></div>
+    <div class="kbd exk" id="exk" aria-hidden="true" hidden></div>
+  </div>
+  <div class="prog" id="pprog"></div>
   <span class="tm" id="tm"></span>
   <button class="post" id="postpone" type="button"></button>
   <p class="sr" id="sr" role="status" aria-live="polite"></p>`;

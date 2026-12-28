@@ -1,0 +1,34 @@
+{
+  "title": "Presentación de una lección",
+  "brief": "Presentación tipo diapositivas, dentro de la tarjeta del ejercicio, que explica las teclas nuevas de una lección con un teclado dibujado y después da paso al ejercicio (docs/product.md, Lecciones de la etapa 1)",
+  "artboards": [
+    {
+      "file": "01-diapositivas.html",
+      "title": "A · Diapositivas",
+      "tradeoff": "Clara y fácil de leer, con título, teclado y explicación; es la más pasiva: leés y apretás Enter",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-teclado-animado.html",
+      "title": "B · Teclado animado",
+      "tradeoff": "Muestra los dedos moviéndose hasta la tecla nueva; se entiende sin leer mucho, pero hay movimiento constante y menos texto para el porqué",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-toca-para-seguir.html",
+      "title": "C · Tocá para seguir",
+      "tradeoff": "Elegida. Explica en la lección 1, después aprendés tocando la tecla con los dedos dibujados; en el ejercicio solo se ve la tecla que apretás. Es la más activa, pero la más larga de armar",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "04-teclado-3d.html",
+      "title": "D · Teclado 3D",
+      "tradeoff": "Descartada: el usuario eligió la C. La C con teclas como bloques 3D reales sobre una carcasa con espesor; se ve más físico, pero la inclinación achica las letras y es más pesado de dibujar",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

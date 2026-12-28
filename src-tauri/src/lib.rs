@@ -57,6 +57,16 @@ fn show_overlay(app: AppHandle) -> Result<(), String> {
     win.set_focus().map_err(|e| e.to_string())
 }
 
+/// Restarts the 3-minute safety limit (the exercise starts after the lesson slides, which had their own). No-op while hidden.
+#[tauri::command]
+fn restart_overlay_clock(app: AppHandle) {
+    let state = app.state::<OverlayState>();
+    let mut since = state.0.lock().unwrap();
+    if since.is_some() {
+        *since = Some(Instant::now());
+    }
+}
+
 /// Asks Hyprland to blur the desktop behind tekla's layer and to fade it in and out. An app cannot blur what is behind it on Wayland; only the compositor can.
 /// shortcut: re-applied before every show because a config reload (e.g. an Omarchy theme change)
 /// drops runtime rules; duplicates pile up until the next reload. Upgrade by listening to Hyprland's
@@ -232,7 +242,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(OverlayState::default())
         .manage(SavedLook::default())
-        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, dev_interval_ms, theme_colors, theme_name,
+        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, restart_overlay_clock, dev_interval_ms, theme_colors, theme_name,
             log,
             settings::load_settings,
             settings::save_settings,

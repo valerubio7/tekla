@@ -1,6 +1,7 @@
 # tekla
 
 App de Linux en segundo plano que entrena el tipeo sin mirar con ejercicios cortos durante el día.
+Empieza en la lección 1 de la etapa 1 (las teclas de a pares, fila por fila); cada lección nueva arranca con una presentación en la misma tarjeta.
 Ver [docs/product.md](docs/product.md) para la definición del producto y [docs/technical.md](docs/technical.md) para el diseño técnico.
 
 ## Requisitos

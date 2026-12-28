@@ -1,0 +1,41 @@
+/* Keycap keyboard of the lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html). Colors come only from the card's roles. */
+/* Drawn keyboard (US). States: off = not learned yet, on = learned, hl = where the hands rest,
+   origin = finger starts here (dashed), new = the key to press. */
+@property --sy{syntax:"<length>";inherits:false;initial-value:4px}
+.kbd{--u:52px;--g:6px;position:relative;width:max-content;margin:32px auto 0;padding:14px;border-radius:10px;display:flex;flex-direction:column;gap:var(--g);background:color-mix(in srgb,var(--surface) 75%,#000);box-shadow:inset 0 3px 10px color-mix(in srgb,#000 70%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--border) 35%,transparent),0 14px 28px color-mix(in srgb,#000 45%,transparent);transform:perspective(1400px) rotateX(12deg)}
+.kr{display:flex;gap:var(--g);justify-content:center}
+/* Keycap: the face is the box, the skirt is a hard shadow below it (--sy), pressed = face drops, skirt shrinks. */
+.key{--fb0:color-mix(in srgb,var(--surface) 86%,var(--text-typed));--fa0:color-mix(in srgb,var(--surface) 92%,var(--text-typed));--fb:var(--fb0);--fa:var(--fa0);--sk:color-mix(in srgb,var(--surface) 50%,#000);--sy:4px;--dn:3px;position:relative;height:var(--u);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border-radius:6px;background:linear-gradient(180deg,var(--fb),var(--fa));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-typed) 20%,transparent),0 var(--sy) 0 var(--sk),0 calc(var(--sy) + 3px) 7px color-mix(in srgb,#000 55%,transparent);color:var(--text-pending);font-size:20px;line-height:1;transition:translate 80ms ease-out,--sy 80ms ease-out}
+.key b{font-weight:400}
+/* Finger name on the keycap, on slides that ask for it (fingers:true). */
+.key .fn{display:none;margin-top:5px;font-style:normal;font-size:10px;letter-spacing:-.4px;white-space:nowrap;line-height:1;color:var(--secondary)}
+.show-fingers .key:is([data-st=hl],[data-st=new],[data-st=origin]) .fn{display:block}
+.show-fingers .key.bump::after{display:none}
+.key.mod{align-items:flex-start;padding-left:9px;font-size:12px}
+.key.bump::after{content:"";position:absolute;bottom:9px;left:50%;width:12px;height:2px;margin-left:-6px;background:currentColor}
+.key[data-st=off]{--fb0:color-mix(in srgb,var(--surface) 93%,var(--text-typed));--fa0:color-mix(in srgb,var(--surface) 96%,var(--text-typed))}
+.key[data-st=on]{color:var(--text-typed)}
+.key[data-st=hl]::before,.key[data-st=origin]::before{content:"";position:absolute;inset:2px;border:2px solid var(--text-typed);border-radius:4px;pointer-events:none}
+.key[data-st=hl]{color:var(--text-typed)}
+.key[data-st=origin]{color:var(--text-typed)}
+.key[data-st=origin]::before{border:2px dashed var(--accent)}
+.key[data-st=new]{--fb:color-mix(in srgb,var(--accent) 22%,var(--fb0));--fa:color-mix(in srgb,var(--accent) 22%,var(--fa0));--sk:color-mix(in srgb,var(--accent) 40%,#000);color:var(--accent)}
+/* The key to press pulses (soft ring loop around the keycap). */
+@keyframes pulse{0%,100%{outline-offset:2px;outline-color:var(--accent)}50%{outline-offset:5px;outline-color:color-mix(in srgb,var(--accent) 35%,transparent)}}
+.key.want{outline:3px solid var(--accent);outline-offset:3px;animation:pulse 1400ms ease-in-out infinite}
+/* Live press (physical key held): neutral face down. Declared before okf/bad so their faces win. */
+.kbd .key.held{--sy:1px;translate:0 var(--dn);--fb:color-mix(in srgb,var(--surface) 70%,var(--text-typed));--fa:var(--fb)}
+/* Feedback on the keycap: right = success face, wrong = error face; both press down (plus the coach mark). */
+.kbd .key.okf,.kbd .key.bad{--sy:1px;translate:0 var(--dn);outline:none;animation:none}
+.key.okf::before,.key.bad::before{display:none}
+.key.okf{--fb:var(--success);--fa:var(--success);--sk:color-mix(in srgb,var(--success) 45%,#000);color:var(--surface)}
+.key.bad{--fb:var(--error);--fa:var(--error);--sk:color-mix(in srgb,var(--error) 45%,#000);color:var(--surface)}
+.exk{margin:28px auto 0}
+
+@media (prefers-reduced-motion: reduce) {
+  .key.want{animation:none}
+  .key{transition:none}
+  .kbd .key.held,.kbd .key.okf,.kbd .key.bad{translate:none}
+}
+/* Caps Lock active: a small round light (shape, not only color) in the corner of the Bloq keycap. */
+.key.caps-on::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px var(--accent)}

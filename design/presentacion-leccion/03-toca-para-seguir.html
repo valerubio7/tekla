@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>tekla — Presentación C · Tocá para seguir</title>
+<style>
+:root{
+--surface:#161616;--border:#4a4a4a;--text-typed:#f0f0f0;--text-pending:#5e5e5e;--cursor:#a8bf8f;--error:#ff6370;--success:#a8bf8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#a8bf8f;
+--font-typewriter:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;
+--text-exercise:30px;
+--card-padding:104px 64px 56px;--card-radius:0px;--card-rule:3px;--focus-ring:3px;--focus-offset:3px;
+--card-opacity:.92;--backdrop-blur:5px;--card-shadow:0 40px 120px #000c;
+--enter-duration:1000ms;--enter-ease:cubic-bezier(.22,1.1,.36,1);--exit-duration:600ms;--exit-ease:cubic-bezier(.4,0,1,1);
+--u:52px;--g:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif;color:var(--text-typed)}
+.desk{position:absolute;inset:0;background:radial-gradient(1200px 700px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(1000px 800px at 90% 100%,#1f3a3a,transparent 70%),#15161e}
+button,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:var(--focus-ring) solid var(--accent);outline-offset:var(--focus-offset)}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g{fill:none;stroke:var(--kc,currentColor)}.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.logo{--ink:var(--accent);--edge:var(--secondary)}
+
+/* Stage and card: same shell and entrance as the exercise card (design/system.md). */
+.stage{position:absolute;inset:0;z-index:10;display:grid;place-items:center}
+.backdrop{position:absolute;inset:0;backdrop-filter:blur(var(--backdrop-blur)) saturate(.8);-webkit-backdrop-filter:blur(var(--backdrop-blur)) saturate(.8);opacity:0;transition:opacity var(--exit-duration) ease-in}
+.stage.shown .backdrop{opacity:1;transition:opacity var(--enter-duration) ease-out}
+.card{position:relative;display:grid;width:fit-content;min-width:560px;max-width:1060px;padding:var(--card-padding);border-radius:var(--card-radius);overflow:hidden;background:color-mix(in srgb,var(--surface) calc(var(--card-opacity)*100%),transparent);box-shadow:var(--card-shadow);font-family:var(--font-typewriter);color:var(--text-typed);
+  transform:translateY(calc(-540px - 100%));transition:transform var(--exit-duration) var(--exit-ease)}
+.stage.shown .card{transform:none;transition:transform var(--enter-duration) var(--enter-ease)}
+.stage.snap *{transition:none!important}
+.rule{position:absolute;left:0;right:0;top:0;height:var(--card-rule);background:var(--accent)}
+.card-logo{position:absolute;top:20px;right:20px;color:var(--accent)}
+.tag{position:absolute;top:32px;left:32px;margin:0;font-size:15px;line-height:20px;color:var(--secondary)}
+
+/* Slide: instruction, drawn keyboard, body, one reserved coach line. */
+.slide h2{margin:0;font-size:var(--text-exercise);line-height:1.5;font-weight:400;text-align:center;color:var(--text-typed)}
+.slide .body{margin:28px auto 0;max-width:720px;font-size:18px;line-height:27px;min-height:54px;color:var(--coach);text-align:center;text-wrap:balance}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.anim{animation:in 240ms ease-out}
+
+/* Drawn keyboard (US). States: off = not learned yet, on = learned, hl = where the hands rest,
+   origin = finger starts here (dashed), new = the key to press. */
+@property --sy{syntax:"<length>";inherits:false;initial-value:4px}
+.kbd{position:relative;width:max-content;margin:32px auto 0;padding:14px;border-radius:10px;display:flex;flex-direction:column;gap:var(--g);background:color-mix(in srgb,var(--surface) 75%,#000);box-shadow:inset 0 3px 10px color-mix(in srgb,#000 70%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--border) 35%,transparent),0 14px 28px color-mix(in srgb,#000 45%,transparent);transform:perspective(1400px) rotateX(12deg)}
+.kr{display:flex;gap:var(--g);justify-content:center}
+/* Keycap: the face is the box, the skirt is a hard shadow below it (--sy), pressed = face drops, skirt shrinks. */
+.key{--fb0:color-mix(in srgb,var(--surface) 86%,var(--text-typed));--fa0:color-mix(in srgb,var(--surface) 92%,var(--text-typed));--fb:var(--fb0);--fa:var(--fa0);--sk:color-mix(in srgb,var(--surface) 50%,#000);--sy:4px;--dn:3px;position:relative;height:var(--u);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border-radius:6px;background:linear-gradient(180deg,var(--fb),var(--fa));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-typed) 20%,transparent),0 var(--sy) 0 var(--sk),0 calc(var(--sy) + 3px) 7px color-mix(in srgb,#000 55%,transparent);color:var(--text-pending);font-size:20px;line-height:1;transition:translate 80ms ease-out,--sy 80ms ease-out}
+.key b{font-weight:400}
+/* Finger name on the keycap, on slides that ask for it (fingers:true). */
+.key .fn{display:none;margin-top:5px;font-style:normal;font-size:11px;line-height:1;color:var(--secondary)}
+.show-fingers .key:is([data-st=hl],[data-st=new],[data-st=origin]) .fn{display:block}
+.show-fingers .key.bump::after{display:none}
+.key.mod{align-items:flex-start;padding-left:9px;font-size:12px}
+.key.bump::after{content:"";position:absolute;bottom:9px;left:50%;width:12px;height:2px;margin-left:-6px;background:currentColor}
+.key[data-st=off]{--fb0:color-mix(in srgb,var(--surface) 93%,var(--text-typed));--fa0:color-mix(in srgb,var(--surface) 96%,var(--text-typed))}
+.key[data-st=on]{color:var(--text-typed)}
+.key[data-st=hl]::before,.key[data-st=origin]::before{content:"";position:absolute;inset:2px;border:2px solid var(--text-typed);border-radius:4px;pointer-events:none}
+.key[data-st=hl]{color:var(--text-typed)}
+.key[data-st=origin]{color:var(--text-typed)}
+.key[data-st=origin]::before{border:2px dashed var(--accent)}
+.key[data-st=new]{--fb:color-mix(in srgb,var(--accent) 22%,var(--fb0));--fa:color-mix(in srgb,var(--accent) 22%,var(--fa0));--sk:color-mix(in srgb,var(--accent) 40%,#000);color:var(--accent)}
+/* The key to press pulses (soft ring loop around the keycap). */
+@keyframes pulse{0%,100%{outline-offset:2px;outline-color:var(--accent)}50%{outline-offset:5px;outline-color:color-mix(in srgb,var(--accent) 35%,transparent)}}
+.key.want{outline:3px solid var(--accent);outline-offset:3px;animation:pulse 1400ms ease-in-out infinite}
+/* Feedback on the keycap: right = success face, wrong = error face; both press down (plus the coach mark). */
+.kbd .key.okf,.kbd .key.bad{--sy:1px;translate:0 var(--dn);outline:none;animation:none}
+.key.okf::before,.key.bad::before{display:none}
+.key.okf{--fb:var(--success);--fa:var(--success);--sk:color-mix(in srgb,var(--success) 45%,#000);color:var(--surface)}
+.key.bad{--fb:var(--error);--fa:var(--error);--sk:color-mix(in srgb,var(--error) 45%,#000);color:var(--surface)}
+
+
+/* Coach: one reserved line, so no state changes the card size. */
+.coach{margin:16px 0 0;height:27px;font-size:18px;line-height:27px;color:var(--coach);text-align:center;white-space:nowrap}
+.coach.ok{color:var(--success)}
+.coach.no{color:var(--text-typed)}
+.mk{width:18px;height:18px;vertical-align:-3px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+.mk.off{display:none}
+.hint{margin:16px 0 0;height:20px;text-align:center;font-size:15px;line-height:20px;color:var(--secondary)}
+kbd{display:inline-block;min-width:28px;padding:1px 7px;border:1px solid var(--border);border-bottom-width:2px;font:inherit;font-size:13px;color:var(--text-typed)}
+
+/* Exercise view after the last slide: text plus the pressed key. */
+.slide,.ex{grid-area:1/1}
+.ex{display:flex;flex-direction:column;justify-content:center;visibility:hidden}
+.mode-ex .slide{visibility:hidden}.mode-ex .ex{visibility:visible}
+.exk{margin:28px auto 0}
+.exk[hidden]{display:none}
+.txt{font-variant-ligatures:none;margin:0 auto;text-align:center;font-size:var(--text-exercise);line-height:1.5;white-space:pre-wrap;min-height:45px}
+.txt .t{color:var(--text-typed)}
+.txt .p{color:var(--text-pending)}
+.txt .c{color:var(--cursor);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;animation:caret 1060ms step-end infinite}
+.txt .c.err{background:var(--error);color:var(--surface);text-decoration:none;animation:none}
+@keyframes caret{0%{text-decoration-color:var(--cursor)}50%{text-decoration-color:transparent}}
+/* One keycap under the text: shows the key being pressed (space is reserved even when empty). */
+
+/* Footer, same corners as the exercise card. */
+.prog{position:absolute;left:32px;bottom:20px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--secondary);font-variant-numeric:tabular-nums}
+.prog .d{width:8px;height:8px;border:1px solid var(--secondary)}
+.prog .d.on{background:var(--accent);border-color:var(--accent)}
+.prog .n{margin-left:6px}
+.post{position:absolute;right:20px;bottom:12px;min-height:36px;padding:6px 12px;background:none;border:0;color:var(--secondary);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.post:hover{color:var(--text-typed)}
+
+/* Demo panel (not part of the app) */
+.demo{position:absolute;left:20px;bottom:20px;z-index:1000;width:420px;background:var(--surface);border:1px solid var(--border);padding:12px 14px;font-size:13px;color:var(--text-typed)}
+.demo p{margin:0 0 8px;color:var(--secondary)}.demo b{color:var(--text-typed)}
+.demo .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.demo button{background:var(--surface);color:var(--text-typed);border:1px solid var(--border);padding:6px 10px;min-height:32px;font-size:13px}
+.demo button:hover{border-color:var(--secondary)}
+.demo button[aria-pressed=true]{border-color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:reduce){
+  .card,.backdrop,.stage.shown .card,.stage.shown .backdrop{transition:none!important}
+  .card{transform:none;opacity:0}.stage.shown .card{opacity:1}
+  .anim,.txt .c{animation:none}
+  .key.want{animation:none}
+  .key{transition:none}
+  .key.okf,.key.bad{translate:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="ok" viewBox="0 0 20 20"><path d="M3 11l5 5L17 4"/></symbol><symbol id="no" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></symbol>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+</defs></svg>
+<div class="desk" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+  <div class="backdrop"></div>
+  <section class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="title">
+    <div class="rule"></div>
+    <p class="tag" id="tag"></p>
+    <svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla"><use href="#C"/></svg>
+    <div class="slide" id="slide">
+      <h2 id="title"></h2>
+      <div class="kbd" id="kbd" aria-hidden="true"></div>
+      <p class="body" id="body"></p>
+      <p class="coach" id="coach"><svg class="mk off" id="mk" viewBox="0 0 20 20" aria-hidden="true"><use id="mku" href="#ok"/></svg><span id="ct"></span></p>
+      <p class="hint" id="hint"><kbd>Enter</kbd> seguir<span id="hb"> &nbsp;·&nbsp; <kbd>←</kbd> volver</span></p>
+    </div>
+    <div class="ex" id="ex">
+      <p class="txt" id="txt"></p>
+      <p class="coach" id="coach2"><svg class="mk off" id="mk2" viewBox="0 0 20 20" aria-hidden="true"><use id="mku2" href="#ok"/></svg><span id="ct2"></span></p>
+      <div class="kbd exk" id="exk" aria-hidden="true"></div>
+    </div>
+    <div class="prog" id="prog"></div>
+    <button class="post" type="button">Posponer (quedan 2)</button>
+    <p class="sr" role="status" aria-live="polite" id="sr"></p>
+  </section>
+</main>
+
+<aside class="demo" aria-label="Controles de la demo (no forman parte de la app)">
+  <p><b>Demo</b> · C Tocá para seguir. En la tarjeta: <b>Enter</b> sigue en las explicaciones, después tocá la tecla pedida; <b>←</b> vuelve.</p>
+  <div class="row" role="group" aria-label="Lección">
+    <button type="button" data-l="l1">Lección 1 (6 diapositivas)</button>
+    <button type="button" data-l="l6">Lección 6</button>
+    <button type="button" data-l="l11">Lección 11</button>
+    <button type="button" data-l="fin">Cierre de etapa</button>
+  </div>
+  <div class="row">
+    <button type="button" data-a="prev">Anterior</button>
+    <button type="button" data-a="ok">Simular tecla correcta</button>
+    <button type="button" data-a="bad">Simular tecla errónea</button>
+    <button type="button" data-a="enter">Entrada de la tarjeta</button>
+    <button type="button" id="bfirst" aria-pressed="true">Con teclado: primer ejercicio de la lección</button>
+  </div>
+</aside>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function ch(c){return {l:c,id:c,w:1};}
+function md(l,id,w){return {l:l,id:id,w:w,c:'mod'};}
+var ROWS=[
+  '`1234567890-='.split('').map(ch).concat([md('⌫','bk',2)]),
+  [md('Tab','tab',1.5)].concat('qwertyuiop[]'.split('').map(ch),[{l:'\\',id:'\\',w:1.5}]),
+  [md('Bloq','caps',1.75)].concat("asdfghjkl;'".split('').map(ch),[md('Enter','en',2.25)]),
+  [md('Shift','ls',2.25)].concat('zxcvbnm,./'.split('').map(ch),[md('Shift','rs',2.75)]),
+  [{l:'',id:'sp',w:6.25}]
+];
+// One fixed finger per key.
+var FINGER={};
+function fset(keys,name){keys.split('').forEach(function(c){FINGER[c]=name;});}
+fset('`1qaz','meñique');fset('2wsx','anular');fset('3edc','medio');fset('45rtfgvb','índice');
+fset('67yuhjnm','índice');fset('8ik,','medio');fset('9ol.','anular');fset("0-=p[]\\;'/",'meñique');
+FINGER.sp='pulgares';
+function build(el){
+  var map={};
+  ROWS.forEach(function(r){
+    var row=document.createElement('div');row.className='kr';
+    r.forEach(function(d){
+      var e=document.createElement('span'),b=document.createElement('b'),f=document.createElement('i');
+      e.className='key'+(d.c?' '+d.c:'')+(d.id==='f'||d.id==='j'?' bump':'');
+      e.style.width='calc(var(--u)*'+d.w+' + var(--g)*'+(d.w-1)+')';
+      b.textContent=d.l;
+      f.className='fn';f.textContent=FINGER[d.id]||'';
+      e.appendChild(b);e.appendChild(f);row.appendChild(e);map[d.id]=e;
+    });
+    el.appendChild(row);
+  });
+  return map;
+}
+function has(s,id){return !!s&&(id==='sp'?s.indexOf(' ')>=0:id.length===1&&s.indexOf(id)>=0);}
+function paintKeys(map,s){
+  Object.keys(map).forEach(function(id){
+    var st='off';
+    if(has(s.learned,id))st='on';
+    if(has(s.hl,id))st='hl';
+    if(has(s.origin,id))st='origin';
+    if(has(s.nw,id))st='new';
+    map[id].setAttribute('data-st',st);map[id].classList.remove('want');
+  });
+}
+
+var H='asdfghjkl;',HOME8='asdfjkl;',ALL='asdfghjkl;qwertyuiopzxcvbnm,./\' ';
+// e = explanation slide (advanced with Enter, nothing to press); otherwise it waits for key w.
+function sl(t,b,w,k,e){return {t:t,b:b,w:w,k:k,e:!!e};}
+var L={
+  l1:{tag:'Lección 1 de 16 · Fila guía',ex:'fj jf fff jjj fjf jfj',exl:'fj ',slides:[
+    sl('Las manos van en la fila del medio.','Los dedos descansan ahí: salen a buscar cada tecla y vuelven. No mires el teclado; mirá la pantalla.',null,{hl:HOME8},true),
+    sl('Un dedo para cada tecla.','Cada dedo tiene su tecla en la fila del medio. Los pulgares van en el espacio.',null,{hl:HOME8+' ',fingers:true},true),
+    sl('Apoyá las manos en la fila del medio.','Cuando estés, tocá espacio con un pulgar.',' ',{hl:HOME8,nw:' '}),
+    sl('Tocá la f con el índice izquierdo.','Buscala por el relieve, sin mirar.','f',{hl:HOME8,nw:'f',fingers:true}),
+    sl('Ahora la j con el índice derecho.','También tiene relieve.','j',{hl:HOME8,learned:'f',nw:'j',fingers:true}),
+    sl('Vas a ir lento al principio. Es normal.','Tocá espacio para empezar.',' ',{learned:'fj',nw:' '})]},
+  l6:{tag:'Lección 6 de 16 · Fila de arriba',ex:'sede lila died hike',exl:H+' ei',slides:[
+    sl('Nueva: e. Dedo medio izquierdo.','Subí desde la d, tocá la e y volvé.','e',{learned:H+' ',origin:'d',nw:'e',fingers:true}),
+    sl('Nueva: i. Dedo medio derecho.','Subí desde la k, tocá la i y volvé.','i',{learned:H+' e',origin:'k',nw:'i',fingers:true})]},
+  l11:{tag:'Lección 11 de 16 · Fila de abajo',ex:'vamos movie',exl:H+'qwertyuiop vm',slides:[
+    sl('Nueva: v. Índice izquierdo.','Bajá desde la f, tocá la v y volvé.','v',{learned:H+'qwertyuiop ',origin:'f',nw:'v',fingers:true}),
+    sl('Nueva: m. Índice derecho.','Bajá desde la j, tocá la m y volvé.','m',{learned:H+'qwertyuiop v',origin:'j',nw:'m',fingers:true})]},
+  fin:{tag:'Etapa 1 completa',ex:null,slides:[
+    sl('Fundamentos completos.','Ahora, palabras reales. Tocá espacio para seguir.',' ',{learned:ALL})]}
+};
+
+var map=build($('kbd')),emap=build($('exk'));
+var S={l:'l1',i:0,mode:'slide',pos:0,err:false,busy:false,done:false,first:true};
+var stage=$('stage'),card=$('card'),timers=[];
+function later(f,ms){timers.push(setTimeout(f,ms));}
+function clearT(){timers.forEach(clearTimeout);timers=[];S.busy=false;S.err=false;
+  Object.keys(map).forEach(function(id){map[id].classList.remove('okf','bad');});}
+function nameOf(c){return c===' '?'el espacio':'la '+c;}
+function say(sfx,kind,text){
+  var c=$('coach'+sfx);
+  c.className='coach'+(kind?' '+kind:'');
+  $('mk'+sfx).setAttribute('class','mk'+(kind?'':' off'));
+  if(kind)$('mku'+sfx).setAttribute('href',kind==='ok'?'#ok':'#no');
+  $('ct'+sfx).textContent=text;
+  if(text)$('sr').textContent=text;
+}
+function flash(m,c,cls,ms){var e=m[c===' '?'sp':c];if(!e||S.mode==='ex')return;e.classList.add(cls);later(function(){e.classList.remove(cls);},ms);}
+function wanted(){var les=L[S.l];return S.mode==='ex'?les.ex.charAt(S.pos):les.slides[S.i].w;}
+
+function drawEx(){
+  var les=L[S.l],h='',k,t=les.ex;
+  for(k=0;k<t.length;k++){
+    var cl=k<S.pos?'t':(k===S.pos&&!S.done?'c'+(S.err?' err':''):'p');
+    h+='<span class="'+cl+'">'+(t.charAt(k)===' '&&cl.indexOf('err')>0?' ':t.charAt(k))+'</span>';
+  }
+  $('txt').innerHTML=h;
+  $('exk').hidden=!S.first;
+  paintKeys(emap,{learned:les.exl,nw:S.done?'':t.charAt(S.pos)});
+}
+function render(){
+  var les=L[S.l],n=les.slides.length,sl=les.slides[S.i],h='',k;
+  clearT();
+  $('tag').textContent=les.tag;
+  card.classList.toggle('mode-ex',S.mode==='ex');
+  if(S.mode==='ex'){
+    S.pos=0;S.done=false;drawEx();
+    say('2','','');$('prog').innerHTML='';
+    $('sr').textContent='Ejercicio: '+les.ex;
+    return;
+  }
+  $('title').textContent=sl.t;$('body').textContent=sl.b;
+  paintKeys(map,sl.k);
+  $('kbd').classList.toggle('show-fingers',!!sl.k.fingers);
+  var w=sl.e?null:map[sl.w===' '?'sp':sl.w];if(w)w.classList.add('want');
+  $('hint').style.visibility=sl.e?'visible':'hidden';
+  $('hb').style.display=S.i>0?'':'none';
+  say('','','');
+  for(k=0;k<n&&n>1;k++) h+='<span class="d'+(k<=S.i?' on':'')+'"></span>';
+  $('prog').innerHTML=n>1?h+'<span class="n">'+(S.i+1)+' / '+n+'</span>':'';
+  $('sr').textContent=sl.t+' '+sl.b;
+  var s=$('slide');s.classList.remove('anim');void s.offsetWidth;s.classList.add('anim');
+}
+function next(){
+  var les=L[S.l];
+  if(S.i<les.slides.length-1){S.i++;render();}
+  else if(les.ex){S.mode='ex';render();}
+  else{clearT();stage.classList.remove('shown');}
+}
+function prev(){if(S.mode==='ex'){S.mode='slide';render();return;}if(S.i>0){S.i--;render();}}
+function press(c,sim){
+  var w=wanted(),ex=S.mode==='ex',sfx=ex?'2':'';
+  if(S.busy||(ex&&S.done)||!stage.classList.contains('shown'))return;
+  if(!ex&&L[S.l].slides[S.i].e)return;
+  clearT();
+  if(c===w){
+    flash(map,c,'okf',ex?250:400);
+    if(ex){
+      S.pos++;S.done=S.pos>=L[S.l].ex.length;drawEx();
+      if(S.done)say('2','ok','Bien.');
+    }else{
+      S.busy=true;say('','ok','Bien.');
+      later(next,500);
+    }
+  }else{
+    flash(map,c,'bad',450);
+    say(sfx,'no','Esa es '+nameOf(c)+'. Buscá '+nameOf(w)+' sin mirar.');
+    if(ex){S.err=true;drawEx();later(function(){S.err=false;drawEx();},450);}
+  }
+}
+function enter(){
+  stage.classList.add('snap');stage.classList.remove('shown');void stage.offsetWidth;
+  stage.classList.remove('snap');void stage.offsetWidth;stage.classList.add('shown');
+}
+function pick(l,keep){
+  if(!keep){S.l=l;S.i=0;S.mode='slide';}
+  if(S.i>=L[S.l].slides.length)S.i=0;
+  if(!L[S.l].ex)S.mode='slide';
+  render();enter();
+  [].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-l')===l));});
+}
+document.addEventListener('keydown',function(e){
+  if(e.target.closest&&e.target.closest('.demo')) return;
+  if(e.key==='ArrowLeft'){e.preventDefault();clearT();prev();return;}
+  if(e.key==='Enter'&&S.mode==='slide'&&L[S.l].slides[S.i].e&&stage.classList.contains('shown')){e.preventDefault();next();return;}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return;
+  if(e.key===' ')e.preventDefault();
+  press(e.key.toLowerCase());
+});
+[].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-l'));b.blur();});});
+[].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.addEventListener('click',function(){
+  var a=b.getAttribute('data-a'),w=wanted();
+  if(a==='ok'){if(!stage.classList.contains('shown'))enter();if(S.mode==='slide'&&L[S.l].slides[S.i].e)next();else press(w,1);}
+  else if(a==='bad'){if(!stage.classList.contains('shown'))enter();press(w==='x'?'z':'x',1);}
+  else if(a==='prev'){clearT();prev();}
+  else {S.i=0;S.mode='slide';render();enter();}
+  b.blur();
+});});
+// #l=l6&i=0&m=ex opens a fixed state (used for screenshots).
+// The keyboard shows only in the first exercise after the presentation; later exercises are typed without it.
+$('bfirst').addEventListener('click',function(e){S.first=!S.first;var b=e.currentTarget;b.setAttribute('aria-pressed',String(S.first));b.textContent=S.first?'Con teclado: primer ejercicio de la lección':'Sin teclado: ejercicios siguientes';b.blur();if(S.mode==='ex')drawEx();});
+var hash=location.hash.slice(1);
+if(hash){
+  hash.split('&').forEach(function(p){var kv=p.split('=');if(kv[0]==='l'&&L[kv[1]])S.l=kv[1];else if(kv[0]==='i')S.i=+kv[1];else if(kv[0]==='m')S.mode=kv[1];});
+  pick(S.l,true);
+} else {
+  render();
+  [].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-l')==='l1'));});
+  requestAnimationFrame(function(){requestAnimationFrame(enter);});
+}
+})();
+</script>
+</body>
+</html>

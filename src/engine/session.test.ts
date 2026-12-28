@@ -114,4 +114,32 @@ describe("typing session", () => {
     expect(JSON.stringify(st)).toBe(before);
     expect(JSON.stringify(s.state)).toBe(before);
   });
+
+  test("key log: one entry per position, ok=false when a wrong key came first", () => {
+    const s = startSession("abc");
+    s.feed("a", 0);
+    s.feed("x", 10);
+    s.feed("x", 20); // two errors on the same position count once
+    s.feed("b", 30);
+    const st = s.feed("c", 40);
+    expect(st.keys).toEqual([
+      { expected: "a", ok: true },
+      { expected: "b", ok: false },
+      { expected: "c", ok: true },
+    ]);
+  });
+
+  test("key log accumulates across attempts of the same exercise", () => {
+    const s = startSession("ab");
+    s.feed("x", 0);
+    s.feed("a", 10);
+    s.feed("b", 20); // attempt 1 fails (accuracy 2/3)
+    const st = s.feed("a", 30);
+    expect(st.attempt).toBe(2);
+    expect(st.keys).toEqual([
+      { expected: "a", ok: false },
+      { expected: "b", ok: true },
+      { expected: "a", ok: true },
+    ]);
+  });
 });

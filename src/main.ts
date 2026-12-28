@@ -3,8 +3,12 @@ import { listen } from "@tauri-apps/api/event";
 import { mountCard } from "./card";
 import { coach } from "./engine/coach";
 import { MAX_ATTEMPTS, startSession, type SessionState } from "./engine/session";
+import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExercise as recordProgress, stageDone, unlockedKeys } from "./curriculum";
+import { buildKeyboard, capsNotice, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, setCapsLight, wantKey } from "./keyboard";
+import { lessonText } from "./lessonText";
+import { feedback, slidesFor, tagOf, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
-import { parseState, serializeState, type State } from "./state";
+import { parseState, progressOf, serializeState, type State } from "./state";
 import { pickText } from "./texts";
 import { paletteCss, parseSettings, serializeSettings } from "./settings";
 import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from "./theme";
@@ -12,6 +16,8 @@ import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from ".
 const $ = (id: string) => document.getElementById(id)!;
 mountCard($("card")); // before any element of the card is looked up
 const input = $("input") as HTMLTextAreaElement;
+const slideKeys = buildKeyboard($("pkbd"));
+const exKeys = buildKeyboard($("exk"));
 let hasCompose = false; // set from keyboard_info at startup
 let session = startSession(pickText(hasCompose));
 
@@ -40,6 +46,16 @@ let revealWait: ReturnType<typeof setTimeout> | undefined;
 let coachTimer: ReturnType<typeof setInterval> | undefined;
 let coachKey = "";
 let shownAt = 0;
+let unlocked = ""; // keys marked as learned on the first-exercise keyboard
+
+// Lesson presentation: slides run inside the card before the lesson's first exercise (S4).
+let progress = defaultProgress();
+let presenting = false;
+let slides: Slide[] = [];
+let slideAt = 0;
+let slideLock = false; // "Bien." is on screen; the next slide comes by itself
+let slideTimer: ReturnType<typeof setTimeout> | undefined;
+let presLesson = 1;
 
 function render(st: SessionState) {
   const chars = Array.from(st.text);
@@ -50,6 +66,7 @@ function render(st: SessionState) {
       return span(i >= revealed ? `${cls} h` : cls, c);
     }),
   );
+  if (!$("exk").hidden) paintKeyboard(exKeys, { learned: unlocked, nw: st.outcome === null ? chars[st.cursor] : undefined });
   card.classList.toggle("is-error", flashError);
   card.classList.toggle("is-failed", coachResult === "failed");
   card.classList.toggle("is-passed", coachResult === "passed");
@@ -84,7 +101,13 @@ function typeIn() {
 }
 
 // The coach reply is typed out letter by letter (34 ms; instant with reduced motion). Unchanged lines do not retype.
+let coachA = ""; // the coach lines without the Caps Lock notice
+let coachB = "";
+let capsOn = false; // Caps Lock, as last reported by a key event
 function setCoach(a: string, b: string) {
+  coachA = a;
+  coachB = b;
+  b = b || capsNotice(capsOn, [a]);
   const key = `${a}\n${b}`;
   if (key === coachKey) return;
   coachKey = key;
@@ -104,6 +127,7 @@ function setCoach(a: string, b: string) {
 }
 
 function feedChar(ch: string) {
+  if (presenting) return slideKey(ch);
   if (ended || revealed !== Infinity) return;
   const before = session.state;
   const st = session.feed(ch, performance.now());
@@ -136,6 +160,108 @@ function feedChar(ch: string) {
   render(st);
 }
 
+let presFb: { ok: boolean; text: string } | null = null;
+function sayPres(fb: { ok: boolean; text: string } | null) {
+  presFb = fb;
+  $("pcoach").className = `scoach${fb ? (fb.ok ? " ok" : " no") : ""}`;
+  $("pmk").setAttribute("class", `mk${fb ? "" : " off"}`);
+  if (fb) $("pmku").setAttribute("href", fb.ok ? "#ok" : "#no");
+  $("pct").textContent = fb?.text ?? capsNotice(capsOn, []);
+  if ($("pct").textContent) $("sr").textContent = $("pct").textContent;
+}
+
+function drawSlide() {
+  const s = slides[slideAt]!;
+  clearTimeout(slideTimer);
+  slideLock = false;
+  $("ptag").textContent = tagOf(presLesson);
+  $("ptitle").textContent = s.title;
+  $("pbody").textContent = s.body;
+  clearAllPressed();
+  paintKeyboard(slideKeys, s.keys);
+  $("pkbd").classList.toggle("show-fingers", !!s.fingers);
+  wantKey(slideKeys, s.wait);
+  $("phint").style.visibility = s.wait === null ? "visible" : "hidden";
+  $("phb").style.display = slideAt > 0 ? "" : "none";
+  sayPres(null);
+  const dots = slides.length > 1 ? slides.map((_, i) => span(i <= slideAt ? "d on" : "d", "")) : [];
+  $("pprog").replaceChildren(...dots, ...(dots.length ? [span("n", `${slideAt + 1} / ${slides.length}`)] : []));
+  $("sr").textContent = `${s.title} ${s.body}`;
+  const el = $("slide");
+  el.classList.remove("anim");
+  void el.offsetWidth;
+  el.classList.add("anim");
+}
+
+function nextSlide() {
+  if (!shown) return; // hidden (postpone, timeout) while the 500 ms advance was pending: leave the presentation unmarked
+  if (slideAt < slides.length - 1) {
+    slideAt++;
+    drawSlide();
+    return;
+  }
+  // Last slide: the presentation is done and stays done even if this visit is cut short.
+  presenting = false;
+  progress = markPresented(progress);
+  save();
+  invoke("restart_overlay_clock").catch((e) => dev(`restart_overlay_clock failed: ${e}`));
+  shownAt = Date.now();
+  beginExercise(true);
+  typeIn();
+}
+
+function slideKey(ch: string) {
+  const s = slides[slideAt]!;
+  if (slideLock || s.wait === null || !stage.classList.contains("shown")) return;
+  const c = ch.toLowerCase();
+  const fb = feedback(c, s.wait);
+  sayPres(fb);
+  if (fb.ok) {
+    slideLock = true;
+    flashKey(slideKeys, c, "okf", 400);
+    slideTimer = setTimeout(nextSlide, 500);
+  } else {
+    flashKey(slideKeys, c, "bad", 450);
+  }
+}
+
+// Live keyboard: a physical key looks pressed on the drawn keyboards while held. Cosmetic only, never typed text.
+const clearAllPressed = () => { clearPressed(slideKeys); clearPressed(exKeys); };
+const livePress = (ev: KeyboardEvent, held: boolean) => {
+  const caps = ev.getModifierState("CapsLock");
+  if (caps !== capsOn) {
+    capsOn = caps;
+    setCapsLight([slideKeys, exKeys], caps);
+    if (presenting) { if (!presFb) sayPres(null); } else setCoach(coachA, coachB);
+  }
+  const id = keyIdOfCode(ev.code);
+  if (id === undefined) return;
+  pressKey(slideKeys, id, held);
+  pressKey(exKeys, id, held);
+};
+input.addEventListener("keyup", (ev) => livePress(ev, false));
+window.addEventListener("blur", clearAllPressed);
+document.addEventListener("visibilitychange", clearAllPressed);
+
+// Enter and ← are not text: they never reach feedChar through insertText.
+input.addEventListener("keydown", (ev) => {
+  livePress(ev, true);
+  if (ev.key === "Tab" && shown) ev.preventDefault(); // focus must stay in the card (S5c)
+  if (!presenting || composing || !stage.classList.contains("shown")) return;
+  if ((ev.key === "Enter" || ev.key === "ArrowLeft") && ev.repeat) {
+    ev.preventDefault(); // one press = one step: a held key must not skip slides
+  } else if (ev.key === "Enter") {
+    ev.preventDefault();
+    if (slides[slideAt]!.wait === null) nextSlide();
+  } else if (ev.key === "ArrowLeft") {
+    ev.preventDefault();
+    if (slideAt > 0) {
+      slideAt--;
+      drawSlide();
+    }
+  }
+});
+
 const feedText = (s: string) => Array.from(s).forEach(feedChar);
 
 // Committed text comes only from `insertText` input events. WebKitGTK ends a compose sequence
@@ -162,9 +288,10 @@ let ready = false; // the scheduler is built from the saved state before any exe
 
 // False when state.json exists but could not be read: saving a fresh state over it would erase the history.
 let canSave = true;
+const STATE_VERSION = 1;
 const save = () => {
   if (!canSave) return;
-  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history }) }).catch((e) => dev(`save_state failed: ${e}`));
+  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress }) }).catch((e) => dev(`save_state failed: ${e}`));
 };
 
 // The Omarchy palette (corrected for contrast) is read once at startup; null when not on Omarchy.
@@ -206,6 +333,7 @@ async function init() {
     dev("state.json was invalid: kept aside, starting fresh");
   }
   history = state.history;
+  progress = progressOf(state);
   // Dev-only override of the 60 min interval and the 15 min postpone (TEKLA_DEV_INTERVAL_SECONDS, read by Rust).
   const ms = await invoke<number | null>("dev_interval_ms");
   scheduler = createScheduler(state.lastFinishedAt, ms ?? undefined, ms ?? undefined, state);
@@ -224,7 +352,8 @@ init();
 
 // Records the finished exercise (outcome from the engine, or "released" when cut short) and persists everything.
 function recordExercise() {
-  const { text, results, outcome } = session.state;
+  const { text, results, outcome, keys } = session.state;
+  progress = recordProgress(progress, { passed: outcome === "passed", keys, bestWpm: Math.max(0, ...results.map((r) => r.wpm)) });
   history.push({
     at: Date.now(),
     text,
@@ -235,21 +364,59 @@ function recordExercise() {
   save();
 }
 
-function showExercise() {
-  session = startSession(pickText(hasCompose));
+// Practice text of the current lesson; after stage 1 the real texts (L3).
+function exerciseText(): string {
+  if (stageDone(progress)) return pickText(hasCompose);
+  const weak: Record<string, number> = {};
+  for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
+  return lessonText({
+    keys: unlockedKeys(progress.lesson).join(""),
+    focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""),
+    weak,
+    rng: Math.random,
+  });
+}
+
+// Starts the exercise in the card. `first` = right after the lesson's slides: the card keeps their size and shows the keyboard (S6).
+function beginExercise(first: boolean) {
+  session = startSession(exerciseText());
   ended = false;
   flashError = false;
   coachResult = null;
   coachKey = "";
   revealed = 0; // input stays ignored until the text has typed itself in
   setCoach("", "");
+  unlocked = unlockedKeys(progress.lesson).join("");
+  clearAllPressed();
+  card.classList.toggle("pres", first);
+  card.classList.toggle("pex", first);
+  $("exk").hidden = !(first && !stageDone(progress));
+  render(session.state);
+}
+
+function showExercise() {
+  presenting = needsPresentation(progress);
+  if (presenting) {
+    slides = slidesFor(progress.lesson);
+    slideAt = 0;
+    presLesson = progress.lesson;
+    ended = false;
+    flashError = false;
+    coachResult = null;
+    card.classList.add("pres");
+    card.classList.remove("pex");
+    $("exk").hidden = true;
+    drawSlide();
+  } else {
+    beginExercise(false);
+  }
   const left = scheduler.postponesLeft;
   postponeBtn.hidden = left === 0;
   postponeBtn.textContent = `Posponer (quedan ${left})`;
   // Park the card above the top edge without animating, then show the (transparent) window.
   stage.classList.add("snap");
   stage.classList.remove("shown");
-  render(session.state);
+  if (!presenting) render(session.state);
   shown = true;
   shownAt = Date.now();
   dev(`show postponesLeft=${left}`);
@@ -261,13 +428,14 @@ function showExercise() {
       stage.classList.remove("snap");
       void stage.offsetWidth;
       stage.classList.add("shown");
-      typeIn();
+      if (!presenting) typeIn();
     }));
   });
 }
 
 // Plays the exit (card goes back up) and resolves when it is over, so the window is hidden only afterwards.
 function closeCard(): Promise<void> {
+  clearAllPressed();
   clearInterval(revealTimer);
   clearTimeout(revealWait);
   stage.classList.remove("shown");
@@ -297,7 +465,14 @@ listen("active", () => { idle = false; dev("active"); });
 listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;
-  recordExercise();
+  if (presenting) {
+    // Cut short during the slides: no exercise is recorded and the presentation stays unmarked, so it shows again.
+    clearTimeout(slideTimer);
+    scheduler.finish(Date.now());
+    save();
+  } else {
+    recordExercise();
+  }
   // Rust already hid the window: no exit animation, just park the card for the next time.
   clearInterval(revealTimer);
   clearTimeout(revealWait);

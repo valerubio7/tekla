@@ -8,6 +8,8 @@ export type AttemptResult = {
   errors: number;
 };
 
+export type KeyOutcome = { expected: string; ok: boolean };
+
 export type SessionState = {
   readonly text: string;
   readonly attempt: number; // current attempt, 1..MAX_ATTEMPTS
@@ -15,6 +17,8 @@ export type SessionState = {
   readonly errors: number; // wrong keystrokes in the current attempt
   readonly outcome: "passed" | "released" | null; // null while in progress
   readonly results: readonly AttemptResult[]; // finished attempts
+  /** One entry per position typed right, across all attempts; ok=false if a wrong key hit that position first. */
+  readonly keys: readonly KeyOutcome[];
 };
 
 export type Session = {
@@ -31,6 +35,8 @@ export function startSession(text: string): Session {
   let firstMs = 0;
   let outcome: SessionState["outcome"] = null;
   const results: AttemptResult[] = [];
+  const keys: KeyOutcome[] = [];
+  let missed = false; // a wrong key was typed on the current position
 
   const snapshot = (): SessionState => ({
     text,
@@ -39,6 +45,7 @@ export function startSession(text: string): Session {
     errors,
     outcome,
     results: results.map((r) => ({ ...r })),
+    keys: keys.map((k) => ({ ...k })),
   });
 
   return {
@@ -51,8 +58,11 @@ export function startSession(text: string): Session {
 
       if (char !== chars[cursor]) {
         errors++;
+        missed = true;
         return snapshot();
       }
+      keys.push({ expected: char, ok: !missed });
+      missed = false;
       cursor++;
       if (cursor < chars.length) return snapshot();
 

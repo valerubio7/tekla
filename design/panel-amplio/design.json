@@ -1,0 +1,27 @@
+{
+  "title": "Panel amplio de tekla",
+  "brief": "Nuevo panel de tekla en una ventana normal de ~1280×800 sobre un fondo calmo (sin marcos de mosaico, sin barra de espacios de trabajo, sin borde de acento), con más aire: márgenes de 64 px o más, columna de contenido de hasta ~860 px, títulos de 32–40 px y texto de 17 px o más. Tres secciones separadas, «Progreso» (la que abre), «Configuración» (bloquear el escritorio, tiempo de la tarjeta, posponer) y «Apariencia», con pestañas accesibles (tablist/tab/tabpanel, flechas, Inicio y Fin). Progreso: etapa, mapa de las 16 lecciones (hecha / actual / pendiente legibles sin color), frase de resumen y las tres condiciones con sus valores. Apariencia: Tema (Por defecto / Omarchy · Matte Black), radio de esquina de 0 a 64 px con tarjeta de muestra viva sin contorno, Restablecer y estado. Toma de Omarchy solo los colores, por roles. Cada artboard trae una barra de demo fuera de la ventana para alternar paleta y datos de muestra (lección 1 recién empezada, lección 6, etapa completa).",
+  "artboards": [
+    {
+      "file": "01-barra-lateral.html",
+      "title": "Barra lateral",
+      "tradeoff": "Se mantiene la barra izquierda con tres pestañas (Progreso, Configuración y Apariencia), ahora más oscura y con el sello K grande y la palabra «tekla»; el contenido va en una hoja más clara y elevada, con el filete de acento y sombra suave, sin contornos. Una sola tipografía (la de máquina de escribir) en toda la ventana. El mapa de lecciones usa teclas con relieve: hecha = tecla normal con ✓, actual = tecla hundida con tinte de acento, ▶ y número subrayado, pendiente = tecla tenue con etiqueta legible. La frase se escribe letra por letra con cursor parpadeante (al instante con movimiento reducido) y las condiciones son un registro con ✓ / ○. Apariencia es lo que antes era Configuración: la tarjeta de muestra protagonista, con Tema como dos teclas conmutables y el radio con pista en colores de rol. Configuración nueva son tres filas de rótulo a la izquierda y control a la derecha (Bloquear el escritorio con teclas Sí/No y una línea que cambia; Tiempo de la tarjeta con regla de 1 a 10 min, reemplazada por un texto cuando no bloquea; Posponer con un selector − valor + de 0 a Sin límite), sin contornos y dentro de los 800 px sin scroll. Es la más familiar y escala si se suman secciones, pero la barra gasta 256 px en solo tres destinos.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-encabezado-centrado.html",
+      "title": "Encabezado centrado",
+      "tradeoff": "Logo y las dos secciones centrados arriba; los nombres de las pestañas hacen de título de sección (34 px, subrayado de acento en la activa) y debajo hay una sola columna centrada: etapa, mapa con el rótulo de cada fila encima, frase y las tres condiciones en columnas. Es la más simétrica y calmada, con el contenido más angosto; a cambio, Progreso es la más alta y con 5 filas de datos queda con poco margen vertical en la ventana de 800 px.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-teclado-protagonista.html",
+      "title": "Teclado protagonista",
+      "tradeoff": "En Progreso el mapa de lecciones es el teclado de teclas con relieve de la presentación: cada tecla lleva el número de su lección, las de la lección actual van con marco y acento, las hechas en tono pleno y las pendientes tenues; abajo, la frase y las tres condiciones. Configuración centra la tarjeta de muestra grande con los dos controles debajo. Es la más propia de tekla y se lee como el teclado real, pero el estado de cada lección se ve menos directo que en una lista (hay una lista oculta para lectores de pantalla) y es la que más ancho usa.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

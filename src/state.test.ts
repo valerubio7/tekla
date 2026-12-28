@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseState, serializeState, type State } from "./state";
+import { defaultProgress, markPresented, recordExercise, stageDone, unlockedKeys, type Progress } from "./curriculum";
+import { parseState, progressOf, serializeState, type State } from "./state";
 
 const NOW = 5_000;
 const valid: State = {
@@ -48,5 +49,56 @@ describe("parseState", () => {
   test("non-object JSON is corrupt", () => {
     expect(parseState("null", NOW).corrupt).toBe(true);
     expect(parseState("[]", NOW).corrupt).toBe(true);
+  });
+
+  test("legacy state.json without version/progress loads, not corrupt, with default progress", () => {
+    const r = parseState(JSON.stringify(valid), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(r.state).toEqual(valid);
+    expect(progressOf(r.state)).toEqual(defaultProgress());
+  });
+
+  test("version and progress are written and read back", () => {
+    const progress: Progress = { lesson: 4, passedInLesson: 2, keyStats: { f: [true, false] }, recentWpm: [22], presented: 4 };
+    const withProgress: State = { ...valid, version: 2, progress };
+    expect(JSON.parse(serializeState(withProgress))).toMatchObject({ version: 2, progress });
+    expect(parseState(serializeState(withProgress), NOW)).toEqual({ state: withProgress, corrupt: false });
+    expect(progressOf(withProgress)).toEqual(progress);
+  });
+
+  test("present-but-invalid progress falls back to default and keeps the history (not corrupt)", () => {
+    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 99 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 99 }, { ...defaultProgress(), recentWpm: [-1] }]) {
+      const r = parseState(JSON.stringify({ ...valid, version: 2, progress: bad }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect(r.state.history).toEqual(valid.history);
+      expect(progressOf(r.state)).toEqual(defaultProgress());
+    }
+  });
+
+  test("keyStats longer than the window are cut to the last 30 outcomes", () => {
+    const long = [...Array(170).fill(false), ...Array(30).fill(true)];
+    const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), keyStats: { f: long } } }), NOW);
+    expect(r.corrupt).toBe(false);
+    expect(progressOf(r.state).keyStats.f).toEqual(Array(30).fill(true));
+  });
+
+  test("progress produced by recordExercise/markPresented up to stage done survives a save/load", () => {
+    let p = defaultProgress();
+    let seed = 1; // seeded misses (~2%), so no key is hit by a fixed period and every lesson unlocks
+    const miss = () => (seed = (seed * 16807) % 2147483647) % 100 < 2;
+    while (!stageDone(p)) {
+      p = markPresented(p);
+      const lesson = p.lesson;
+      while (p.lesson === lesson) {
+        const ks = unlockedKeys(lesson);
+        const keys = Array.from({ length: 40 }, (_, i) => ({ expected: ks[i % ks.length]!, ok: !miss() }));
+        p = recordExercise(p, { passed: true, keys, bestWpm: 30.5 });
+        const r = parseState(serializeState({ ...valid, version: 2, progress: p }), NOW);
+        expect(r.corrupt).toBe(false);
+        expect(progressOf(r.state)).toEqual(p);
+      }
+    }
+    p = markPresented(p);
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
   });
 });
