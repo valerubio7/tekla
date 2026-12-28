@@ -115,15 +115,21 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
 
 ### Lecciones
 
-- `src/curriculum.ts`: las 16 lecciones de la etapa 1 y la regla para pasar de
-  lección (al menos 8 ejercicios aprobados, cada tecla nueva con ≥95% en sus
-  últimas 30 apariciones y la mediana de los últimos 3 aprobados ≥20 ppm).
-- `src/lessonText.ts` + `src/words.ts`: el texto de cada ejercicio, solo con las
-  teclas desbloqueadas.
+- `src/curriculum.ts`: las lecciones 1–16 (etapa 1) y 17–19 (etapa 2) y la
+  regla para pasar de lección: al menos 8 ejercicios aprobados, la mediana de
+  los últimos 3 aprobados ≥ 20 ppm (etapa 1) o ≥ 25 ppm (etapa 2), y el acierto
+  de lo que la lección enseña: cada tecla nueva (etapa 1), cada letra (17), las
+  últimas 30 mayúsculas en orden, `capsRing` (18), nada extra (19). Los cierres
+  de etapa se anotan aparte (`stageClosed`): un `state.json` de la versión
+  anterior en la lección 17 se lee como "falta el cierre de la etapa 1".
+- `src/lessonText.ts` (etapa 1) y `src/stage2Text.ts` (etapa 2) + `src/words.ts`:
+  el texto de cada ejercicio, siempre en inglés.
 - `src/presentation.ts` + `src/keyboard.ts`: las diapositivas de cada lección
   y el teclado dibujado (diseño: `design/presentacion-leccion/03-toca-para-seguir.html`).
-- Después de la lección 16, hasta que exista la etapa 2, los ejercicios usan
-  las frases de `src/texts.ts`.
+  Para una mayúscula se marcan la letra y el Shift opuesto; si se usa el Shift
+  de la misma mano, cuenta como bien y el entrenador avisa.
+- Después de la lección 19 (lección 20 = etapa 2 completa), hasta que exista la
+  etapa 3, los ejercicios usan las frases de `src/texts.ts`.
 
 ### Inicio y salida de emergencia
 
