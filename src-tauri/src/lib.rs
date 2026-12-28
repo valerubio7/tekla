@@ -30,9 +30,16 @@ use wayland_protocols::ext::idle_notify::v1::client::{
 
 const IDLE_MS: u32 = 3000;
 
-/// When the overlay was shown, or None while hidden. Read by the safety net below.
+/// When the overlay was shown (None while hidden) and its emergency limit (None = no limit). Read by the safety net below.
 #[derive(Default)]
-struct OverlayState(Mutex<Option<Instant>>);
+struct OverlayState(Mutex<(Option<Instant>, Option<Duration>)>);
+
+const DEFAULT_LIMIT_MIN: i64 = 3;
+
+/// The emergency limit for a show. Blocking always has one (1..=10 min, 3 when missing): the exit is the only way out of the exclusive keyboard.
+fn emergency_limit(block: bool, minutes: Option<i64>) -> Option<Duration> {
+    block.then(|| Duration::from_secs(60 * minutes.unwrap_or(DEFAULT_LIMIT_MIN).clamp(1, 10) as u64))
+}
 
 /// The user's Hyprland look while tekla has changed it, as Lua to restore it, or None.
 #[derive(Default)]
@@ -48,22 +55,25 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 5, bezier = "almo
 const RESTORE_DELAY_MS: u64 = 600;
 
 #[tauri::command]
-fn show_overlay(app: AppHandle) -> Result<(), String> {
+fn show_overlay(app: AppHandle, block: Option<bool>, minutes: Option<i64>) -> Result<(), String> {
+    let block = block.unwrap_or(true);
     let win = app.get_webview_window("main").ok_or("no main window")?;
+    // Not blocking: the keyboard is only given on demand (click). The card looks the same in both modes, blur included.
+    win.gtk_window().map_err(|e| e.to_string())?.set_keyboard_mode(if block { KeyboardMode::Exclusive } else { KeyboardMode::OnDemand });
     hyprland_layer_rule();
     apply_exercise_look(&app);
-    *app.state::<OverlayState>().0.lock().unwrap() = Some(Instant::now());
+    *app.state::<OverlayState>().0.lock().unwrap() = (Some(Instant::now()), emergency_limit(block, minutes));
     win.show().map_err(|e| e.to_string())?;
     win.set_focus().map_err(|e| e.to_string())
 }
 
-/// Restarts the 3-minute safety limit (the exercise starts after the lesson slides, which had their own). No-op while hidden.
+/// Restarts the emergency limit (the exercise starts after the lesson slides, which had their own). No-op while hidden.
 #[tauri::command]
 fn restart_overlay_clock(app: AppHandle) {
     let state = app.state::<OverlayState>();
-    let mut since = state.0.lock().unwrap();
-    if since.is_some() {
-        *since = Some(Instant::now());
+    let mut o = state.0.lock().unwrap();
+    if o.0.is_some() {
+        o.0 = Some(Instant::now());
     }
 }
 
@@ -140,7 +150,7 @@ fn hide_overlay(app: AppHandle) -> Result<(), String> {
 }
 
 fn hide(app: &AppHandle) -> Result<(), String> {
-    *app.state::<OverlayState>().0.lock().unwrap() = None;
+    *app.state::<OverlayState>().0.lock().unwrap() = (None, None);
     let win = app.get_webview_window("main").ok_or("no main window")?;
     let hidden = win.hide().map_err(|e| e.to_string());
     // Restore the user's settings only after Hyprland's layer fade-out, so the desktop does not
@@ -215,7 +225,7 @@ fn run_idle(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 /// safety net or Hyprland look changes; closing the window ends the process.
 fn run_settings() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![theme_colors, theme_name, log, settings::load_settings, settings::save_settings])
+        .invoke_handler(tauri::generate_handler![theme_colors, theme_name, log, settings::load_settings, settings::save_settings, persist::load_state])
         .setup(|app| {
             // Before the window exists, so Hyprland already floats and centers it when it maps.
             // The Wayland app-id of the window is the program name (seen with `hyprctl clients`), not the bundle identifier.
@@ -223,8 +233,8 @@ fn run_settings() {
             hyprctl_eval(&format!(r#"hl.window_rule({{ match = {{ class = {class:?} }}, float = true, center = true }})"#));
             WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
                 .title("tekla")
-                .inner_size(1100.0, 560.0)
-                .resizable(false)
+                .inner_size(1280.0, 800.0)
+                .resizable(true)
                 // Omarchy draws its own title bar (hyprbars); GTK decorations would add a second one.
                 .decorations(false)
                 .center()
@@ -281,13 +291,13 @@ pub fn run() {
             });
 
             // SAFETY NET (emergency exit): the overlay grabs the keyboard and blocks
-            // Hyprland binds, so if it stays visible for over 3 minutes Rust hides it and tells
+            // Hyprland binds, so if it stays visible past its limit (set at show time) Rust hides it and tells
             // the frontend, which treats the exercise as released.
             let h = app.handle().clone();
             std::thread::spawn(move || loop {
                 std::thread::sleep(Duration::from_secs(1));
-                let since = *h.state::<OverlayState>().0.lock().unwrap();
-                if since.is_some_and(|t| t.elapsed() > Duration::from_secs(3 * 60)) {
+                let (since, limit) = *h.state::<OverlayState>().0.lock().unwrap();
+                if since.zip(limit).is_some_and(|(t, l)| t.elapsed() > l) {
                     let _ = hide(&h);
                     let _ = h.emit("overlay-timeout", ());
                 }
@@ -302,4 +312,20 @@ pub fn run() {
                 api.prevent_exit();
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn emergency_limit_rules() {
+        let m = |n: u64| Some(Duration::from_secs(60 * n));
+        assert_eq!(emergency_limit(false, Some(5)), None); // not blocking: no limit
+        assert_eq!(emergency_limit(true, Some(5)), m(5));
+        assert_eq!(emergency_limit(true, Some(0)), m(1)); // clamped to 1..=10
+        assert_eq!(emergency_limit(true, Some(-4)), m(1));
+        assert_eq!(emergency_limit(true, Some(99)), m(10));
+        assert_eq!(emergency_limit(true, None), m(3)); // never "no limit" while blocking
+    }
 }

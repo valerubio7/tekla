@@ -28,8 +28,10 @@ habilidad en el uso diario, que es donde, según la investigación, se pierde.
 - La primera versión tiene contenido para la distribución del primer usuario:
   inglés US con compose (en Omarchy, Shift+CapsLock). Otras distribuciones se
   suman al publicar.
-- La ñ y las tildes se enseñan como secuencias de compose, como parte del curso
-  (por ejemplo ñ = compose, `~`, `n`).
+- El contenido de práctica es solo en inglés, así que no se enseñan ñ, tildes
+  ni secuencias de compose. Decisión del usuario: "cambio rotundo, hagamoslo
+  por defecto todo en ingles para facilitar el trabajo" → "Solo inglés, sacar
+  el ajuste". La interfaz (diapositivas, entrenador, panel) sigue en español.
 
 ## Personalidad
 
@@ -37,7 +39,7 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 
 | Momento | Ejemplo |
 |---|---|
-| Pasás | "96%. Bien. La ñ sigue floja." |
+| Pasás | "96%. Bien. La y sigue floja." |
 | Fallás | "88%. No alcanza. Otra vez." / "Intento 2 de 3." |
 | Posponés | "Pospuesto. Te queda 1." |
 | Subís de etapa | "Fundamentos completos. Ahora, palabras reales." |
@@ -80,7 +82,7 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 | Etapa | Qué aprendés | Para pasar |
 |---|---|---|
 | 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Las 16 lecciones: cada una con ≥95% y ≥20 ppm |
-| 2. Fluidez | Palabras y frases reales, mayúsculas, tildes y ñ con compose | Texto real con ≥95% y ≥25 ppm |
+| 2. Fluidez | Palabras y frases reales en inglés, mayúsculas | Texto real con ≥95% y ≥25 ppm |
 | 3. Símbolos | Puntuación, código, comandos de terminal | Snippets y comandos con ≥93% |
 | 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal, que calcula tekla |
 
@@ -98,7 +100,7 @@ frecuencia de las letras: la `e` es la más común en español y en inglés.
 | Guía | 1 `f j` · 2 `d k` · 3 `s l` · 4 `a ;` · 5 `g h` |
 | Superior | 6 `e i` · 7 `r u` · 8 `t y` · 9 `w o` · 10 `q p` |
 | Inferior | 11 `v m` · 12 `c ,` · 13 `b n` · 14 `x .` · 15 `z /` |
-| Guía (cierre) | 16 `'` (meñique derecho; se usa en la etapa 2 para las tildes) |
+| Guía (cierre) | 16 `'` (meñique derecho; abre las contracciones: `don't`, `it's`) |
 
 La etapa 1 enseña solo las tres filas de letras y lo que está en ellas
 (`; , . / '`). Los números y el resto de los símbolos quedan para la etapa 3:
@@ -122,8 +124,8 @@ primero tiene que estar firme la posición base.
 - **Texto**: solo con las teclas ya desbloqueadas, y las nuevas y las más
   débiles aparecen más seguido. Sin vocales (lecciones 1 a 3) son
   combinaciones de letras (`fj jf fjf`); desde la `a` (lección 4) se suman
-  pseudopalabras pronunciables ("fadsa") y palabras reales cortas ("sala",
-  "falda").
+  pseudopalabras pronunciables ("fadsa") y palabras reales cortas en inglés
+  ("salad", "glass").
 - **Desbloqueo**: la lección siguiente se abre cuando se cumplen las tres
   condiciones: al menos 8 ejercicios hechos en la lección, cada tecla nueva con
   ≥95% de aciertos en sus últimas 30 apariciones, y ≥20 ppm con las teclas de
@@ -133,30 +135,27 @@ primero tiene que estar firme la posición base.
 
 Las etapas 2 y 3 siguen el mismo mecanismo (presentación, al menos 8
 ejercicios por lección, texto que le da más peso a lo nuevo y a lo débil), con
-los umbrales de su etapa. El texto real es mitad en español y mitad en inglés.
+los umbrales de su etapa. Todo el texto es en inglés.
 
 ### Lecciones de la etapa 2
 
 | Lección | Qué suma | Ejemplo |
 |---|---|---|
-| 17 | Palabras reales en minúscula | `casa perro window` |
-| 18 | Mayúsculas: Shift con la mano opuesta a la letra | `Buenos Aires` |
-| 19 | Tildes y `ü` con compose (compose, `'` o `"`, vocal) | `canción, pingüino` |
-| 20 | ñ con compose (compose, `~`, `n`) | `año, niño` |
-| 21 | Frases completas mezcladas | `El niño comió una manzana.` |
+| 17 | Palabras reales en minúscula | `window time people` |
+| 18 | Mayúsculas: Shift con la mano opuesta a la letra | `New York` |
+| 19 | Frases completas | `The quick brown fox jumps.` |
 
 ### Lecciones de la etapa 3
 
 | Lección | Qué suma | Ejemplo |
 |---|---|---|
-| 22 | Fila de números | `2026 404 8080` |
-| 23 | Puntuación: `: " - ? !` | `"hola" - ok?` |
-| 24 | `¿ ¡` con compose (necesitan `?` y `!`) | `¿Dónde? ¡Ya!` |
-| 25 | Pares: `( ) [ ] { } < >` | `fn(a[0])` |
-| 26 | Operadores: `= + * \| & _ \` | `a == b && c` |
-| 27 | Terminal: `~ $ # @ % ^` y backtick | `~/.config $HOME` |
-| 28 | Snippets de código reales: TypeScript/JavaScript, Rust, Python y Go | `const x = a ?? b;` |
-| 29 | Comandos de terminal reales | `ls -la \| grep ts` |
+| 20 | Fila de números | `2026 404 8080` |
+| 21 | Puntuación: `: " - ? !` | `"hello" - ok?` |
+| 22 | Pares: `( ) [ ] { } < >` | `fn(a[0])` |
+| 23 | Operadores: `= + * \| & _ \` | `a == b && c` |
+| 24 | Terminal: `~ $ # @ % ^` y backtick | `~/.config $HOME` |
+| 25 | Snippets de código reales: TypeScript/JavaScript, Rust, Python y Go | `const x = a ?? b;` |
+| 26 | Comandos de terminal reales | `ls -la \| grep ts` |
 
 ### Etapa 4
 
@@ -177,7 +176,7 @@ velocidad después de un mes sin practicar).
 
 ## Contenido
 
-Español (ñ, tildes, ¿ ¡), inglés, símbolos de código y comandos de terminal.
+Inglés, símbolos de código y comandos de terminal.
 
 ## Metodología de aprendizaje y evidencia
 
@@ -224,9 +223,6 @@ hasta ahora:
 - Tema: "Por defecto" (la paleta de tekla) u "Omarchy" (el tema activo del
   sistema). Por defecto en Omarchy: Omarchy. No se eligen colores sueltos y el
   panel no muestra los colores.
-- Caracteres del español (ñ, tildes, `¿ ¡ ü`): se tienen en cuenta o no. Si
-  no, los textos los traen sin esos caracteres ("manana", "cancion") y se
-  saltean las lecciones 19, 20 y 24. El idioma sigue siendo mixto.
 
 El panel se abre desde el lanzador de apps de Omarchy (entrada "tekla") y
 tiene tres secciones separadas ("son distintas secciones nose porque las pones
@@ -241,7 +237,9 @@ posponer"):
 
 - Bloquear el escritorio: sí (por defecto) es el comportamiento de siempre:
   la tarjeta toma el teclado y desenfoca el escritorio. No: "aparece igual pero
-  al clickear fuera la quitas". Quitarla cuenta como posponer; sin
+  al clickear fuera la quitas": el escritorio se desenfoca igual ("el fondo se
+  debe desenfoicar sea cual sea la opcion de bloquear"), pero la tarjeta no toma
+  el teclado de forma exclusiva. Quitarla cuenta como posponer; sin
   posposiciones disponibles, cuenta como no aprobado (decisión inicial, a
   confirmar).
 - Tiempo de la tarjeta: con el escritorio bloqueado, de 1 a 10 minutos (por
@@ -267,6 +265,8 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 - El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
   postergado).
 
+- Contenido en español (ñ, tildes, ¿ ¡) con compose: se enseñaría con
+  secuencias de compose (ñ = compose, `~`, `n`) y un ajuste para activarlo.
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.
 - Ejercicios armados con el código de tus repos y los comandos que más usás,

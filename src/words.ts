@@ -1,21 +1,5 @@
-// Stage 1 word lists: lowercase a-z only (no ñ, accents, ¿¡ü). Modest on purpose.
+// Stage 1 word list (English): lowercase a-z only. Modest on purpose.
 const split = (s: string): string[] => s.split(/\s+/).filter(Boolean);
-
-export const SPANISH_WORDS: string[] = split(`
-a al ala algo alma amor ano ante aqui asi aun ave bajo bien boca buen cada calle cama campo cara
-carta casa caso cerca cien claro cosa cual cuando dar dato de debe dedo del dia dice dar dentro
-desde dos duda el ella en entre era esa ese eso esta este facil falda fe fin flor fue fuego gente
-gran grande gusta ha hace hay hasta hecho hijo hoja hola hora hoy idea ir isla jefe joven juego
-junto la lado largo las leer lejos letra libro lindo lista llama lo los luego luz madre mal malo
-mano mar mas mesa mi mil mis mismo modo mucho mundo muy nada nadie negro ni no noche nos nuevo
-nunca o ojo otra otro paso pan para parte pero pie plan playa poco por casi pude que quien rapido
-rio rojo sala sal salsa se sea sed seis ser si siete sin sobre sol solo su sus tarde te tema tengo
-tiene tipo todo tres tu un una uno usa va vamos vez vida viejo vive voy y ya yo zona dedos fila
-silla sale seria sede desde dale pide dime diez dos idea ideal ese aire arte avisa base bola cable
-cena cine clase coche copia dado dolor hielo isla jugar lana lugar lunes mapa nube ola papel pelo
-perro piso pluma rama red reloj rosa ruta seco sed sigue tabla taza techo tela tren uva vaso vela
-verde vino viento zapato calor comer correr dulce feliz fuerte hablar hacer joya libre llave
-`);
 
 export const ENGLISH_WORDS: string[] = split(`
 a able about add after all also an and any are ask at back bad bag ball be bed best big bill bit

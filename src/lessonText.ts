@@ -1,4 +1,4 @@
-import { ENGLISH_WORDS, SPANISH_WORDS } from "./words";
+import { ENGLISH_WORDS } from "./words";
 
 export interface LessonTextOptions {
   /** Unlocked keys: letters, `; , . / '` and space. */
@@ -40,7 +40,7 @@ export function lessonText({ keys, focus, weak = {}, rng, length }: LessonTextOp
   const letter = (pool: string[]) => pick(pool, pool.map(weight), rng);
   const span = (min: number, max: number) => min + Math.floor(rng() * (max - min + 1));
 
-  const real = [...new Set([...SPANISH_WORDS, ...ENGLISH_WORDS])].filter(
+  const real = [...new Set(ENGLISH_WORDS)].filter(
     (w) => w.length >= 2 && [...w].every((c) => letters.includes(c)),
   );
   const realWeights = real.map((w) => [...w].reduce((s, c) => s + weight(c) - 1, 1));

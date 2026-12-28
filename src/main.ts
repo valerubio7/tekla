@@ -10,7 +10,7 @@ import { feedback, slidesFor, tagOf, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
 import { pickText } from "./texts";
-import { paletteCss, parseSettings, serializeSettings } from "./settings";
+import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "./settings";
 import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from "./theme";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -18,8 +18,7 @@ mountCard($("card")); // before any element of the card is looked up
 const input = $("input") as HTMLTextAreaElement;
 const slideKeys = buildKeyboard($("pkbd"));
 const exKeys = buildKeyboard($("exk"));
-let hasCompose = false; // set from keyboard_info at startup
-let session = startSession(pickText(hasCompose));
+let session = startSession(pickText());
 
 // Lifecycle log to stderr. Never log typed characters: tekla does not record what you type.
 const dev = (line: string) => invoke("log", { line: `${new Date().toISOString().slice(11, 23)} ${line}` });
@@ -34,7 +33,8 @@ const span = (cls: string, s: string) => {
 const stage = $("stage");
 const card = $("card");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const VISIBLE_LIMIT_S = 180; // matches the Rust safety net
+let limitS: number | null = null; // emergency limit of this show (matches Rust); null = none (not blocking)
+let blocking = true;
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 let solidTimer: ReturnType<typeof setTimeout> | undefined;
 let flashError = false;
@@ -308,16 +308,19 @@ async function loadOmarchyPalette() {
 }
 
 // Settings written by `tekla settings`, applied before each exercise. A failed read keeps the current values.
-async function applySettings() {
+let current: Settings = DEFAULT_SETTINGS;
+async function applySettings(): Promise<Settings> {
   try {
     const s = parseSettings(await invoke<string | null>("load_settings"));
     const root = document.documentElement.style;
     root.setProperty("--card-radius", `${s.radius}px`);
     for (const [name, value] of Object.entries(paletteCss(s, omarchy))) root.setProperty(name, value);
     dev(`settings: ${serializeSettings(s)}`);
+    current = s;
   } catch (e) {
     dev(`load_settings failed, keeping current values: ${e}`);
   }
+  return current;
 }
 
 async function init() {
@@ -340,12 +343,10 @@ async function init() {
   try {
     const kb = await invoke<{ layout: string; keymap: string; kbOptions: string }>("keyboard_info");
     dev(`keyboard ${JSON.stringify(kb)}`);
-    hasCompose = kb.kbOptions.includes("compose");
   } catch (e) {
     dev(`keyboard_info failed: ${e}`);
-    hasCompose = false;
   }
-  dev(`hasCompose=${hasCompose} state=${JSON.stringify(scheduler.snapshot())}`);
+  dev(`state=${JSON.stringify(scheduler.snapshot())}`);
   ready = true;
 }
 init();
@@ -366,7 +367,7 @@ function recordExercise() {
 
 // Practice text of the current lesson; after stage 1 the real texts (L3).
 function exerciseText(): string {
-  if (stageDone(progress)) return pickText(hasCompose);
+  if (stageDone(progress)) return pickText();
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
   return lessonText({
@@ -410,17 +411,22 @@ function showExercise() {
   } else {
     beginExercise(false);
   }
-  const left = scheduler.postponesLeft;
-  postponeBtn.hidden = left === 0;
-  postponeBtn.textContent = `Posponer (quedan ${left})`;
   // Park the card above the top edge without animating, then show the (transparent) window.
   stage.classList.add("snap");
   stage.classList.remove("shown");
   if (!presenting) render(session.state);
   shown = true;
   shownAt = Date.now();
-  dev(`show postponesLeft=${left}`);
-  applySettings().then(() => invoke("show_overlay")).then(() => {
+  applySettings().then((s) => {
+    scheduler.setPostponeLimit(s.postpones);
+    const left = scheduler.postponesLeft;
+    postponeBtn.hidden = left === 0;
+    postponeBtn.textContent = left === Infinity ? "Posponer" : `Posponer (quedan ${left})`;
+    blocking = s.block;
+    limitS = s.block ? s.cardMinutes * 60 : null;
+    dev(`show postponesLeft=${left} block=${s.block} limitS=${limitS}`);
+    return invoke("show_overlay", { block: s.block, minutes: s.cardMinutes });
+  }).then(() => {
     input.focus();
     // Two frames so the window is mapped before the entrance starts.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -452,16 +458,36 @@ function finishExercise() {
   closeOverlay();
 }
 
-postponeBtn.addEventListener("click", () => {
-  if (!shown || ended || !scheduler.postpone(Date.now())) return;
+function postpone(): boolean {
+  if (!shown || ended || !scheduler.postpone(Date.now())) return false;
   shown = false;
   save();
   closeOverlay();
+  return true;
+}
+postponeBtn.addEventListener("click", postpone);
+
+// Not blocking: a click on the backdrop (not the card) postpones, or releases the exercise when no postpones are left.
+// The press must start on the backdrop too: a drag from the card released outside reports its click on the stage.
+let pressedOnStage = false;
+stage.addEventListener("pointerdown", (ev) => { pressedOnStage = ev.target === stage; });
+stage.addEventListener("click", (ev) => {
+  if (blocking || ev.target !== stage || !pressedOnStage || !shown || ended || postpone()) return;
+  if (presenting) {
+    // Like the timeout during the slides: nothing recorded, presentation stays unmarked.
+    shown = false;
+    clearTimeout(slideTimer);
+    scheduler.finish(Date.now());
+    save();
+    closeOverlay();
+  } else {
+    finishExercise();
+  }
 });
 
 listen("idle", () => { idle = true; dev("idle"); });
 listen("active", () => { idle = false; dev("active"); });
-// Safety net (Rust hid the overlay after 3 min): treat the exercise as released.
+// Safety net (Rust hid the overlay at its limit): treat the exercise as released.
 listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;
@@ -482,9 +508,9 @@ listen("overlay-timeout", () => {
 
 setInterval(() => {
   if (shown) {
-    // Remaining time of the 3-minute visible limit, shown only in the last 30 s.
-    const left = Math.max(0, VISIBLE_LIMIT_S - Math.floor((Date.now() - shownAt) / 1000));
-    $("tm").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    // Remaining time of the visible limit, shown only in the last 30 s (never when there is no limit).
+    const left = limitS === null ? Infinity : Math.max(0, limitS - Math.floor((Date.now() - shownAt) / 1000));
+    if (left !== Infinity) $("tm").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     $("tm").style.visibility = left <= 30 ? "visible" : "hidden";
   }
   if (ready && !shown && idle && scheduler.isDue(Date.now())) showExercise();

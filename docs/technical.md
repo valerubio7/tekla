@@ -65,6 +65,11 @@ se testea sin levantar la app.
 
 - La ventana GTK de Tauri se convierte en superficie layer-shell: capa
   `Overlay`, anclada a los cuatro bordes y con teclado `Exclusive`.
+- Con "Bloquear el escritorio" apagado, cada aparición usa teclado
+  `OnDemand` (la tarjeta recibe el teclado al hacerle clic) y un clic en el
+  fondo, que empiece y termine fuera de la tarjeta, la quita: cuenta como
+  posponer, o como no aprobado si no quedan posposiciones. El desenfoque y el
+  aspecto son los mismos en los dos modos (`show_overlay` en `src-tauri/src/lib.rs`).
 - Lo que se tipea solo se lee con eventos del DOM dentro de esa ventana. La ñ y
   las tildes llegan como texto compuesto (`input` / `compositionend`).
 - Patrón comunitario, no oficial de Tauri (tauri-apps/tauri#2083). **Riesgo
@@ -84,8 +89,9 @@ se testea sin levantar la app.
 - Un ejercicio cuando pasó 1 hora desde el último completado. Después espera el
   evento `idle` (unos segundos).
 - La hora del último ejercicio se guarda en el estado: reiniciar no lo resetea.
-- Posponer: vuelve a los 15 minutos, como máximo 2 veces; después es
-  obligatorio.
+- Posponer: vuelve a los 15 minutos, como máximo 2 veces por defecto; el
+  límite se configura (0 a 5 o sin límite) y se relee antes de cada ejercicio
+  (`setPostponeLimit` en `src/scheduler.ts`). Después es obligatorio.
 - Compara marcas de tiempo, no temporizadores largos, para no fallar después de
   una suspensión.
 
@@ -127,14 +133,29 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
   queda trabada. Un atajo de Hyprland **no sirve**: con el teclado exclusivo,
   los atajos del compositor tampoco funcionan (comprobado en la prueba inicial).
   La salida tiene que estar dentro de la app y no depender de la página web:
-  un temporizador en Rust que esconde la ventana si sigue visible más de
-  3 minutos seguidos (el ejercicio cuenta como no aprobado), más el recurso de
-  una terminal de texto (Ctrl+Alt+F3, `pkill tekla`). Es una red de seguridad, no una forma de saltear ejercicios.
-  Cuando una lección empieza con su presentación, las diapositivas tienen sus
-  3 minutos y el reloj vuelve a empezar con el ejercicio (comando
-  `restart_overlay_clock`): la tarjeta puede quedar como máximo 6 minutos. Si se
-  corta durante las diapositivas, no se anota ejercicio y la presentación se
-  vuelve a mostrar.
+  un temporizador en Rust que esconde la ventana si sigue visible más del
+  tiempo de la tarjeta (3 minutos por defecto, configurable de 1 a 10; el
+  ejercicio cuenta como no aprobado), más el recurso de una terminal de texto
+  (Ctrl+Alt+F3, `pkill tekla`). Es una red de seguridad, no una forma de
+  saltear ejercicios. Con el teclado exclusivo siempre hay límite: si falta o
+  es inválido, vale 3 minutos (`emergency_limit`, con test). Sin bloquear no
+  hay límite, porque no hay teclado atrapado.
+  Cuando una lección empieza con su presentación, las diapositivas tienen su
+  propio límite y el reloj vuelve a empezar con el ejercicio (comando
+  `restart_overlay_clock`): la tarjeta puede quedar como máximo el doble del
+  límite. Si se corta durante las diapositivas, no se anota ejercicio y la
+  presentación se vuelve a mostrar.
+
+### Panel
+
+- `tekla settings` abre una ventana normal de 1280×800 con tres secciones
+  (`settings.html`, `src/settings/`): Progreso (lee `state.json` con
+  `load_state`, cálculos en `src/progressView.ts`), Configuración (bloquear,
+  tiempo de la tarjeta, posponer) y Apariencia (tema, radio). Diseño:
+  `design/panel-amplio/01-barra-lateral.html`.
+- `~/.config/tekla/settings.json` guarda `theme`, `radius`, `block`,
+  `cardMinutes` y `postpones`. Cada campo se valida aparte: uno faltante o
+  inválido vuelve a su valor por defecto (`src/settings.ts`).
 
 ## Tests
 
@@ -164,9 +185,10 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 6. Inicio automático y salida de emergencia.
 
 7. Etapa 1: lecciones, presentación y progreso (`odd/tasks/tekla-lecciones.md`).
+8. Panel con Progreso, Configuración y Apariencia (`odd/tasks/tekla-panel.md`).
 
-Después: etapas 2 a 4, el ajuste de caracteres del español, pares de letras,
-señal sorpresa, diagnóstico y vista de progreso.
+Después: etapas 2 a 4, pares de letras,
+señal sorpresa y diagnóstico.
 
 ## Datos verificados en Hyprland 0.57
 

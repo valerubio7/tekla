@@ -49,8 +49,17 @@ describe("lessonText", () => {
     for (let seed = 1; seed <= 500; seed++) {
       for (const w of gen(L6, "ei", seed).split(" ")) seen.add(w.replace(/[;,./']/g, ""));
     }
-    expect(seen.has("sala")).toBe(true);
+    expect(seen.has("side")).toBe(true);
     expect(seen.has("idea")).toBe(true);
+  });
+
+  test("real words are English only", () => {
+    const spanish = new Set(["sala", "falda", "casa", "hola", "nada", "gracias", "mundo", "libro", "tiene", "ahora"]);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 1000; seed++) {
+      for (const w of gen(FULL, "z", seed).split(" ")) seen.add(w.replace(/[;,./']/g, ""));
+    }
+    for (const w of spanish) expect(seen.has(w)).toBe(false);
   });
 
   test("punctuation attaches to words once unlocked", () => {
