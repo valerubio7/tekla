@@ -25,7 +25,7 @@ const median = (xs: number[]) => {
 };
 
 const SHOWN = 3; // letters named one by one in Progreso before they are only counted
-const STAGE: Record<Stage, string> = { 1: "Etapa 1 · Fundamentos", 2: "Etapa 2 · Fluidez" };
+const STAGE: Record<Stage, string> = { 1: "Etapa 1 · Fundamentos", 2: "Etapa 2 · Fluidez", 3: "Etapa 3 · Símbolos" };
 const CAPS = "mayúsculas";
 const PASS_PCT = Math.round(PASS_ACCURACY * 100);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

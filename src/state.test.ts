@@ -67,7 +67,7 @@ describe("parseState", () => {
   });
 
   test("present-but-invalid progress falls back to default and keeps the history (not corrupt)", () => {
-    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 21 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 21 }, { ...defaultProgress(), stageClosed: 3 }, { ...defaultProgress(), capsRing: [1] }, { ...defaultProgress(), recentWpm: [-1] }]) {
+    for (const bad of [null, "x", { lesson: "2" }, { ...defaultProgress(), keyStats: { f: [1] } }, { ...defaultProgress(), lesson: 29 }, { ...defaultProgress(), passedInLesson: -3 }, { ...defaultProgress(), passedInLesson: 1.5 }, { ...defaultProgress(), presented: 2.5 }, { ...defaultProgress(), presented: 29 }, { ...defaultProgress(), stageClosed: 4 }, { ...defaultProgress(), capsRing: [1] }, { ...defaultProgress(), recentWpm: [-1] }]) {
       const r = parseState(JSON.stringify({ ...valid, version: 2, progress: bad }), NOW);
       expect(r.corrupt).toBe(false);
       expect(r.state.history).toEqual(valid.history);
@@ -104,7 +104,7 @@ describe("parseState", () => {
     expect(p.lesson).toBe(20);
     expect(pendingClose(p)).toBe(2);
     p = markPresented(p);
-    expect(needsPresentation(p)).toBe(false);
+    expect(needsPresentation(p)).toBe(true); // lesson 20's slides
     expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
   });
 
@@ -138,5 +138,56 @@ describe("parseState", () => {
     const capsRing = [...Array(10).fill(false), ...Array(30).fill(true)];
     const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), capsRing } }), NOW);
     expect(progressOf(r.state).capsRing).toEqual(Array(30).fill(true));
+  });
+
+  test("S7: a stage-2-build file (version 1, lesson 20, stageClosed 2, presented 20) shows lesson 20's slides next", () => {
+    const old = { ...defaultProgress(), lesson: 20, presented: 20, stageClosed: 2 };
+    const p = progressOf(parseState(JSON.stringify({ ...valid, version: 1, progress: old }), NOW).state);
+    expect(p.presented).toBe(19);
+    expect(pendingClose(p)).toBeNull();
+    expect(needsPresentation(p)).toBe(true);
+    expect(markPresented(p).presented).toBe(20);
+    const absent = progressOf(parseState(JSON.stringify({ ...valid, progress: old }), NOW).state);
+    expect(absent.presented).toBe(19);
+  });
+
+  test("S7: a version-2 file at lesson 20 with presented 20 is not shown again", () => {
+    const p: Progress = { ...defaultProgress(), lesson: 20, presented: 20, stageClosed: 2 };
+    const r = progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state);
+    expect(r).toEqual(p);
+    expect(needsPresentation(r)).toBe(false);
+  });
+
+  test("lesson/presented up to 28 and stageClosed 3 are valid; beyond is rejected", () => {
+    const p: Progress = { ...defaultProgress(), lesson: 28, presented: 28, stageClosed: 3 };
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
+    for (const bad of [{ lesson: 29 }, { presented: 29 }, { stageClosed: 4 }]) {
+      const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...p, ...bad } }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect(r.state.progress).toBeUndefined();
+    }
+  });
+
+  test("full drive 1 -> 28 survives serialize/parse at every step", () => {
+    let p = defaultProgress();
+    const check = () => {
+      const r = parseState(serializeState({ ...valid, version: 2, progress: p }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect(progressOf(r.state)).toEqual(p);
+    };
+    let n = 0; // rotating start, so every key is hit however long the key list is
+    for (;;) {
+      while (needsPresentation(p)) { p = markPresented(p); check(); }
+      if (stageComplete(p, 3)) break;
+      const lesson = p.lesson;
+      while (p.lesson === lesson) {
+        const ks = [...unlockedKeys(lesson), ...(lesson >= 18 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "")];
+        p = recordExercise(p, { passed: true, keys: Array.from({ length: 40 }, (_, i) => ({ expected: ks[(n * 40 + i) % ks.length]!, ok: true })), bestWpm: 30.5 });
+        n++;
+        check();
+      }
+    }
+    expect(p.lesson).toBe(28);
+    expect(p.stageClosed).toBe(3);
   });
 });

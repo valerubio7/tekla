@@ -301,7 +301,7 @@ let ready = false; // the scheduler is built from the saved state before any exe
 
 // False when state.json exists but could not be read: saving a fresh state over it would erase the history.
 let canSave = true;
-const STATE_VERSION = 1;
+const STATE_VERSION = 2; // 2: lesson 20 has slides (a version-1 file at lesson 20 with presented 20 means they were not shown)
 const save = () => {
   if (!canSave) return;
   invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress }) }).catch((e) => dev(`save_state failed: ${e}`));

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { LESSONS } from "../curriculum";
+import { LESSONS, type Stage } from "../curriculum";
 import { currentStage, lessonStates, progressView, type Part, type View } from "../progressView";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "../settings";
 import { parseState, progressOf } from "../state";
@@ -26,16 +26,17 @@ const icon = (id: string) => {
 };
 
 // ---- Progreso ----
-const ROWS: Record<1 | 2, [string, number[]][]> = {
+const ROWS: Record<Stage, [string, number[]][]> = {
   1: [["Fila guía", [1, 2, 3, 4, 5, 16]], ["Fila de arriba", [6, 7, 8, 9, 10]], ["Fila de abajo", [11, 12, 13, 14, 15]]],
   2: [["Fluidez", [17, 18, 19]]],
+  3: [["Números y signos", [20, 21, 22]], ["Símbolos", [23, 24, 25]], ["Código", [26, 27]]],
 };
 // Stage-2 lessons add no keys: one wide keycap says what they practise.
-const STAGE2_CAP: Record<number, string> = { 17: "palabras", 18: "Aa", 19: "frase." };
+const STAGE2_CAP: Record<number, string> = { 17: "palabras", 18: "Aa", 19: "frase.", 26: "código", 27: "$ git" };
 const STATE_TEXT = { done: "hecha", cur: "lección actual", pend: "pendiente" };
 type States = ReturnType<typeof lessonStates>;
 
-function renderMap(states: States, stage: 1 | 2) {
+function renderMap(states: States, stage: Stage) {
   const first = ROWS[stage][0]![1][0]!;
   $("map").replaceChildren(...ROWS[stage].map(([title, ids]) => {
     const row = el("div", "mrow"), ol = el("ol");
@@ -44,7 +45,8 @@ function renderMap(states: States, stage: 1 | 2) {
       li.dataset.st = s;
       if (s === "cur") li.setAttribute("aria-current", "step");
       caps.setAttribute("aria-hidden", "true");
-      const chars = stage === 2 ? [STAGE2_CAP[n]!] : LESSONS[n - 1]!.keys.map(({ key }) => key);
+      const keys = LESSONS[n - 1]!.keys.map(({ key }) => key);
+      const chars = keys.length ? keys : [STAGE2_CAP[n]!];
       for (const c of chars) caps.append(el("span", "lk" + (c === " " ? " sp" : c.length > 1 ? " w" : ""), c === " " ? undefined : c));
       num.setAttribute("aria-hidden", "true");
       if (s === "done") num.append(icon("ok"));
@@ -83,7 +85,7 @@ function typeIn(box: HTMLElement, parts: Part[]) {
   }, 34);
 }
 
-function renderProgress(v: View, states: States, stage: 1 | 2) {
+function renderProgress(v: View, states: States, stage: Stage) {
   $("stage").textContent = v.stage;
   renderMap(states, stage);
   typeIn($("sentence"), v.sentence);

@@ -1,4 +1,4 @@
-import { LESSONS, pendingClose, STAGE_LAST, unlockedKeys, type Progress } from "./curriculum";
+import { LESSONS, pendingClose, STAGE_LAST, unlockedKeys, type Progress, type Stage } from "./curriculum";
 
 // Slides of a lesson presentation (design/presentacion-leccion/03-toca-para-seguir.html).
 export type Slide = {
@@ -84,9 +84,10 @@ const LESSON_1: Slide[] = [
 ];
 
 const LEARNED16 = unlockedKeys(STAGE_LAST[1]).join("");
-const CLOSE: Record<1 | 2, Slide[]> = {
+const CLOSE: Record<Stage, Slide[]> = {
   1: [{ title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
   2: [{ title: "Fluidez completa.", body: "Ahora, símbolos. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
+  3: [{ title: "Símbolos completos.", body: "Ahora, velocidad. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
 };
 
 const STAGE2: Record<17 | 18 | 19, Slide[]> = {

@@ -35,7 +35,7 @@ const isProgress = (v: unknown): v is Progress =>
   (v.lesson as number) <= LESSONS.length + 1 &&
   isCount(v.passedInLesson) &&
   isCount(v.presented, LESSONS.length + 1) &&
-  (v.stageClosed === undefined || v.stageClosed === 0 || v.stageClosed === 1 || v.stageClosed === 2) &&
+  (v.stageClosed === undefined || v.stageClosed === 0 || v.stageClosed === 1 || v.stageClosed === 2 || v.stageClosed === 3) &&
   (v.capsRing === undefined || (Array.isArray(v.capsRing) && v.capsRing.every((b) => typeof b === "boolean"))) &&
   Array.isArray(v.recentWpm) &&
   v.recentWpm.every((w) => isNum(w) && w >= 0) &&
@@ -66,6 +66,9 @@ export function parseState(raw: string | null, now: number): { state: State; cor
         // Stage-1-only build: presented 16/17 at lesson 17 meant "stage 1 done" and the close slide was not tracked;
         // clamp so the stage-1 close is shown (then lesson 17's slides) instead of skipped.
         if (progress.stageClosed === undefined && progress.presented > 16) state.progress.presented = 16;
+        // Stage-2 build (version < 2): it wrote presented 20 together with stageClosed 2 at its close, before lesson 20 had slides;
+        // clamp so lesson 20's slides are shown. A version-2 file with the same values means they were shown.
+        if ((version === undefined || (isNum(version) && version < 2)) && progress.lesson === 20 && progress.stageClosed === 2 && progress.presented === 20) state.progress.presented = 19;
       }
       return { state, corrupt: false };
     }
