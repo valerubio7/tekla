@@ -17,7 +17,7 @@ Product: docs/product.md ("Etapas", "Lecciones de la etapa 3", commit 443a834). 
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Curriculum + progress: lessons 20–27 (keys, fingers, shifted flag), stage 3 thresholds/boundaries, stage-3 close, state compatibility (version bump) | S1, S4, S7 | worker + verify | |
+| T1 ✅ | Curriculum + progress: lessons 20–27 (keys, fingers, shifted flag), stage 3 thresholds/boundaries, stage-3 close, state compatibility (version bump) | S1, S4, S7 | worker + verify + native review | a2fbd5b |
 | T2 | Stage-3 content generators (20–25 mixed text, 26 code, 27 commands) | S5 | worker | |
 | T3 | Presentation + flow: slides 20–27 and stage-3 close, symbol + Shift marking, Shift notice for symbols, text routing | S2, S3, S5, S7 | worker | |
 | T4 | Panel Progreso for stage 3 | S6 | worker | |
@@ -26,4 +26,5 @@ Product: docs/product.md ("Etapas", "Lecciones de la etapa 3", commit 443a834). 
 ## Log
 
 - L1 (user's request): "definamos la etapa 3"; choices: "Dos lecciones: 1–5 y 6–0 (Recomendado)", "95 % como siempre", "25 ppm, como la etapa 2", code "TypeScript / JavaScript", "Rust", "Python y Go", "Comandos de git y de shell"; "dale" to implement (no mockup, same machinery). Definition commit 443a834.
+- L3: T1 (Risk: item 1). Independent verify: S1, S4, S7 met, no defects (stage-2 build file at lesson 20 shows lesson-20 slides once, version 2 is not clamped again, stage 1–2 parses identical to the baseline). Native review approved (review-5adcf63f7992dbe4) with advisory R3-partial-stage3-flow (no slides or text for 20–27 yet): delivered by T2/T3 before publishing. Accepted verify advisories: a hand-edited string version skips the clamp; a hand-edited lesson-20 file with passedInLesson > 0 is also clamped.
 - L2 (parent decisions): stats keep keying by the typed character (shifted symbols are their own keys: `!` ≠ `1`). Lesson numbering is global (20–27); lesson 28 = stage 3 complete until stage 4 exists, then exercises fall back to src/texts.ts. Compatibility: the stage-2 build writes presented 20 at the stage-2 close, the same value the new build writes after lesson 20's slides — disambiguate with the state `version` (files with version < 2 at lesson 20 and stageClosed 2 get presented clamped to 19). Risk for T1: item 1 → independent verify + native review.
