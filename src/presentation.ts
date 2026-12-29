@@ -19,11 +19,24 @@ const NAMES: Record<string, string> = {
   ".": "el punto",
   "/": "la barra",
   "'": "el apóstrofo",
+  ..."el uno,el dos,el tres,el cuatro,el cinco,el seis,el siete,el ocho,el nueve".split(",").reduce((o, n, i) => ({ ...o, [i + 1]: n }), {}),
+  "0": "el cero",
+  ":": "los dos puntos", '"': "las comillas", "-": "el guion", "?": "el signo de pregunta", "!": "el signo de exclamación",
+  "(": "el paréntesis de apertura", ")": "el paréntesis de cierre", "[": "el corchete de apertura", "]": "el corchete de cierre",
+  "{": "la llave de apertura", "}": "la llave de cierre", "<": "el menor que", ">": "el mayor que",
+  "=": "el igual", "+": "el más", "*": "el asterisco", "|": "la barra vertical", "&": "el ampersand", _: "el guion bajo", "\\": "la barra invertida",
+  "~": "la virgulilla", $: "el signo pesos", "#": "el numeral", "@": "la arroba", "%": "el porcentaje", "^": "el acento circunflejo", "`": "el acento grave",
+};
+
+/** Key of the US layout that types each shifted symbol (with Shift). */
+export const BASE: Record<string, string> = {
+  "!": "1", "@": "2", "#": "3", $: "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
+  _: "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/", "~": "`",
 };
 
 /** Name with article, as used in slides and feedback: "la f", "el espacio", "la coma". */
 export const keyName = (k: string) => NAMES[k] ?? (/^[A-Z]$/.test(k) ? `la ${k} mayúscula` : `la ${k}`);
-const bare = (k: string) => (NAMES[k] ? NAMES[k].replace(/^(el|la) /, "") : k);
+const bare = (k: string) => (/^\d$/.test(k) ? k : NAMES[k] ? NAMES[k].replace(/^(el|la|los|las) /, "") : k);
 
 export function feedback(pressed: string, wanted: string): { ok: boolean; text: string } {
   if (pressed === wanted) return { ok: true, text: "Bien." };
@@ -32,18 +45,20 @@ export function feedback(pressed: string, wanted: string): { ok: boolean; text: 
 
 const ROW_TAG = { guia: "Fila guía", superior: "Fila de arriba", inferior: "Fila de abajo" };
 const STAGE2_TAG: Record<number, string> = { 17: "Palabras", 18: "Mayúsculas", 19: "Frases" };
+const STAGE3_TAG: Record<number, string> = { 20: "Números", 21: "Números", 22: "Puntuación", 23: "Pares", 24: "Operadores", 25: "Terminal", 26: "Código", 27: "Comandos" };
 export const tagOf = (lesson: number) =>
-  lesson > STAGE_LAST[2] ? "Etapa 2 completa"
+  lesson > STAGE_LAST[3] ? "Etapa 3 completa"
+  : lesson > STAGE_LAST[2] ? `Lección ${lesson} de ${STAGE_LAST[3]} · ${STAGE3_TAG[lesson]}`
   : lesson > STAGE_LAST[1] ? `Lección ${lesson} de ${STAGE_LAST[2]} · ${STAGE2_TAG[lesson]}`
   : `Lección ${lesson} de ${STAGE_LAST[1]} · ${ROW_TAG[LESSONS[lesson - 1]!.row]}`;
 
-// Shift hand (S3): the hand of a letter comes from the stage-1 finger table; a capital wants the opposite Shift.
+// Shift hand (S3): the hand of a key comes from the finger table; a capital or a shifted symbol wants the opposite Shift.
 const HAND: Record<string, "izquierdo" | "derecho"> = {};
 for (const l of LESSONS) for (const k of l.keys) HAND[k.key] = k.finger.endsWith("izquierdo") ? "izquierdo" : "derecho";
-/** Drawn id of the Shift a capital should use (opposite hand); undefined when `c` is not a capital letter. */
+/** Drawn id of the Shift a capital or shifted symbol should use (opposite hand); undefined for any other char. */
 export const shiftFor = (c: string): "ls" | "rs" | undefined =>
-  /^[A-Z]$/.test(c) ? (HAND[c.toLowerCase()] === "izquierdo" ? "rs" : "ls") : undefined;
-/** Coach notice when a capital was typed with the Shift of its own hand; "" otherwise (or when no Shift was seen). */
+  /^[A-Z]$/.test(c) || BASE[c] ? (HAND[c.toLowerCase()] === "izquierdo" ? "rs" : "ls") : undefined;
+/** Coach notice when a capital or shifted symbol was typed with the Shift of its own hand; "" otherwise (or when no Shift was seen). */
 export const shiftNotice = (c: string, used: "ls" | "rs" | null): string =>
   used !== null && shiftFor(c) !== undefined && shiftFor(c) !== used ? "Shift con la otra mano." : "";
 
@@ -74,6 +89,24 @@ function keySlide(n: number, i: number): Slide {
   return { title, body, wait: key, keys: { learned, origin, nw: key }, fingers: true };
 }
 
+// Stage 3: the finger's resting key is where it starts.
+const HOME_OF: Record<string, string> = {
+  "meñique izquierdo": "a", "anular izquierdo": "s", "medio izquierdo": "d", "índice izquierdo": "f",
+  "índice derecho": "j", "medio derecho": "k", "anular derecho": "l", "meñique derecho": ";",
+};
+
+function symbolSlide(n: number, i: number): Slide {
+  const { key, finger, shifted } = LESSONS[n - 1]!.keys[i]!;
+  const learned = [...unlockedKeys(n - 1), ...LESSONS[n - 1]!.keys.slice(0, i).map((k) => k.key)].join("");
+  const name = /^\d$/.test(key) ? `el ${key}` : keyName(key);
+  const title = `Nueva: ${bare(key)}. ${fingerTitle(finger)}.`;
+  const origin = HOME_OF[finger]!;
+  const body = shifted
+    ? `Tocá ${name}: Shift ${shiftFor(key) === "ls" ? "izquierdo" : "derecho"} + ${BASE[key]}.`
+    : `Subí desde ${keyName(origin)}${"[]\\".includes(key) ? " hasta la fila de arriba" : " hasta la fila de números"}, tocá ${name} y volvé.`;
+  return { title, body, wait: key, keys: { learned, origin, nw: key }, fingers: true };
+}
+
 const LESSON_1: Slide[] = [
   { title: "Las manos van en la fila del medio.", body: "Los dedos descansan ahí: salen a buscar cada tecla y vuelven. No mires el teclado; mirá la pantalla.", wait: null, keys: { hl: HOME8 } },
   { title: "Un dedo para cada tecla.", body: "Cada dedo tiene su tecla en la fila del medio. Los pulgares van en el espacio.", wait: null, keys: { hl: HOME8 + " " }, fingers: true },
@@ -100,8 +133,11 @@ const STAGE2: Record<17 | 18 | 19, Slide[]> = {
   19: [{ title: "Frases completas: mayúscula al empezar y punto al terminar.", body: "Frases reales, con coma y apóstrofo donde van.", wait: null, keys: { learned: LEARNED16 } }],
 };
 
-/** Slides of lesson `n` (1..19). */
+/** Slides of lesson `n` (1..27). */
 export function slidesFor(n: number): Slide[] {
+  if (n === 26) return [{ title: "Código real.", body: "Leé la línea entera antes de tipearla; los símbolos ya los sabés.", wait: null, keys: { learned: unlockedKeys(25).join("") } }];
+  if (n === 27) return [{ title: "Comandos reales.", body: "git y la terminal: pipes y redirecciones.", wait: null, keys: { learned: unlockedKeys(25).join("") } }];
+  if (n > STAGE_LAST[2]) return LESSONS[n - 1]!.keys.map((_, i) => symbolSlide(n, i));
   if (n > STAGE_LAST[1]) return STAGE2[n as 17 | 18 | 19];
   if (n === 1) return LESSON_1;
   return LESSONS[n - 1]!.keys.map((_, i) => keySlide(n, i));
