@@ -120,7 +120,7 @@ const LEARNED16 = unlockedKeys(STAGE_LAST[1]).join("");
 const CLOSE: Record<Stage, Slide[]> = {
   1: [{ title: "Fundamentos completos.", body: "Ahora, palabras reales. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
   2: [{ title: "Fluidez completa.", body: "Ahora, símbolos. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
-  3: [{ title: "Símbolos completos.", body: "Ahora, velocidad. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
+  3: [{ title: "Símbolos completos.", body: "Curso completo. Ahora, a mantenerlo. Tocá espacio para seguir.", wait: " ", keys: { learned: LEARNED16 } }],
 };
 
 const STAGE2: Record<17 | 18 | 19, Slide[]> = {

@@ -84,7 +84,6 @@ historial de los ejercicios ya muestra el avance.
 | 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Las 16 lecciones: cada una con ≥95% y ≥20 ppm |
 | 2. Fluidez | Palabras y frases reales en inglés, mayúsculas | Texto real con ≥95% y ≥25 ppm |
 | 3. Símbolos | Números, puntuación, código, comandos de terminal | Las 8 lecciones: cada una con ≥95% y ≥25 ppm |
-| 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal, que calcula tekla |
 
 Los umbrales de cada etapa son estimaciones iniciales, a ajustar con el uso.
 
@@ -196,23 +195,18 @@ Shift juntos. Los números van en dos lecciones ("Dos lecciones: 1–5 y 6–0")
 - **Texto**: lecciones 20 a 25, palabras en inglés mezcladas con las teclas
   nuevas en uso real (números, rutas, expresiones); 26, líneas de código de
   TypeScript/JavaScript, Rust, Python y Go; 27, comandos de git y de shell.
-- **Cierre**: "Símbolos completos. Ahora, velocidad."
-
-### Etapa 4
-
-No suma teclas. Mezcla texto, código y comandos, y agrega desafíos cortos de
-velocidad: 15 s lo más rápido posible sin bajar del 95%. La meta personal la
-calcula tekla desde tu propio historial ("Desde tu propio historial"): tu
-velocidad al empezar la etapa 4 (la mediana de tus últimos ejercicios
-aprobados de la etapa 3) +50%, y nunca menos de 40 ppm.
+- **Cierre**: "Símbolos completos." / "Curso completo. Ahora, a mantenerlo."
 
 Tipos de ejercicio por etapa:
 
 - Etapa 1: repaso de la lección y teclas débiles, solo con las teclas desbloqueadas.
 - Etapas 2 y 3: teclas débiles y texto real corto (una frase, un snippet, un comando).
-- Etapa 4: se suman desafíos cortos de velocidad.
 
-Después de la etapa 4 las interrupciones siguen como **mantenimiento**, para no
+No hay etapa de velocidad ("cambio de planes vamos a quitar tambien lo de
+velocidad"): el curso termina en la etapa 3. La velocidad se sigue registrando
+en cada ejercicio.
+
+Después de la etapa 3 las interrupciones siguen como **mantenimiento**, para no
 perder la habilidad (Baddeley y Longman midieron una pérdida de cerca del 30% de
 velocidad después de un mes sin practicar).
 
