@@ -135,7 +135,8 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
   opuesto; si se usa el Shift de la misma mano, cuenta como bien y el entrenador
   avisa.
 - Después de la lección 27 (lección 28 = curso completo), los ejercicios de
-  mantenimiento usan las frases de `src/texts.ts`.
+  mantenimiento mezclan frases, texto con símbolos, código y comandos, con más
+  peso para las teclas débiles (`maintenanceText` en `src/texts.ts`).
 
 ### Inicio y salida de emergencia
 

@@ -11,7 +11,7 @@ import { stage3Text } from "./stage3Text";
 import { feedback, presentationFor, shiftNotice, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
-import { pickText } from "./texts";
+import { maintenanceText, pickText } from "./texts";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "./settings";
 import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from "./theme";
 
@@ -379,11 +379,11 @@ function recordExercise() {
   save();
 }
 
-// Practice text of the current lesson; after stage 2 the real texts (L3).
+// Practice text of the current lesson; after the course, maintenance mixing everything learned.
 function exerciseText(): string {
-  if (stageComplete(progress, 3)) return pickText();
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
+  if (stageComplete(progress, 3)) return maintenanceText({ weak, rng: Math.random });
   if (progress.lesson > 19) {
     const stage3 = LESSONS.slice(19, progress.lesson).flatMap((l) => l.keys.map((k) => k.key)).join("");
     return stage3Text({ lesson: progress.lesson, keys: stage3, focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""), weak, rng: Math.random });
