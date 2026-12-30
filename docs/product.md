@@ -44,15 +44,15 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 | Posponés | "Pospuesto. Te queda 1." |
 | Subís de etapa | "Fundamentos completos. Ahora, palabras reales." |
 
-## Los cuatro momentos
+## Los tres momentos
 
-1. **Diagnóstico**: medir tu punto de partida y tu avance cada tanto. No te
-   saltea etapas: sirve para ver cuánto mejoraste. Al inicio avisa que al
-   principio vas a tipear mucho más lento que hoy, y que es esperable.
-2. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
-3. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
+No hay una prueba de diagnóstico aparte ("me parecxe q no hace falta esto"): el
+historial de los ejercicios ya muestra el avance.
+
+1. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
+2. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
    corazón del producto.
-4. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
+3. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
    (el que se abre desde el lanzador), junto a la configuración, y muestra:
    - el mapa de lecciones de la etapa: cuáles completaste, en cuál estás y
      cuáles faltan;
@@ -202,8 +202,9 @@ Shift juntos. Los números van en dos lecciones ("Dos lecciones: 1–5 y 6–0")
 
 No suma teclas. Mezcla texto, código y comandos, y agrega desafíos cortos de
 velocidad: 15 s lo más rápido posible sin bajar del 95%. La meta personal la
-calcula tekla a partir del diagnóstico inicial; por eso la etapa 4 necesita el
-diagnóstico.
+calcula tekla desde tu propio historial ("Desde tu propio historial"): tu
+velocidad al empezar la etapa 4 (la mediana de tus últimos ejercicios
+aprobados de la etapa 3) +50%, y nunca menos de 40 ppm.
 
 Tipos de ejercicio por etapa:
 
