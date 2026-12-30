@@ -248,7 +248,7 @@ describe("stage 3", () => {
     expect(tagOf(27)).toBe("Lección 27 de 27 · Comandos");
     const close = presentationFor({ ...defaultProgress(), lesson: 28, stageClosed: 2 });
     expect(close.tag).toBe("Etapa 3 completa");
-    expect(close.slides[0]).toMatchObject({ title: "Símbolos completos.", body: "Ahora, velocidad. Tocá espacio para seguir." });
+    expect(close.slides[0]).toMatchObject({ title: "Símbolos completos.", body: "Curso completo. Ahora, a mantenerlo. Tocá espacio para seguir." });
     expect(presentationFor({ ...defaultProgress(), lesson: 20, stageClosed: 2 }).slides).toEqual(slidesFor(20));
   });
 

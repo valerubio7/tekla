@@ -134,8 +134,9 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
   Para una mayúscula o un símbolo con Shift se marcan su tecla y el Shift
   opuesto; si se usa el Shift de la misma mano, cuenta como bien y el entrenador
   avisa.
-- Después de la lección 27 (lección 28 = etapa 3 completa), hasta que exista la
-  etapa 4, los ejercicios usan las frases de `src/texts.ts`.
+- Después de la lección 27 (lección 28 = curso completo), los ejercicios de
+  mantenimiento mezclan frases, texto con símbolos, código y comandos, con más
+  peso para las teclas débiles (`maintenanceText` en `src/texts.ts`).
 
 ### Inicio y salida de emergencia
 
@@ -200,8 +201,8 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 8. Panel con Progreso, Configuración y Apariencia (`odd/tasks/tekla-panel.md`).
 9. Etapa 2 (`odd/tasks/tekla-etapa-2.md`) y etapa 3 (`odd/tasks/tekla-etapa-3.md`).
 
-Después: etapa 4, pares de letras,
-señal sorpresa y diagnóstico.
+Después: pares de letras,
+y señal sorpresa.
 
 ## Datos verificados en Hyprland 0.57
 

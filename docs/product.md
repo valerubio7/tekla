@@ -44,15 +44,15 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 | Posponés | "Pospuesto. Te queda 1." |
 | Subís de etapa | "Fundamentos completos. Ahora, palabras reales." |
 
-## Los cuatro momentos
+## Los tres momentos
 
-1. **Diagnóstico**: medir tu punto de partida y tu avance cada tanto. No te
-   saltea etapas: sirve para ver cuánto mejoraste. Al inicio avisa que al
-   principio vas a tipear mucho más lento que hoy, y que es esperable.
-2. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
-3. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
+No hay una prueba de diagnóstico aparte ("me parecxe q no hace falta esto"): el
+historial de los ejercicios ya muestra el avance.
+
+1. **Aprendizaje**: una sesión guiada diaria y corta (15 a 30 min) que elegís hacer vos.
+2. **Interrupción**: ejercicios cortos (30 a 60 s) que la app te impone. Es el
    corazón del producto.
-4. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
+3. **Progreso**: ver cómo avanzás por las etapas. Se ve en el panel de tekla
    (el que se abre desde el lanzador), junto a la configuración, y muestra:
    - el mapa de lecciones de la etapa: cuáles completaste, en cuál estás y
      cuáles faltan;
@@ -84,7 +84,6 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 | 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Las 16 lecciones: cada una con ≥95% y ≥20 ppm |
 | 2. Fluidez | Palabras y frases reales en inglés, mayúsculas | Texto real con ≥95% y ≥25 ppm |
 | 3. Símbolos | Números, puntuación, código, comandos de terminal | Las 8 lecciones: cada una con ≥95% y ≥25 ppm |
-| 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal, que calcula tekla |
 
 Los umbrales de cada etapa son estimaciones iniciales, a ajustar con el uso.
 
@@ -196,22 +195,18 @@ Shift juntos. Los números van en dos lecciones ("Dos lecciones: 1–5 y 6–0")
 - **Texto**: lecciones 20 a 25, palabras en inglés mezcladas con las teclas
   nuevas en uso real (números, rutas, expresiones); 26, líneas de código de
   TypeScript/JavaScript, Rust, Python y Go; 27, comandos de git y de shell.
-- **Cierre**: "Símbolos completos. Ahora, velocidad."
-
-### Etapa 4
-
-No suma teclas. Mezcla texto, código y comandos, y agrega desafíos cortos de
-velocidad: 15 s lo más rápido posible sin bajar del 95%. La meta personal la
-calcula tekla a partir del diagnóstico inicial; por eso la etapa 4 necesita el
-diagnóstico.
+- **Cierre**: "Símbolos completos." / "Curso completo. Ahora, a mantenerlo."
 
 Tipos de ejercicio por etapa:
 
 - Etapa 1: repaso de la lección y teclas débiles, solo con las teclas desbloqueadas.
 - Etapas 2 y 3: teclas débiles y texto real corto (una frase, un snippet, un comando).
-- Etapa 4: se suman desafíos cortos de velocidad.
 
-Después de la etapa 4 las interrupciones siguen como **mantenimiento**, para no
+No hay etapa de velocidad ("cambio de planes vamos a quitar tambien lo de
+velocidad"): el curso termina en la etapa 3. La velocidad se sigue registrando
+en cada ejercicio.
+
+Después de la etapa 3 las interrupciones siguen como **mantenimiento**, para no
 perder la habilidad (Baddeley y Longman midieron una pérdida de cerca del 30% de
 velocidad después de un mes sin practicar).
 
