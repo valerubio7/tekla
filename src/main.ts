@@ -7,6 +7,7 @@ import { defaultProgress, LESSONS, markPresented, needsPresentation, recordExerc
 import { buildKeyboard, capsNotice, clearPressed, flashKey, keyIdOfCode, paintKeyboard, pressKey, setCapsLight, wantKey } from "./keyboard";
 import { lessonText } from "./lessonText";
 import { stage2Text } from "./stage2Text";
+import { stage3Text } from "./stage3Text";
 import { feedback, presentationFor, shiftNotice, type Slide } from "./presentation";
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
@@ -301,7 +302,7 @@ let ready = false; // the scheduler is built from the saved state before any exe
 
 // False when state.json exists but could not be read: saving a fresh state over it would erase the history.
 let canSave = true;
-const STATE_VERSION = 1;
+const STATE_VERSION = 2; // 2: lesson 20 has slides (a version-1 file at lesson 20 with presented 20 means they were not shown)
 const save = () => {
   if (!canSave) return;
   invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress }) }).catch((e) => dev(`save_state failed: ${e}`));
@@ -380,9 +381,13 @@ function recordExercise() {
 
 // Practice text of the current lesson; after stage 2 the real texts (L3).
 function exerciseText(): string {
-  if (stageComplete(progress, 2)) return pickText();
+  if (stageComplete(progress, 3)) return pickText();
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
+  if (progress.lesson > 19) {
+    const stage3 = LESSONS.slice(19, progress.lesson).flatMap((l) => l.keys.map((k) => k.key)).join("");
+    return stage3Text({ lesson: progress.lesson, keys: stage3, focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""), weak, rng: Math.random });
+  }
   if (progress.lesson > 16) return stage2Text({ lesson: progress.lesson as 17 | 18 | 19, weak, rng: Math.random });
   return lessonText({
     keys: unlockedKeys(progress.lesson).join(""),
@@ -405,7 +410,7 @@ function beginExercise(first: boolean) {
   clearAllPressed();
   card.classList.toggle("pres", first);
   card.classList.toggle("pex", first);
-  $("exk").hidden = !(first && !stageComplete(progress, 2));
+  $("exk").hidden = !(first && !stageComplete(progress, 3));
   render(session.state);
 }
 

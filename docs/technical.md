@@ -115,21 +115,27 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
 
 ### Lecciones
 
-- `src/curriculum.ts`: las lecciones 1–16 (etapa 1) y 17–19 (etapa 2) y la
-  regla para pasar de lección: al menos 8 ejercicios aprobados, la mediana de
-  los últimos 3 aprobados ≥ 20 ppm (etapa 1) o ≥ 25 ppm (etapa 2), y el acierto
-  de lo que la lección enseña: cada tecla nueva (etapa 1), cada letra (17), las
-  últimas 30 mayúsculas en orden, `capsRing` (18), nada extra (19). Los cierres
-  de etapa se anotan aparte (`stageClosed`): un `state.json` de la versión
-  anterior en la lección 17 se lee como "falta el cierre de la etapa 1".
-- `src/lessonText.ts` (etapa 1) y `src/stage2Text.ts` (etapa 2) + `src/words.ts`:
-  el texto de cada ejercicio, siempre en inglés.
+- `src/curriculum.ts`: las lecciones 1–16 (etapa 1), 17–19 (etapa 2) y 20–27
+  (etapa 3) y la regla para pasar de lección: al menos 8 ejercicios aprobados,
+  la mediana de los últimos 3 aprobados ≥ 20 ppm (etapa 1) o ≥ 25 ppm (etapas 2
+  y 3), y el acierto de lo que la lección enseña: cada tecla nueva (etapa 1 y
+  lecciones 20–25), cada letra (17), las últimas 30 mayúsculas en orden,
+  `capsRing` (18), nada extra (19, 26 y 27). Los cierres de etapa se anotan
+  aparte (`stageClosed`). Compatibilidad con versiones anteriores: un
+  `state.json` en la lección 17 sin `stageClosed` se lee como "falta el cierre
+  de la etapa 1"; uno con `version` < 2 en la lección 20, `stageClosed` 2 y
+  `presented` 20 se lee como "faltan las diapositivas de la lección 20"
+  (`STATE_VERSION` 2 en `src/main.ts`).
+- `src/lessonText.ts` (etapa 1), `src/stage2Text.ts` (etapa 2) y
+  `src/stage3Text.ts` + `src/codeSamples.ts` (etapa 3) + `src/words.ts`: el
+  texto de cada ejercicio, siempre en inglés.
 - `src/presentation.ts` + `src/keyboard.ts`: las diapositivas de cada lección
   y el teclado dibujado (diseño: `design/presentacion-leccion/03-toca-para-seguir.html`).
-  Para una mayúscula se marcan la letra y el Shift opuesto; si se usa el Shift
-  de la misma mano, cuenta como bien y el entrenador avisa.
-- Después de la lección 19 (lección 20 = etapa 2 completa), hasta que exista la
-  etapa 3, los ejercicios usan las frases de `src/texts.ts`.
+  Para una mayúscula o un símbolo con Shift se marcan su tecla y el Shift
+  opuesto; si se usa el Shift de la misma mano, cuenta como bien y el entrenador
+  avisa.
+- Después de la lección 27 (lección 28 = etapa 3 completa), hasta que exista la
+  etapa 4, los ejercicios usan las frases de `src/texts.ts`.
 
 ### Inicio y salida de emergencia
 
@@ -192,8 +198,9 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 
 7. Etapa 1: lecciones, presentación y progreso (`odd/tasks/tekla-lecciones.md`).
 8. Panel con Progreso, Configuración y Apariencia (`odd/tasks/tekla-panel.md`).
+9. Etapa 2 (`odd/tasks/tekla-etapa-2.md`) y etapa 3 (`odd/tasks/tekla-etapa-3.md`).
 
-Después: etapas 2 a 4, pares de letras,
+Después: etapa 4, pares de letras,
 señal sorpresa y diagnóstico.
 
 ## Datos verificados en Hyprland 0.57

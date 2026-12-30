@@ -1,17 +1,17 @@
 import { PASS_ACCURACY, type KeyOutcome } from "./engine/session";
 
 export type Row = "guia" | "superior" | "inferior";
-export type LessonKey = { key: string; finger: string };
-export type Stage = 1 | 2;
-/** What a stage-2 lesson assesses instead of new keys: 17 each lowercase letter, 18 the capitals together, 19 the exercise itself. */
-export type Assesses = "letters" | "capitals" | "sentences";
+export type LessonKey = { key: string; finger: string; shifted?: true };
+export type Stage = 1 | 2 | 3;
+/** What a stage-2/3 lesson assesses instead of new keys: 17 each lowercase letter, 18 the capitals together, 19 the exercise itself; 26 code, 27 commands. */
+export type Assesses = "letters" | "capitals" | "sentences" | "code" | "commands";
 export type Lesson = { id: number; stage: Stage; row: Row; keys: LessonKey[]; assesses?: Assesses };
 
 export const MIN_EXERCISES = 8;
 export const MIN_WPM = 20; // stage 1's threshold, kept for compatibility; use minWpmFor
-const STAGE_MIN_WPM: Record<Stage, number> = { 1: 20, 2: 25 };
+const STAGE_MIN_WPM: Record<Stage, number> = { 1: 20, 2: 25, 3: 25 };
 /** Last lesson id of each stage: a stage is complete when progress.lesson is past it. */
-export const STAGE_LAST: Record<Stage, number> = { 1: 16, 2: 19 };
+export const STAGE_LAST: Record<Stage, number> = { 1: 16, 2: 19, 3: 27 };
 export const STATS_WINDOW = 30;
 const WPM_WINDOW = 3;
 
@@ -28,6 +28,16 @@ fset("yuhjnm", "índice derecho");
 fset("ik,", "medio derecho");
 fset("ol.", "anular derecho");
 fset("p;/'", "meñique derecho");
+// Stage 3 (US layout; digits take the finger of the letter below, symbols the finger of their key).
+fset("1`~!", "meñique izquierdo");
+fset("2@", "anular izquierdo");
+fset("3#", "medio izquierdo");
+fset("45$%", "índice izquierdo");
+fset("67^&", "índice derecho");
+fset("8*<", "medio derecho");
+fset("9(>", "anular derecho");
+fset("0)-_=+[]{}\\|:\"?", "meñique derecho");
+const SHIFTED = new Set(Array.from('!:"?(){}<>+*|&_~$#@%^'));
 FINGER[" "] = "pulgares";
 
 const PLAN: [Row, string][] = [
@@ -39,6 +49,11 @@ const PLAN: [Row, string][] = [
 
 const STAGE2: [Row, Assesses][] = [["guia", "letters"], ["guia", "capitals"], ["guia", "sentences"]];
 
+const STAGE3: [Row, string][] = [
+  ["superior", "12345"], ["superior", "67890"], ["guia", ':"-?!'],
+  ["superior", "()[]{}<>"], ["guia", "=+*|&_\\"], ["superior", "~$#@%^`"],
+];
+
 export const LESSONS: readonly Lesson[] = [
   ...PLAN.map(([row, keys], i): Lesson => ({
     id: i + 1,
@@ -48,11 +63,20 @@ export const LESSONS: readonly Lesson[] = [
   })),
   // Stage 2 adds no keys (they are all unlocked); numbering stays global.
   ...STAGE2.map(([row, assesses], i): Lesson => ({ id: PLAN.length + i + 1, stage: 2, row, keys: [], assesses })),
+  ...STAGE3.map(([row, keys], i): Lesson => ({
+    id: PLAN.length + STAGE2.length + i + 1,
+    stage: 3,
+    row,
+    keys: Array.from(keys).map((key) => ({ key, finger: FINGER[key]!, ...(SHIFTED.has(key) && { shifted: true as const }) })),
+  })),
+  // 26 and 27 add no keys; they assess real code and real commands.
+  ...(["code", "commands"] as const).map((assesses, i): Lesson => ({ id: 26 + i, stage: 3, row: "guia", keys: [], assesses })),
 ];
 
-export const stageOf = (lesson: number): Stage => LESSONS[lesson - 1]!.stage;
+// Lesson 28 (stage 3 complete) has no entry: it stays in the last stage.
+export const stageOf = (lesson: number): Stage => LESSONS[Math.min(lesson, LESSONS.length) - 1]!.stage;
 export const minWpmFor = (lesson: number): number => STAGE_MIN_WPM[stageOf(lesson)];
-/** True once every lesson of `stage` is done (lesson 20 = stage 2 complete until stage 3 exists). */
+/** True once every lesson of `stage` is done (lesson 28 = stage 3 complete until stage 4 exists). */
 export const stageComplete = (p: Progress, stage: Stage) => p.lesson > STAGE_LAST[stage];
 
 /** All keys of lessons 1..n, space included. */
@@ -60,7 +84,7 @@ export const unlockedKeys = (n: number): string[] =>
   LESSONS.slice(0, n).flatMap((l) => l.keys.map((k) => k.key));
 
 export type Progress = {
-  lesson: number; // 1..19; 17 = stage 1 complete (start of stage 2); 20 = stage 2 complete
+  lesson: number; // 1..28; 17 = stage 1 complete (start of stage 2); 20 = stage 2 complete (start of stage 3); 28 = stage 3 complete
   passedInLesson: number;
   keyStats: Record<string, boolean[]>; // last STATS_WINDOW outcomes per key, oldest first
   recentWpm: number[]; // best-attempt WPM of the last passed exercises in this lesson
@@ -76,19 +100,25 @@ export const stageDone = (p: Progress) => stageComplete(p, 1);
 const curriculumDone = (p: Progress) => p.lesson > LESSONS.length;
 
 /**
- * Close slide pending, if any: 1 = "Fundamentos completos" (entering lesson 17), 2 = stage-2 close (entering lesson 20).
- * Sequence: completing 16 -> close 1, then lesson 17's slides (presented < 17); completing 19 -> close 2, then fallback texts.
+ * Close slide pending, if any: 1 = "Fundamentos completos" (entering lesson 17), 2 = stage-2 close (entering lesson 20),
+ * 3 = stage-3 close (entering lesson 28).
+ * Sequence: completing 16 -> close 1, then lesson 17's slides (presented < 17); completing 19 -> close 2, then lesson 20's slides;
+ * completing 27 -> close 3, then fallback texts.
  * `stageClosed` is separate from `presented` so a stage-1-only file with presented 16 or 17 at lesson 17 still gets close 1
  * (parseState clamps its presented to 16 when stageClosed is absent).
  */
 export const pendingClose = (p: Progress): Stage | null =>
-  stageComplete(p, 1) && (p.stageClosed ?? 0) < 1 ? 1 : stageComplete(p, 2) && (p.stageClosed ?? 0) < 2 ? 2 : null;
+  stageComplete(p, 1) && (p.stageClosed ?? 0) < 1 ? 1
+  : stageComplete(p, 2) && (p.stageClosed ?? 0) < 2 ? 2
+  : stageComplete(p, 3) && (p.stageClosed ?? 0) < 3 ? 3
+  : null;
 
 export const needsPresentation = (p: Progress) => pendingClose(p) !== null || (!curriculumDone(p) && p.presented < p.lesson);
 export const markPresented = (p: Progress): Progress => {
   const close = pendingClose(p);
   if (close === 1) return { ...p, stageClosed: 1 };
-  if (close === 2) return { ...p, stageClosed: 2, presented: p.lesson };
+  if (close === 2) return { ...p, stageClosed: 2 }; // lesson 20's slides follow
+  if (close === 3) return { ...p, stageClosed: 3, presented: p.lesson };
   return { ...p, presented: p.lesson };
 };
 
@@ -104,7 +134,7 @@ function accuracyOk(p: Progress): boolean {
   const lesson = LESSONS[p.lesson - 1]!;
   if (lesson.assesses === "letters") return Array.from("abcdefghijklmnopqrstuvwxyz").every((c) => accurate(p.keyStats[c] ?? []));
   if (lesson.assesses === "capitals") return accurate(p.capsRing ?? []);
-  if (lesson.assesses === "sentences") return true; // a passed exercise already needs PASS_ACCURACY
+  if (lesson.assesses === "sentences" || lesson.assesses === "code" || lesson.assesses === "commands") return true; // a passed exercise already needs PASS_ACCURACY
   return lesson.keys.every(({ key }) => accurate(p.keyStats[key] ?? []));
 }
 

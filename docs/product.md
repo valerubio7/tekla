@@ -83,7 +83,7 @@ Un entrenador exigente: corto, seco, directo. Sin emojis ni festejos exagerados.
 |---|---|---|
 | 1. Fundamentos | Posición de los dedos, fila guía, un dedo por tecla, una fila a la vez | Las 16 lecciones: cada una con ≥95% y ≥20 ppm |
 | 2. Fluidez | Palabras y frases reales en inglés, mayúsculas | Texto real con ≥95% y ≥25 ppm |
-| 3. Símbolos | Puntuación, código, comandos de terminal | Snippets y comandos con ≥93% |
+| 3. Símbolos | Números, puntuación, código, comandos de terminal | Las 8 lecciones: cada una con ≥95% y ≥25 ppm |
 | 4. Velocidad | Subir las ppm sin perder precisión | Llegar a la meta personal, que calcula tekla |
 
 Los umbrales de cada etapa son estimaciones iniciales, a ajustar con el uso.
@@ -171,15 +171,32 @@ el primer ejercicio con el teclado dibujado y después ejercicios cortos.
 
 ### Lecciones de la etapa 3
 
-| Lección | Qué suma | Ejemplo |
-|---|---|---|
-| 20 | Fila de números | `2026 404 8080` |
-| 21 | Puntuación: `: " - ? !` | `"hello" - ok?` |
-| 22 | Pares: `( ) [ ] { } < >` | `fn(a[0])` |
-| 23 | Operadores: `= + * \| & _ \` | `a == b && c` |
-| 24 | Terminal: `~ $ # @ % ^` y backtick | `~/.config $HOME` |
-| 25 | Snippets de código reales: TypeScript/JavaScript, Rust, Python y Go | `const x = a ?? b;` |
-| 26 | Comandos de terminal reales | `ls -la \| grep ts` |
+| Lección | Qué suma | Dedos | Ejemplo |
+|---|---|---|---|
+| 20 | Números `1 2 3 4 5` | El dedo de la letra de abajo: 1 meñique, 2 anular, 3 medio, 4 y 5 índice izquierdos | `2026 153 42` |
+| 21 | Números `6 7 8 9 0` | 6 y 7 índice, 8 medio, 9 anular, 0 meñique derechos | `8080 404 1960` |
+| 22 | Puntuación `: " - ? !` | `: " - ?` meñique derecho (`: " ?` con Shift izquierdo), `!` meñique izquierdo con Shift derecho | `"hello" - ok?` |
+| 23 | Pares `( ) [ ] { } < >` | `( )` anular y meñique derechos, `[ ] { }` meñique derecho, `< >` medio y anular derechos (los que llevan Shift, con el izquierdo) | `fn(a[0])` |
+| 24 | Operadores `= + * \| & _ \` | Meñique derecho; `*` medio y `&` índice derechos | `a == b && c` |
+| 25 | Terminal `~ $ # @ % ^` y backtick | Mano izquierda con Shift derecho; `^` índice derecho con Shift izquierdo | `~/.config $HOME` |
+| 26 | Código real: TypeScript/JavaScript, Rust, Python y Go | | `const x = a ?? b;` |
+| 27 | Comandos reales de git y de shell (pipes, redirecciones) | | `git log --oneline \| head -5` |
+
+La etapa 3 suma los números y los símbolos que se usan programando. Cada lección
+funciona como en la etapa 1: presentación en la tarjeta con las teclas nuevas y
+su dedo, el primer ejercicio con el teclado dibujado y después ejercicios
+cortos. Los símbolos con Shift siguen la regla de la etapa 2 (Shift con la mano
+opuesta, aviso si se usa el de la misma mano) y el teclado marca el símbolo y el
+Shift juntos. Los números van en dos lecciones ("Dos lecciones: 1–5 y 6–0").
+
+- **Desbloqueo** (lecciones 20 a 25): al menos 8 ejercicios aprobados, cada
+  tecla nueva con ≥95% en sus últimas 30 apariciones ("95 % como siempre") y
+  ≥25 ppm ("25 ppm, como la etapa 2"). Lecciones 26 y 27: 8 ejercicios
+  aprobados y ≥25 ppm; el ejercicio aprobado ya exige 95%.
+- **Texto**: lecciones 20 a 25, palabras en inglés mezcladas con las teclas
+  nuevas en uso real (números, rutas, expresiones); 26, líneas de código de
+  TypeScript/JavaScript, Rust, Python y Go; 27, comandos de git y de shell.
+- **Cierre**: "Símbolos completos. Ahora, velocidad."
 
 ### Etapa 4
 

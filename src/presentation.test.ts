@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { LESSONS, unlockedKeys } from "./curriculum";
 import { defaultProgress } from "./curriculum";
 import { feedback, keyName, presentationFor, shiftFor, shiftNotice, slidesFor, tagOf } from "./presentation";
+import { newIds } from "./keyboard";
 
 const HOME8 = "asdfjkl;";
 const set = (s: string | undefined) => [...(s ?? "")].sort().join("");
@@ -93,7 +94,7 @@ describe("slidesFor", () => {
     expect(at(17, { stageClosed: 1 }).slides).toEqual(slidesFor(17));
     expect(at(18, { stageClosed: 1 }).tag).toBe("Lección 18 de 19 · Mayúsculas");
     expect(at(20, { stageClosed: 1 }).tag).toBe("Etapa 2 completa");
-    expect(at(20, { stageClosed: 2 }).tag).toBe("Etapa 2 completa");
+    expect(at(20, { stageClosed: 2 }).tag).toBe("Lección 20 de 27 · Números");
     expect(at(5).tag).toBe("Lección 5 de 16 · Fila guía");
   });
 
@@ -170,5 +171,97 @@ describe("naming and feedback", () => {
     expect(shiftNotice("F", null)).toBe("");
     expect(shiftNotice("f", "ls")).toBe("");
     expect(shiftNotice(".", "ls")).toBe("");
+  });
+});
+
+describe("stage 3", () => {
+  const NAMES3: Record<string, string> = {
+    "1": "el uno", "2": "el dos", "3": "el tres", "4": "el cuatro", "5": "el cinco", "6": "el seis", "7": "el siete", "8": "el ocho", "9": "el nueve", "0": "el cero",
+    ":": "los dos puntos", '"': "las comillas", "-": "el guion", "?": "el signo de pregunta", "!": "el signo de exclamación",
+    "(": "el paréntesis de apertura", ")": "el paréntesis de cierre", "[": "el corchete de apertura", "]": "el corchete de cierre",
+    "{": "la llave de apertura", "}": "la llave de cierre", "<": "el menor que", ">": "el mayor que",
+    "=": "el igual", "+": "el más", "*": "el asterisco", "|": "la barra vertical", "&": "el ampersand", _: "el guion bajo", "\\": "la barra invertida",
+    "~": "la virgulilla", $: "el signo pesos", "#": "el numeral", "@": "la arroba", "%": "el porcentaje", "^": "el acento circunflejo", "`": "el acento grave",
+  };
+  const BASE: Record<string, string> = {
+    "!": "1", "@": "2", "#": "3", $: "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
+    _: "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/", "~": "`",
+  };
+
+  test("every stage-3 key has its Spanish name", () => {
+    for (const [k, n] of Object.entries(NAMES3)) expect(keyName(k)).toBe(n);
+    expect(feedback("2", "1")).toEqual({ ok: false, text: "Esa es el dos. Buscá el uno sin mirar." });
+    expect(feedback("a", ":")).toEqual({ ok: false, text: "Esa es la a. Buscá los dos puntos sin mirar." });
+  });
+
+  test("lessons 20-25: one key-waiting slide per new key, with finger and learned keys", () => {
+    for (let n = 20; n <= 25; n++) {
+      const keys = LESSONS[n - 1]!.keys.map((k) => k.key);
+      const slides = slidesFor(n);
+      expect(slides.map((s) => s.wait)).toEqual(keys);
+      slides.forEach((s, i) => {
+        expect(s.keys.nw).toBe(keys[i]!);
+        expect(s.fingers).toBe(true);
+        expect(set(s.keys.learned)).toBe(set([...unlockedKeys(n - 1), ...keys.slice(0, i)].join("")));
+      });
+    }
+  });
+
+  test("wording: digits, symbols with Shift, symbols without", () => {
+    expect(slidesFor(20)[0]).toMatchObject({
+      title: "Nueva: 1. Dedo meñique izquierdo.",
+      body: "Subí desde la a hasta la fila de números, tocá el 1 y volvé.",
+      keys: { origin: "a", nw: "1" },
+    });
+    expect(slidesFor(22)[0]).toMatchObject({
+      title: "Nueva: dos puntos. Dedo meñique derecho.",
+      body: "Tocá los dos puntos: Shift izquierdo + ;.",
+    });
+    expect(slidesFor(22)[2]).toMatchObject({ title: "Nueva: guion. Dedo meñique derecho.", body: "Subí desde el punto y coma hasta la fila de números, tocá el guion y volvé." });
+    expect(slidesFor(22)[4]).toMatchObject({ body: "Tocá el signo de exclamación: Shift derecho + 1." });
+    expect(slidesFor(23)[2]).toMatchObject({ body: "Subí desde el punto y coma hasta la fila de arriba, tocá el corchete de apertura y volvé." });
+  });
+
+  test("shifted symbols name the Shift of the opposite hand and their base key", () => {
+    for (let n = 20; n <= 25; n++) {
+      for (const s of slidesFor(n)) {
+        const k = s.wait!;
+        if (!BASE[k]) continue;
+        const hand = shiftFor(k) === "ls" ? "izquierdo" : "derecho";
+        expect(s.body).toBe(`Tocá ${NAMES3[k]}: Shift ${hand} + ${BASE[k]}.`);
+      }
+    }
+  });
+
+  test("lessons 26 and 27: one Enter slide each; stage-3 close; tags", () => {
+    expect(slidesFor(26)).toHaveLength(1);
+    expect(slidesFor(26)[0]).toMatchObject({ title: "Código real.", body: "Leé la línea entera antes de tipearla; los símbolos ya los sabés.", wait: null });
+    expect(slidesFor(27)).toHaveLength(1);
+    expect(slidesFor(27)[0]).toMatchObject({ title: "Comandos reales.", body: "git y la terminal: pipes y redirecciones.", wait: null });
+    expect(tagOf(20)).toBe("Lección 20 de 27 · Números");
+    expect(tagOf(21)).toBe("Lección 21 de 27 · Números");
+    expect(tagOf(22)).toBe("Lección 22 de 27 · Puntuación");
+    expect(tagOf(23)).toBe("Lección 23 de 27 · Pares");
+    expect(tagOf(24)).toBe("Lección 24 de 27 · Operadores");
+    expect(tagOf(25)).toBe("Lección 25 de 27 · Terminal");
+    expect(tagOf(26)).toBe("Lección 26 de 27 · Código");
+    expect(tagOf(27)).toBe("Lección 27 de 27 · Comandos");
+    const close = presentationFor({ ...defaultProgress(), lesson: 28, stageClosed: 2 });
+    expect(close.tag).toBe("Etapa 3 completa");
+    expect(close.slides[0]).toMatchObject({ title: "Símbolos completos.", body: "Ahora, velocidad. Tocá espacio para seguir." });
+    expect(presentationFor({ ...defaultProgress(), lesson: 20, stageClosed: 2 }).slides).toEqual(slidesFor(20));
+  });
+
+  test("shift hand for symbols: opposite of the key's hand; capitals unchanged", () => {
+    for (const k of Object.keys(BASE)) {
+      const left = "12345`".includes(BASE[k]!) ? true : false;
+      expect(shiftFor(k)).toBe(left ? "rs" : "ls");
+      expect(shiftNotice(k, left ? "ls" : "rs")).toBe("Shift con la otra mano.");
+      expect(shiftNotice(k, left ? "rs" : "ls")).toBe("");
+      expect(shiftNotice(k, null)).toBe("");
+      expect(newIds(k)).toEqual([BASE[k]!, shiftFor(k)!]);
+    }
+    for (const k of "-=[]\\;'0123456789`") expect(shiftFor(k)).toBeUndefined();
+    expect(newIds("a")).toEqual(["a"]);
   });
 });

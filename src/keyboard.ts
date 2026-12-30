@@ -1,5 +1,5 @@
 import { LESSONS } from "./curriculum";
-import { shiftFor, type Slide } from "./presentation";
+import { BASE, shiftFor, type Slide } from "./presentation";
 
 // US keycap keyboard (design/presentacion-leccion/03-toca-para-seguir.html). Decorative: the card marks it aria-hidden.
 type Def = { l: string; id: string; w: number; mod?: boolean };
@@ -20,11 +20,11 @@ for (const lesson of LESSONS) for (const lk of lesson.keys) FINGER[idOf(lk.key)]
 
 FINGER.ls = FINGER.rs = "meñique";
 
-/** Drawn key ids to mark for a wanted char: a capital marks its letter and the opposite Shift. */
+/** Drawn key ids to mark for a wanted char: a capital or shifted symbol marks its key and the opposite Shift. */
 export function newIds(c: string | undefined): string[] {
   if (c === undefined) return [];
   const sh = shiftFor(c);
-  return sh ? [c.toLowerCase(), sh] : [idOf(c)];
+  return sh ? [BASE[c] ?? c.toLowerCase(), sh] : [idOf(c)];
 }
 
 export type KeyMap = Record<string, HTMLElement>;
@@ -72,7 +72,7 @@ export function wantKey(map: KeyMap, c: string | null) {
 
 /** Brief success/error face on a keycap (the coach line says the same in text). */
 export function flashKey(map: KeyMap, c: string, cls: "okf" | "bad", ms: number): ReturnType<typeof setTimeout> | undefined {
-  const cap = map[idOf(c)];
+  const cap = map[idOf(BASE[c] ?? c)];
   if (!cap) return undefined;
   cap.classList.add(cls);
   return setTimeout(() => cap.classList.remove(cls), ms);
