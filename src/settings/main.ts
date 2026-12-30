@@ -29,15 +29,16 @@ const icon = (id: string) => {
 const ROWS: Record<Stage, [string, number[]][]> = {
   1: [["Fila guía", [1, 2, 3, 4, 5, 16]], ["Fila de arriba", [6, 7, 8, 9, 10]], ["Fila de abajo", [11, 12, 13, 14, 15]]],
   2: [["Fluidez", [17, 18, 19]]],
-  3: [["Números y signos", [20, 21, 22]], ["Símbolos", [23, 24, 25]], ["Código", [26, 27]]],
+  3: [["Números", [20, 21]], ["Signos", [22, 23]], ["Más signos", [24, 25]], ["Código", [26, 27]]],
 };
-// Stage-2 lessons add no keys: one wide keycap says what they practise.
-const STAGE2_CAP: Record<number, string> = { 17: "palabras", 18: "Aa", 19: "frase.", 26: "código", 27: "$ git" };
+// Lessons without keys (stage 2, 26, 27): one wide keycap says what they practise.
+const NO_KEYS_CAP: Record<number, string> = { 17: "palabras", 18: "Aa", 19: "frase.", 26: "código", 27: "$ git" };
 const STATE_TEXT = { done: "hecha", cur: "lección actual", pend: "pendiente" };
 type States = ReturnType<typeof lessonStates>;
 
 function renderMap(states: States, stage: Stage) {
   const first = ROWS[stage][0]![1][0]!;
+  $("map").className = "map" + (stage === 3 ? " s3" : "");
   $("map").replaceChildren(...ROWS[stage].map(([title, ids]) => {
     const row = el("div", "mrow"), ol = el("ol");
     for (const n of ids) {
@@ -46,7 +47,7 @@ function renderMap(states: States, stage: Stage) {
       if (s === "cur") li.setAttribute("aria-current", "step");
       caps.setAttribute("aria-hidden", "true");
       const keys = LESSONS[n - 1]!.keys.map(({ key }) => key);
-      const chars = keys.length ? keys : [STAGE2_CAP[n]!];
+      const chars = keys.length ? keys : [NO_KEYS_CAP[n]!];
       for (const c of chars) caps.append(el("span", "lk" + (c === " " ? " sp" : c.length > 1 ? " w" : ""), c === " " ? undefined : c));
       num.setAttribute("aria-hidden", "true");
       if (s === "done") num.append(icon("ok"));

@@ -20,7 +20,7 @@ Product: docs/product.md ("Etapas", "Lecciones de la etapa 3", commit 443a834). 
 | T1 ✅ | Curriculum + progress: lessons 20–27 (keys, fingers, shifted flag), stage 3 thresholds/boundaries, stage-3 close, state compatibility (version bump) | S1, S4, S7 | worker + verify + native review | a2fbd5b |
 | T2 ✅ | Stage-3 content generators (20–25 mixed text, 26 code, 27 commands) | S5 | worker | (this commit) |
 | T3 ✅ | Presentation + flow: slides 20–27 and stage-3 close, symbol + Shift marking, Shift notice for symbols, text routing | S2, S3, S5, S7 | worker | (this commit) |
-| T4 | Panel Progreso for stage 3 | S6 | worker | |
+| T4 ✅ | Panel Progreso for stage 3 | S6 | worker | (this commit) |
 | T5 | Docs, build, manual check | all | parent + user | |
 
 ## Log
