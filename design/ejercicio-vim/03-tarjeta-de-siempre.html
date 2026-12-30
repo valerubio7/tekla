@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>tekla — Ejercicio de Vim · Tarjeta de siempre</title>
+<style>
+:root{
+--surface:#161616;--border:#4a4a4a;--text-typed:#f0f0f0;--text-pending:#5e5e5e;--cursor:#a8bf8f;--error:#ff6370;--success:#a8bf8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#a8bf8f;
+--font-typewriter:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;
+--text-exercise:30px;
+--card-padding:104px 64px 56px;--card-min-width:560px;--card-max-width:1060px;
+--card-radius:0px;--card-border:1px;--card-rule:3px;--focus-ring:3px;--focus-offset:3px;
+--card-opacity:0.92;--backdrop-dim:0;--backdrop-blur:5px;
+--card-shadow:0 40px 120px #000c;
+--enter-duration:1000ms;--enter-ease:cubic-bezier(.22,1.1,.36,1);--exit-duration:600ms;--exit-ease:cubic-bezier(.4,0,1,1);--error-flash:450ms ease-out;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font-family:ui-sans-serif,system-ui,"Noto Sans",sans-serif;color:var(--text-typed)}
+.desk{position:absolute;inset:0;background:radial-gradient(1200px 700px at 20% 10%,#2a2f4a,transparent 70%),radial-gradient(1000px 800px at 90% 100%,#1f3a3a,transparent 70%),#15161e}
+.topbar{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#16161ee6;color:#c0caf5;font-size:14px;border-bottom:1px solid #2a2e45}
+.ws{display:flex;gap:6px}.ws span{width:24px;text-align:center;border-radius:5px;color:#7f87b0}.ws .on{background:#7aa2f7;color:#16161e;font-weight:700}
+.tray{display:flex;gap:18px;color:#a9b1d6}
+.tile{position:absolute;background:#1a1b26;border:2px solid #3b4261;border-radius:8px;overflow:hidden}
+.tile.active{border-color:#7aa2f7}
+.tt{height:26px;line-height:26px;padding:0 12px;font-size:13px;color:#a9b1d6;background:#16161e;border-bottom:1px solid #2a2e45}
+.tile pre{margin:0;padding:10px 14px;font:15px/22px ui-monospace,"DejaVu Sans Mono",monospace;color:#c0caf5;white-space:pre-wrap}
+.ed{left:10px;top:44px;width:1100px;height:1026px}.t1{left:1120px;top:44px;width:790px;height:600px}.t2{left:1120px;top:654px;width:790px;height:416px}
+.ln{display:inline-block;width:34px;color:#565f89}
+.k{color:#bb9af7}.f{color:#7aa2f7}.s{color:#9ece6a}.c{color:#6b739c}.n{color:#ff9e64}.g{color:#9ece6a}.y{color:#e0af68}.r{color:#f7768e}.p{color:#7dcfff}.d{color:#8089b3}
+.cursor{background:#c0caf5}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:var(--focus-ring) solid var(--accent);outline-offset:var(--focus-offset)}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g{fill:none;stroke:var(--kc,currentColor)}.bk{fill:var(--ink,currentColor)}.sh{fill:none;stroke:var(--edge,currentColor)}
+.logo{--ink:var(--accent);--edge:var(--secondary)}
+
+/* Stage and card shell: same entrance/exit as floating-exercise/04, with system.md tokens. */
+.stage{position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none}
+.stage.shown{pointer-events:auto}
+.backdrop{position:absolute;inset:0;background:rgba(6,7,12,var(--backdrop-dim));backdrop-filter:blur(var(--backdrop-blur)) saturate(.8);-webkit-backdrop-filter:blur(var(--backdrop-blur)) saturate(.8);opacity:0;transition:opacity var(--exit-duration) ease-in}
+.stage.shown .backdrop{opacity:1;transition:opacity var(--enter-duration) ease-out}
+.card{position:relative;width:fit-content;min-width:var(--card-min-width);max-width:var(--card-max-width);padding:var(--card-padding);border:var(--card-border) solid var(--border);border-radius:var(--card-radius);background:color-mix(in srgb,var(--surface) calc(var(--card-opacity)*100%),transparent);box-shadow:var(--card-shadow);font-family:var(--font-typewriter);color:var(--text-typed);
+  transform:translateY(calc(-540px - 100%));transition:transform var(--exit-duration) var(--exit-ease)}
+.stage.shown .card{transform:none;transition:transform var(--enter-duration) var(--enter-ease)}
+.stage.snap *{transition:none!important}
+.rule{position:absolute;left:-1px;right:-1px;top:-1px;height:var(--card-rule);background:var(--accent)}
+.card-logo{position:absolute;top:20px;right:20px;color:var(--accent)}
+.kb{flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* Coach: two reserved lines, so no state changes the card size. */
+.coach{margin:16px 0 0;font-size:18px;line-height:27px;color:var(--coach);text-align:center}
+.coach .l{display:block;height:27px;white-space:nowrap}
+.coach .l2{color:var(--secondary)}
+.is-passed .coach .l1{color:var(--success)}
+.mk{width:18px;height:18px;vertical-align:-3px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+.mk.off{display:none}
+
+/* State without color: dashed border for a failed attempt, drawn marks, coach text. */
+.is-error{border-color:var(--error)}
+.is-failed{border-color:var(--secondary);border-style:dashed}
+.is-passed{border-color:var(--success)}
+@keyframes flash{from{box-shadow:0 0 0 8px rgb(255 99 112/.6),var(--card-shadow)}to{box-shadow:var(--card-shadow)}}
+.flash{animation:flash var(--error-flash)}
+
+/* Demo panel (not part of the app) */
+.demo{position:absolute;left:20px;bottom:20px;z-index:1000;width:400px;background:var(--surface);border:1px solid var(--border);padding:12px 14px;font-size:13px;color:var(--text-typed)}
+.demo p{margin:0 0 8px;color:var(--secondary)}.demo b{color:var(--text-typed)}
+.demo .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.demo button{background:var(--surface);color:var(--text-typed);border:1px solid var(--border);padding:6px 10px;min-height:32px;font-size:13px}
+.demo button:hover{border-color:var(--secondary)}
+.demo button[aria-pressed=true]{border-color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.demo .grid{display:grid;grid-template-columns:110px 1fr 44px;gap:6px 10px;align-items:center}
+.demo .grid select{grid-column:2/4;background:var(--surface);color:var(--text-typed);border:1px solid var(--border);padding:4px 6px;min-height:32px}
+.demo input[type=range]{width:100%;accent-color:var(--accent);min-height:24px}
+.demo output{text-align:right;font-variant-numeric:tabular-nums;color:var(--secondary)}
+@media (prefers-reduced-motion:reduce){
+  .card,.backdrop,.stage.shown .card,.stage.shown .backdrop{transition:none!important}
+  .card{transform:none;opacity:0}.stage.shown .card{opacity:1}
+  .flash{animation:none}
+}
+
+:root{--card-border:1px;--card-opacity:0.92;--text-small:15px}
+.card{border-color:transparent}
+.card.is-passed{border-color:var(--success)}
+.card.is-failed{border-color:var(--secondary);border-style:dashed}
+.is-error{border-color:var(--error)}
+.hid{visibility:hidden}
+.tag{position:absolute;left:28px;top:32px;font-size:15px;line-height:28px;color:var(--secondary);letter-spacing:.02em}
+.post{position:absolute;right:20px;bottom:12px;min-height:36px;padding:6px 12px;background:none;border:0;color:var(--secondary);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.post:hover{color:var(--text-typed)}
+.kc{font:inherit;background:color-mix(in srgb,var(--text-typed) 14%,transparent);padding:0 6px}
+.bl{display:flex;white-space:pre}
+.bc{display:block}
+/* cursor: block in NORMAL/VISUAL, bar in INSERT (shape, not color) */
+.cn{background:var(--accent);color:var(--surface)}
+.ci{box-shadow:inset 3px 0 0 var(--accent)}
+.sel{background:color-mix(in srgb,var(--accent) 38%,transparent)}
+.sel.cn{background:var(--accent)}
+.tg{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.tg.cn{background:var(--accent);outline-color:var(--surface)}
+.demo{width:420px}
+.demo .hint{margin:0;color:var(--secondary);font-size:12px;line-height:1.5}
+.demo .hint kbd{font:inherit;color:var(--text-typed)}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+
+.chip{position:absolute;top:34px;right:76px;font-size:14px;line-height:24px;letter-spacing:.1em;color:var(--secondary);border:1px solid var(--secondary);padding:0 10px}
+.m-INSERT .chip{color:var(--text-typed);border-color:var(--text-typed)}
+.m-VISUAL .chip{color:var(--accent);border-color:var(--accent)}
+.txt3{width:fit-content;min-width:38ch;max-width:100%;margin:0 auto;font-size:var(--text-exercise);line-height:1.5;text-align:left;min-height:calc(5*1.5*var(--text-exercise))}
+.coach .l1{font-size:20px}
+.coach .l2{font-variant-numeric:tabular-nums}
+.keys{position:absolute;left:28px;bottom:20px;max-width:55%;font-size:15px;color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="K" viewBox="0 0 60 72"><g class="g" stroke-width="7.5" stroke-linejoin="miter"><path d="M20 4V68M6 4H34M6 68H34M47 4L21 36M36 4H58M24.5 32L49 68M38 68H60"/></g></symbol>
+<mask id="mc" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#K" x="21" y="18" width="46" height="55" style="--kc:#000;color:#000"/></mask>
+<symbol id="C" viewBox="0 0 100 100">
+ <rect class="sh" x="14" y="14" width="80" height="80" stroke-width="3"/>
+ <g filter="url(#ink)" transform="rotate(-3 46 46)"><rect class="bk" x="5" y="5" width="82" height="82" mask="url(#mc)"/></g>
+ <circle class="bk" cx="93" cy="8" r="2.4"/><circle class="bk" cx="97" cy="16" r="1.4"/><circle class="bk" cx="6" cy="96" r="1.6"/>
+</symbol>
+<symbol id="Kb" viewBox="0 0 60 72"><g class="g" stroke-width="12" stroke-linejoin="miter"><path d="M21 4V68M5 4H37M5 68H37M47 5L22 36M35 4H59M26 33L49 67M37 68H61"/></g></symbol>
+<mask id="mcs" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><use href="#Kb" x="16" y="13" width="56" height="67" style="--kc:#000;color:#000"/></mask>
+<symbol id="Cs" viewBox="0 0 100 100">
+ <g transform="rotate(-3 50 50)"><rect class="bk" x="6" y="6" width="88" height="88" mask="url(#mcs)"/></g>
+</symbol>
+<symbol id="W" viewBox="0 0 300 80"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter">
+ <path d="M26 10V58Q26 70 38 70H48M10 30H42"/>
+ <path transform="translate(60 0)" d="M44 49C44 34 38 30 28 30C18 30 12 37 12 50C12 63 18 70 28 70C36 70 42 67 46 62M12 49H44"/>
+ <path transform="translate(120 0)" d="M20 6V70M8 7H30M8 70H34M46 30L21 53M36 30H56M28 46L48 70M38 70H58"/>
+ <path transform="translate(180 0)" d="M30 6V70M14 8H30M12 70H48"/>
+ <path transform="translate(240 0)" d="M14 38C18 31 24 30 31 30C41 30 45 35 45 44V70M45 70H58M45 51C32 50 13 52 13 61C13 68 19 71 27 71C37 71 45 66 45 59"/>
+</g></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="ok" viewBox="0 0 20 20"><path d="M3 11l5 5L17 4"/></symbol><symbol id="no" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></symbol><symbol id="kb" viewBox="0 0 24 16"><rect x="1" y="2" width="22" height="12"/><path d="M5 6h2M9 6h2M13 6h2M17 6h2M6 10h12M2 15L22 1"/></symbol></defs></svg>
+
+<div class="desk" aria-hidden="true" inert>
+  <header class="topbar">
+    <nav class="ws"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></nav>
+    <div class="clock">jue 24 dic &nbsp; 15:00</div>
+    <div class="tray"><span>vol 62%</span><span>wifi</span><span>bat 87%</span></div>
+  </header>
+  <section class="tile ed active"><div class="tt">nvim — src/main.ts</div><pre><span class="ln"> 1</span><span class="c">// Hora de tipear: dispara el ejercicio cuando el teclado está quieto.</span>
+<span class="ln"> 2</span><span class="k">import</span> { invoke } <span class="k">from</span> <span class="s">"@tauri-apps/api/core"</span>;
+<span class="ln"> 3</span><span class="k">import</span> { listen } <span class="k">from</span> <span class="s">"@tauri-apps/api/event"</span>;
+<span class="ln"> 4</span>
+<span class="ln"> 5</span><span class="k">const</span> TARGET = <span class="n">0.95</span>;
+<span class="ln"> 6</span><span class="k">const</span> MAX_ATTEMPTS = <span class="n">3</span>;
+<span class="ln"> 7</span>
+<span class="ln"> 8</span><span class="k">type</span> Session = {
+<span class="ln"> 9</span>  text: <span class="k">string</span>;
+<span class="ln">10</span>  pos: <span class="k">number</span>;
+<span class="ln">11</span>  errors: <span class="k">number</span>;
+<span class="ln">12</span>  attempt: <span class="k">number</span>;
+<span class="ln">13</span>};
+<span class="ln">14</span>
+<span class="ln">15</span><span class="k">function</span> <span class="f">accuracy</span>(s: Session): <span class="k">number</span> {
+<span class="ln">16</span>  <span class="k">const</span> typed = s.pos + s.errors;
+<span class="ln">17</span>  <span class="k">return</span> typed === <span class="n">0</span> ? <span class="n">1</span> : s.pos / typed;
+<span class="ln">18</span>}
+<span class="ln">19</span>
+<span class="ln">20</span><span class="k">async function</span> <span class="f">finish</span>(s: Session) {
+<span class="ln">21</span>  <span class="k">const</span> acc = <span class="f">accuracy</span>(s);
+<span class="ln">22</span>  <span class="k">if</span> (acc >= TARGET) {
+<span class="ln">23</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_passed"</span>, { acc });
+<span class="ln">24</span>    <span class="k">return</span>;
+<span class="ln">25</span>  }
+<span class="ln">26</span>  <span class="k">if</span> (s.attempt >= MAX_ATTEMPTS) {
+<span class="ln">27</span>    <span class="k">await</span> <span class="f">invoke</span>(<span class="s">"session_failed"</span>, { acc });
+<span class="ln">28</span>    <span class="k">return</span>;
+<span class="ln">29</span>  }
+<span class="ln">30</span>  <span class="f">retry</span>(s.attempt + <span class="n">1</span>);
+<span class="ln">31</span>}
+<span class="ln">32</span>
+<span class="ln">33</span><span class="f">listen</span>(<span class="s">"tick"</span>, () => {
+<span class="ln">34</span>  <span class="k">if</span> (<span class="f">idleSeconds</span>() > <span class="n">8</span>) <span class="f">invoke</span>(<span class="s">"show_exercise"</span>);
+<span class="ln">35</span>});
+<span class="ln">36</span>
+<span class="ln">37</span><span class="c">// TODO: guardar la velocidad (ppm) junto con la precisión.</span>
+<span class="ln">38</span><span class="k">export</span> { accuracy, finish };
+<span class="ln">39</span></pre></section>
+  <section class="tile t1"><div class="tt">ghostty — bun run tauri dev</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> bun run tauri dev
+<span class="d">$ tauri dev</span>
+<span class="d">    Running BeforeDevCommand (`bun run dev`)</span>
+  <span class="g">VITE</span> v6.0.3  ready in <b>412 ms</b>
+  <span class="g">➜</span>  Local:   http://localhost:1420/
+<span class="d">    Info Watching /home/valerubio7/Projects/tekla/src-tauri for changes...</span>
+<span class="y">   Compiling</span> tekla v0.1.0 (/home/valerubio7/Projects/tekla/src-tauri)
+<span class="y">   Compiling</span> tauri-plugin-layer-shell v0.1.2
+<span class="g">    Finished</span> `dev` profile [unoptimized + debuginfo] in 6.81s
+<span class="d">     Running `target/debug/tekla`</span>
+[tekla] hyprland layout detected: us (compose: caps:shift_caps_toggle)
+[tekla] next interruption in 00:00:00
+[tekla] keyboard idle for 8s, opening exercise
+[tekla] surface: layer=overlay, keyboard_interactivity=exclusive</pre></section>
+  <section class="tile t2"><div class="tt">ghostty — ~/Projects/tekla</div><pre><span class="g">~/Projects/tekla</span> <span class="p">❯</span> git status -sb
+## main...origin/main
+ <span class="y">M</span> src/main.ts
+ <span class="y">M</span> src/styles.css
+<span class="r">??</span> design/
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> git log --oneline -4
+<span class="y">a41c9e2</span> stop-on-error: el cursor no avanza
+<span class="y">7be03d1</span> coach: textos de intento fallido
+<span class="y">2f8d6aa</span> posponer hasta 2 veces
+<span class="y">c90b1e4</span> primer ejercicio en pantalla completa
+
+<span class="g">~/Projects/tekla</span> <span class="p">❯</span> <span class="cursor"> </span></pre></section>
+</div>
+
+
+
+<main class="stage" id="stage">
+  <div class="backdrop"></div>
+  <section class="card" id="card" role="dialog" aria-modal="true" aria-label="Ejercicio de Vim">
+    <div class="rule"></div>
+    <p class="tag" id="tag"></p>
+    <span class="chip" id="mode">NORMAL</span>
+    <svg class="logo card-logo" width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="Logo de tekla" style="color:var(--accent)"><use href="#C"/></svg>
+    <div class="txt3" id="buf" role="group" aria-label="Buffer de Vim simulado"></div>
+<div class="coach"><span class="l l1"><svg class="mk off" id="mk" viewBox="0 0 20 20" aria-hidden="true"><use id="mku" href="#ok"/></svg><span id="l1"></span></span><span class="l l2" id="l2"></span></div>
+
+    <span class="keys" id="keys" aria-label="Teclas usadas"></span>
+    <button class="post" id="post" type="button">Posponer (quedan 2)</button>
+    <p class="sr" id="sr" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<aside class="demo" aria-label="Controles de la demo (no forman parte de la app)">
+  <p><b>Demo</b> · Tarjeta de siempre</p>
+  <div class="row" role="group" aria-label="Ejercicio de muestra">
+    <button type="button" data-task="move" aria-pressed="false">Movimiento · V2</button>
+    <button type="button" data-task="edit" aria-pressed="true">Edición · V11</button>
+    <button type="button" data-task="vis" aria-pressed="false">Visual · V15</button>
+  </div>
+  <div class="row">
+    <button type="button" data-act="reset">Reiniciar</button>
+    <button type="button" data-act="solve">Ver solución</button>
+  </div>
+  <p class="hint">Tipeá con el teclado: <kbd>h j k l w b e 0 $</kbd> <kbd>x dw cw ciw dd</kbd> <kbd>i a I A o O</kbd> <kbd>v</kbd> <kbd>u</kbd> <kbd>Esc</kbd></p>
+</aside>
+
+<script>
+(function(){
+/* ---- Mini Vim: only the lesson commands (not real Neovim) ---- */
+var Vim=(function(){
+function mk(t){return {L:t.lines.slice(),r:t.start[0],c:t.start[1],want:t.start[1],mode:'NORMAL',pend:'',anchor:null,undo:[]};}
+function clone(s){var o={},k;for(k in s)o[k]=s[k];o.L=s.L.slice();return o;}
+function cls(x){return x===undefined||x==='\n'||x===' '?0:/\w/.test(x)?1:2;}
+function ch(s,r,c){return c<s.L[r].length?s.L[r].charAt(c):'\n';}
+function cc(s,p){return cls(ch(s,p[0],p[1]));}
+function adv(s,p){var r=p[0],c=p[1];if(c<s.L[r].length)return [r,c+1];if(r+1<s.L.length)return [r+1,0];return null;}
+function back(s,p){var r=p[0],c=p[1];if(c>0)return [r,c-1];if(r>0)return [r-1,s.L[r-1].length];return null;}
+function clamp(s){var m=Math.max(0,s.L[s.r].length-(s.mode==='INSERT'?0:1));if(s.c>m)s.c=m;}
+function mw(s){
+  var p=[s.r,s.c],k=cc(s,p);
+  if(k===0)p=adv(s,p);else while(p&&cc(s,p)===k)p=adv(s,p);
+  while(p&&cc(s,p)===0&&s.L[p[0]].length>0)p=adv(s,p);
+  return p;
+}
+function me(s){
+  var p=adv(s,[s.r,s.c]),q,k;
+  while(p&&cc(s,p)===0)p=adv(s,p);
+  if(!p)return null;
+  k=cc(s,p);
+  for(;;){q=adv(s,p);if(!q||q[0]!==p[0]||cc(s,q)!==k)break;p=q;}
+  return p;
+}
+function mb(s){
+  var p=back(s,[s.r,s.c]),q,k;
+  while(p&&cc(s,p)===0&&s.L[p[0]].length>0)p=back(s,p);
+  if(!p)return [0,0];
+  if(s.L[p[0]].length===0)return p;
+  k=cc(s,p);
+  for(;;){q=back(s,p);if(!q||q[0]!==p[0]||cc(s,q)!==k)break;p=q;}
+  return p;
+}
+function motion(s,k){
+  var L=s.L,p,r;
+  if(k==='h'){if(s.c>0)s.c--;s.want=s.c;}
+  else if(k==='l'){if(s.c<L[s.r].length-1)s.c++;s.want=s.c;}
+  else if(k==='j'||k==='k'){r=s.r+(k==='j'?1:-1);if(r>=0&&r<L.length){s.r=r;s.c=Math.min(s.want,Math.max(0,L[r].length-1));}}
+  else if(k==='0'){s.c=0;s.want=0;}
+  else if(k==='$'){s.c=Math.max(0,L[s.r].length-1);s.want=1e9;}
+  else if(k==='w'||k==='e'||k==='b'){
+    p=k==='w'?mw(s):k==='e'?me(s):mb(s);
+    if(p){s.r=p[0];s.c=p[1];}
+    else if(k==='w'){s.r=L.length-1;s.c=Math.max(0,L[s.r].length-1);}
+    s.want=s.c;
+  }else return false;
+  return true;
+}
+function snap(s){s.undo.push({L:s.L.slice(),r:s.r,c:s.c});}
+function range(s,op,m){
+  var line=s.L[s.r],c=s.c,k,a,b,p;
+  if(m==='$')return [c,line.length];
+  if(m==='0')return [0,c];
+  if(m==='iw'){
+    if(!line.length)return null;
+    k=cls(line.charAt(c));a=c;b=c;
+    while(a>0&&cls(line.charAt(a-1))===k)a--;
+    while(b+1<line.length&&cls(line.charAt(b+1))===k)b++;
+    return [a,b+1];
+  }
+  k=cls(line.charAt(c));
+  if(op==='c'&&k!==0){b=c;while(b+1<line.length&&cls(line.charAt(b+1))===k)b++;return [c,b+1];}
+  p=mw(s);
+  return !p||p[0]!==s.r?[c,line.length]:[c,p[1]];
+}
+function applyOp(s,op,rg){
+  var t;
+  if(!rg)return;
+  snap(s);t=s.L[s.r];s.L[s.r]=t.slice(0,rg[0])+t.slice(rg[1]);s.c=rg[0];s.want=s.c;
+  if(op==='c')s.mode='INSERT';else clamp(s);
+}
+function selRange(s){
+  var a=s.anchor,b=[s.r,s.c],t;
+  if(a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1])){t=a;a=b;b=t;}
+  return [a,b];
+}
+function visOp(s,op){
+  var x=selRange(s),a=x[0],b=x[1],L=s.L,pre,post;
+  snap(s);
+  pre=L[a[0]].slice(0,a[1]);post=L[b[0]].slice(Math.min(b[1]+1,L[b[0]].length));
+  L.splice(a[0],b[0]-a[0]+1,pre+post);
+  s.r=a[0];s.c=a[1];s.want=s.c;s.anchor=null;
+  if(op==='c')s.mode='INSERT';else{s.mode='NORMAL';clamp(s);}
+}
+function openLine(s,below){
+  var ind=/^\s*/.exec(s.L[s.r])[0];
+  snap(s);s.L.splice(s.r+(below?1:0),0,ind);
+  if(below)s.r++;
+  s.c=ind.length;s.want=s.c;s.mode='INSERT';
+}
+function key(s,k){
+  var m=s.mode,p=s.pend,t,u,op;
+  if(m==='INSERT'){
+    t=s.L[s.r];
+    if(k==='Escape'){s.mode='NORMAL';s.c=Math.max(0,s.c-1);s.want=s.c;clamp(s);}
+    else if(k==='Backspace'){if(s.c>0){s.L[s.r]=t.slice(0,s.c-1)+t.slice(s.c);s.c--;s.want=s.c;}}
+    else if(k.length===1){s.L[s.r]=t.slice(0,s.c)+k+t.slice(s.c);s.c++;s.want=s.c;}
+    return;
+  }
+  s.pend='';
+  if(m==='VISUAL'){
+    if(k==='Escape'||k==='v'){s.mode='NORMAL';s.anchor=null;clamp(s);}
+    else if(k==='d'||k==='x')visOp(s,'d');
+    else if(k==='c')visOp(s,'c');
+    else motion(s,k);
+    return;
+  }
+  if(p){
+    op=p.charAt(0);
+    if(k==='Escape')return;
+    if(p.length===2){if(k==='w')applyOp(s,op,range(s,op,'iw'));return;}
+    if(k==='i'){s.pend=p+'i';return;}
+    if(k===op){
+      snap(s);
+      if(op==='d'){s.L.splice(s.r,1);if(!s.L.length)s.L=[''];if(s.r>=s.L.length)s.r=s.L.length-1;}
+      else{s.L[s.r]='';s.mode='INSERT';}
+      s.c=0;s.want=0;
+    }else if(k==='w'||k==='$'||k==='0')applyOp(s,op,range(s,op,k));
+    return;
+  }
+  if(motion(s,k))return;
+  if(k==='x'){if(s.L[s.r].length){snap(s);t=s.L[s.r];s.L[s.r]=t.slice(0,s.c)+t.slice(s.c+1);clamp(s);}}
+  else if(k==='i'){snap(s);s.mode='INSERT';}
+  else if(k==='a'){snap(s);s.mode='INSERT';s.c=Math.min(s.c+1,s.L[s.r].length);s.want=s.c;}
+  else if(k==='A'){snap(s);s.mode='INSERT';s.c=s.L[s.r].length;s.want=s.c;}
+  else if(k==='I'){snap(s);s.mode='INSERT';s.c=/^\s*/.exec(s.L[s.r])[0].length;s.want=s.c;}
+  else if(k==='o')openLine(s,true);
+  else if(k==='O')openLine(s,false);
+  else if(k==='u'){u=s.undo.pop();if(u){s.L=u.L;s.r=u.r;s.c=u.c;s.want=u.c;clamp(s);}}
+  else if(k==='v'){s.mode='VISUAL';s.anchor=[s.r,s.c];}
+  else if(k==='c'||k==='d')s.pend=k;
+}
+// Shortest motion-only path to the marked letter (the lesson's "ideal").
+function bfs(t){
+  var ks=['h','j','k','l','w','b','e','0','$'],s0=mk(t),seen={},q=[[s0,[]]],i,x,n,id,j;
+  seen[s0.r+','+s0.c+','+s0.want]=1;
+  for(i=0;i<q.length;i++){
+    x=q[i];
+    if(x[0].r===t.target[0]&&x[0].c===t.target[1])return x[1];
+    for(j=0;j<ks.length;j++){
+      n=clone(x[0]);key(n,ks[j]);id=n.r+','+n.c+','+n.want;
+      if(!seen[id]){seen[id]=1;q.push([n,x[1].concat(ks[j])]);}
+    }
+  }
+  return [];
+}
+return {mk:mk,key:key,bfs:bfs,selRange:selRange};
+})();
+
+/* ---- Sample tasks (languages mixed: Python, TypeScript, Rust) ---- */
+var TASKS={
+  move:{tag:'Vim · V2 de 18 · Moverse',file:'total.py',lang:'Python',kind:'move',
+    task:'Llevá el cursor a la letra marcada.',
+    lines:['def total(items):','    acc = 0','    for item in items:','        acc += item','    return acc'],
+    start:[0,0],target:[2,14]},
+  edit:{tag:'Vim · V11 de 18 · Editar',file:'total.ts',lang:'TypeScript',kind:'text',
+    task:'Cambiá `oldName` por `count`.',
+    lines:['function total(items: number[]) {','  const count = items.length;','  return oldName;','}'],
+    goal:['function total(items: number[]) {','  const count = items.length;','  return count;','}'],
+    start:[1,2],sol:['j','w','c','w','c','o','u','n','t','Escape']},
+  vis:{tag:'Vim · V15 de 18 · Visual',file:'area.rs',lang:'Rust',kind:'text',
+    task:'Seleccioná `_tmp` y borralo.',
+    lines:['fn area(w: u32, h: u32) -> u32 {','    let size_tmp = w * h;','    size','}'],
+    goal:['fn area(w: u32, h: u32) -> u32 {','    let size = w * h;','    size','}'],
+    start:[1,11],sol:['l','v','e','d']}
+};
+
+/* ---- Rendering helpers ---- */
+function esc(c){return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c;}
+function fmt(t){return t.replace(/[&<>]/g,esc).replace(/`([^`]+)`/g,'<code class="kc">$1</code>');}
+function inSel(x,i,j){var a=x[0],b=x[1];return (i>a[0]||(i===a[0]&&j>=a[1]))&&(i<b[0]||(i===b[0]&&j<=b[1]));}
+// o: {L, cur (sim state|null), target [r,c]|null, diff [[a,b]|null,...]|null, mark, num}
+function lines(o){
+  var s=o.cur,sel=s&&s.mode==='VISUAL'?Vim.selRange(s):null,h='',i,j,t,cells,cl,cur,c;
+  for(i=0;i<o.L.length;i++){
+    t=o.L[i];cells='';
+    for(j=0;j<=t.length;j++){
+      cl=[];
+      if(s&&s.r===i&&s.c===j)cl.push(s.mode==='INSERT'?'ci':'cn');
+      if(sel&&inSel(sel,i,j))cl.push('sel');
+      if(o.target&&o.target[0]===i&&o.target[1]===j)cl.push('tg');
+      if(o.diff&&o.diff[i]&&j>=o.diff[i][0]&&j<o.diff[i][1])cl.push(o.mark);
+      c=j<t.length?t.charAt(j):' ';
+      cells+=cl.length?'<span class="'+cl.join(' ')+'">'+esc(c)+'</span>':esc(c);
+    }
+    cur=s&&s.r===i;
+    h+='<div class="bl'+(cur?' cl':'')+'">'+(o.num&&s?'<span class="bn">'+(cur?i+1:Math.abs(i-s.r))+'</span>':'')+'<span class="bc">'+cells+'</span></div>';
+  }
+  return h;
+}
+// Differing span per line (common prefix/suffix trimmed); null when equal.
+function diff(a,b){
+  var out=[[],[]],i,x,y,p,q;
+  for(i=0;i<Math.max(a.length,b.length);i++){
+    x=a[i]||'';y=b[i]||'';
+    if(x===y){out[0][i]=null;out[1][i]=null;continue;}
+    p=0;while(p<x.length&&p<y.length&&x.charAt(p)===y.charAt(p))p++;
+    q=0;while(q<x.length-p&&q<y.length-p&&x.charAt(x.length-1-q)===y.charAt(y.length-1-q))q++;
+    out[0][i]=[p,x.length-q];out[1][i]=[p,y.length-q];
+  }
+  return out;
+}
+
+/* ---- Exercise controller ---- */
+var G=window.G={key:'edit',t:null,s:null,toks:[],n:0,ideal:0,max:0,attempt:1,status:'play',sol:[]};
+var drawFn=null,reduce=window.matchMedia('(prefers-reduced-motion: reduce)'),tm=0;
+function atGoal(){
+  var s=G.s,t=G.t;
+  return t.kind==='move'?s.r===t.target[0]&&s.c===t.target[1]:s.L.join('\n')===t.goal.join('\n');
+}
+function solved(){return atGoal()&&G.s.mode==='NORMAL';}
+function start(){clearTimeout(tm);G.s=Vim.mk(G.t);G.toks=[];G.n=0;G.status='play';}
+function load(k){
+  G.key=k;G.t=TASKS[k];G.attempt=1;
+  G.sol=G.t.sol||Vim.bfs(G.t);G.ideal=G.sol.length;G.max=G.ideal*2;
+  start();
+}
+function press(k){
+  var s=G.s,pend=s.pend,mode=s.mode,last=G.toks[G.toks.length-1],lab=k==='Escape'?'Esc':k===' '?'␣':k==='Backspace'?'⌫':k,run=mode==='INSERT'&&k.length===1;
+  if(G.status!=='play')return;
+  Vim.key(s,k);G.n++;
+  if(pend&&last)last.t+=lab;else if(run&&last&&last.run)last.t+=lab;else G.toks.push({t:lab,run:run});
+  if(solved())G.status='passed';
+  else if(G.n>=G.max){
+    G.status=G.attempt>=3?'locked':'failed';
+    if(G.status==='failed')tm=setTimeout(function(){G.attempt++;start();redraw();},1800);
+  }
+  redraw();
+}
+function keysText(){var t=G.toks.map(function(x){return x.t;});return (t.length>12?'… ':'')+t.slice(-12).join(' ');}
+function counter(){return G.n+(G.n===1?' tecla':' teclas')+' · ideal '+G.ideal+' · máx. '+G.max+(G.attempt>1?' · intento '+G.attempt+' de 3':'');}
+// [line 1, line 2] once the exercise ends; null while playing.
+function msg(){
+  if(G.status==='passed')return ['Bien. '+G.n+' teclas (ideal '+G.ideal+').','Van 4 de 8 en esta lección.'];
+  if(G.status==='failed')return ['Pasaste el máximo. Otra vez.','Intento '+(G.attempt+1)+' de 3.'];
+  if(G.status==='locked')return ['Pasaste el máximo. Sin intentos.','Lo anoto. Vuelve más tarde.'];
+  return null;
+}
+function line(el,text,anim){
+  var n=0;
+  if(el._t===text)return;
+  el._t=text;clearInterval(el._iv);
+  if(!anim||reduce.matches){el.textContent=text;return;}
+  function put(){el.innerHTML=esc2(text.slice(0,n))+'<span class="hid">'+esc2(text.slice(n))+'</span>';}
+  put();
+  el._iv=setInterval(function(){n++;put();if(n>=text.length)clearInterval(el._iv);},34);
+}
+function esc2(t){return t.replace(/[&<>]/g,esc);}
+var prevStatus='play',prevMode='';
+function redraw(){
+  var card=document.getElementById('card'),m=msg(),done=G.status!=='play',sr=document.getElementById('sr'),mk=document.getElementById('mk');
+  card.classList.toggle('is-passed',G.status==='passed');
+  card.classList.toggle('is-failed',G.status==='failed'||G.status==='locked');
+  card.classList.remove('m-NORMAL','m-INSERT','m-VISUAL');card.classList.add('m-'+G.s.mode);
+  if(G.status!==prevStatus&&(G.status==='failed'||G.status==='locked')){card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');}
+  prevStatus=G.status;
+  mk.classList.toggle('off',!done);
+  document.getElementById('mku').setAttribute('href',G.status==='passed'?'#ok':'#no');
+  drawFn(G,m);
+  if(m)sr.textContent=m.join(' ');else if(G.s.mode!==prevMode)sr.textContent='Modo '+G.s.mode;
+  prevMode=G.s.mode;
+}
+function setTask(k){
+  var b=document.querySelectorAll('[data-task]'),i;
+  load(k);
+  for(i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-task')===k));
+  document.getElementById('card').classList.remove('flash');
+  redraw();
+}
+function init(fn){
+  var stage=document.getElementById('stage');
+  drawFn=fn;
+  document.addEventListener('keydown',function(e){
+    var k=e.key,t=e.target;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||(t.tagName==='BUTTON'&&(k===' '||k==='Enter')))return;
+    if(!(k.length===1||k==='Escape'||k==='Backspace'))return;
+    e.preventDefault();press(k);
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.demo button'),a;
+    if(!b)return;
+    a=b.getAttribute('data-act');
+    if(b.getAttribute('data-task'))setTask(b.getAttribute('data-task'));
+    else if(a==='reset')setTask(G.key);
+    else if(a==='solve'){setTask(G.key);G.sol.forEach(press);}
+    if(e.detail>0)b.blur(); // mouse: give the keyboard back to the simulator
+  });
+  document.getElementById('card').addEventListener('animationend',function(){this.classList.remove('flash');});
+  setTask('edit');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){stage.classList.add('shown');});});
+}
+window.Tk={init:init,lines:lines,diff:diff,fmt:fmt,line:line,counter:counter,keysText:keysText,atGoal:atGoal,TASKS:TASKS,Vim:Vim,press:press,setTask:setTask};
+})();
+
+(function(){
+var $=function(i){return document.getElementById(i)};
+Tk.init(function(G,m){
+  var t=G.t,s=G.s;
+  $('tag').textContent=t.tag;
+  $('buf').innerHTML=Tk.lines({L:s.L,cur:s,target:t.kind==='move'?t.target:null});
+  $('mode').textContent=s.mode;$('keys').textContent=Tk.keysText();
+  Tk.line($('l1'),m?m[0]:t.task,true);Tk.line($('l2'),m?m[1]:Tk.counter(),false);
+});
+})();
+</script>
+</body>
+</html>
