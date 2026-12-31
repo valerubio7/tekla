@@ -4,7 +4,7 @@
 /* Exercise card, shared by the overlay (styles.css) and the settings preview (settings/settings.css).
    Tokens from design/system.md. Colors are the default palette; they are only ever read through these variables. */
 :root {
-  --surface: #161616; --border: #4a4a4a; --text-typed: #f0f0f0; --text-pending: #5e5e5e;
+  --surface: #161616; --border: #4a4a4a; --text-typed: #f0f0f0; --text-pending: #6d6d6d;
   --cursor: #a8bf8f; --error: #ff6370; --success: #a8bf8f; --coach: #d4d4d4; --secondary: #a8a8a8; --accent: #a8bf8f;
   --font-typewriter: "Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
   --text-exercise: 30px;

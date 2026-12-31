@@ -29,10 +29,10 @@ Paleta por defecto (roles semánticos).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--surface` | `#161616` | Fondo de la tarjeta (se aplica al 50% de opacidad) |
+| `--surface` | `#161616` | Fondo de la tarjeta (se aplica al 92% de opacidad) |
 | `--border` | `#4a4a4a` | Bordes y separadores del panel de configuración (la tarjeta no tiene contorno) |
 | `--text-typed` | `#f0f0f0` | Texto ya escrito |
-| `--text-pending` | `#5e5e5e` | Texto que falta escribir (2,7:1: por debajo del mínimo WCAG de 3:1 para texto grande; elegido así a propósito por el usuario) |
+| `--text-pending` | `#6d6d6d` | Texto que falta escribir (2,7:1: por debajo del mínimo WCAG de 3:1 para texto grande; elegido así a propósito por el usuario; era `#5e5e5e`, aclarado para mantener 2,7:1 sobre un escritorio blanco) |
 | `--cursor` | `#a8bf8f` | Letra actual (igual al acento) |
 | `--error` | `#ff6370` | Tecla equivocada |
 | `--success` | `#a8bf8f` | Aprobado (igual al acento) |
@@ -40,10 +40,11 @@ Paleta por defecto (roles semánticos).
 | `--secondary` | `#a8a8a8` | Contador de intentos, etiquetas |
 | `--accent` | `#a8bf8f` | Foco, botón principal, filete superior, logo |
 
-Contraste medido contra el fondo efectivo (la tarjeta al 50% sobre un
-escritorio oscuro `#1a1b26`): todos los roles pasan WCAG AA salvo `--text-pending` (2,7:1, decisión del usuario). Sobre un
-escritorio claro (`#f5f5f5`) no pasa ninguno; es una limitación de la opacidad
-del 50%, pendiente de resolver antes de publicar.
+Contraste medido contra el fondo efectivo (la tarjeta al 92% sobre el
+escritorio): con un escritorio negro o blanco, que acotan cualquier otro,
+todos los roles cumplen su mínimo (texto, entrenador y secundario 4,5:1;
+acento, cursor, éxito y error 3:1; pendiente 2,7:1, decisión del usuario).
+Sobre `#ffffff` el fondo efectivo de `#161616` es `#292929`.
 
 ### Correspondencia con temas de Omarchy
 
@@ -74,7 +75,7 @@ Vantablack rojo, verde y amarillo son grises.
 
 Igual que en la paleta por defecto, el aprobado usa el acento y el entrenador
 es casi neutro. Corrección: cada rol se acerca a `foreground` hasta cumplir su
-mínimo contra `background` (texto, entrenador y secundario 4,5:1; acento,
+mínimo contra el fondo efectivo de la tarjeta sobre un escritorio negro y sobre uno blanco (el peor de los dos), no contra `background` (texto, entrenador y secundario 4,5:1; acento,
 cursor y error 3:1; pendiente 2,7:1).
 
 ## Tipografía
@@ -175,6 +176,20 @@ recorrido y el destello de error no se anima.
   - Una sola tinta (sin color): blanco `#f0f0f0` sobre oscuro y negro
     `#14160c` sobre claro, para impresión, monocromo e íconos del sistema.
 
-## Pendiente
+## Decisiones
 
-- Legibilidad sobre escritorios claros con la tarjeta al 50%.
+- **Legibilidad sobre escritorios claros** (resuelto). Con la tarjeta al 92%,
+  el fondo efectivo es `0,92·surface + 0,08·escritorio`. Medido con la
+  corrección contra `background` (antes): sobre `#ffffff`/`#f5f5f5` el fondo
+  `#161616` pasa a `#292929`/`#282828`, y fallaban `--text-pending` en la
+  paleta por defecto (2,24:1) y en 13 de 25 temas de Omarchy leídos
+  (hasta 2,12:1), `--secondary` en 20 (3,57–4,29:1), `--coach` en 3
+  (3,57–4,45:1) y `--error` en 2 (2,39–2,58:1). Los temas claros
+  fallaban al revés, sobre escritorios oscuros (`--secondary` 3,82–3,98:1,
+  `--error` 2,68:1, `--accent` 2,62:1). Decisión: no subir la opacidad
+  (solo 1,0 elimina el problema y pierde el aspecto translúcido; 0,92 ya
+  es casi opaca); en cambio la corrección de temas (`src/theme.ts`) usa el
+  peor caso: cada rol cumple su mínimo contra la tarjeta sobre `#000000` y
+  sobre `#ffffff`. Después: 0 fallos en 25 temas y en la paleta por
+  defecto, sobre `#000000`, `#1a1b26`, `#f5f5f5` y `#ffffff`. Único cambio
+  visible en la paleta por defecto: `--text-pending` `#5e5e5e` → `#6d6d6d`.

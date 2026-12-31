@@ -1,7 +1,7 @@
 @font-face{font-family:"Courier Prime";font-weight:400;font-display:block;src:url("../assets/fonts/CourierPrime-Regular.ttf") format("truetype")}
 @font-face{font-family:"Courier Prime";font-weight:700;font-display:block;src:url("../assets/fonts/CourierPrime-Bold.ttf") format("truetype")}
 :root{
---surface:#161616;--border:#4a4a4a;--text-typed:#f0f0f0;--text-pending:#5e5e5e;--cursor:#a8bf8f;--error:#ff6370;--success:#a8bf8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#a8bf8f;
+--surface:#161616;--border:#4a4a4a;--text-typed:#f0f0f0;--text-pending:#6d6d6d;--cursor:#a8bf8f;--error:#ff6370;--success:#a8bf8f;--coach:#d4d4d4;--secondary:#a8a8a8;--accent:#a8bf8f;
 --font-typewriter:"Courier Prime","IBM Plex Mono","Courier New","Nimbus Mono PS","Liberation Mono",monospace;
 --card-rule:3px;--focus-ring:3px;--focus-offset:3px;--r:0px;
 --rail:color-mix(in srgb,var(--surface) 62%,#000);--sheet:color-mix(in srgb,var(--surface) 94%,var(--text-typed));
