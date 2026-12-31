@@ -74,8 +74,6 @@ historial de los ejercicios ya muestra el avance.
   se esconde solo y cuenta como no aprobado. Es la salida de emergencia:
   mientras está abierto, el teclado y los atajos del sistema quedan bloqueados
   (salvo que se apague "Bloquear el escritorio").
-- Durante el ejercicio puede aparecer una señal sorpresa en pantalla. Solo la
-  atrapás si estás mirando la pantalla y no el teclado (ver Yechiam 2003).
 
 ## Etapas
 
@@ -269,7 +267,6 @@ Inglés, símbolos de código y comandos de terminal.
 | Decisión | Evidencia |
 |---|---|
 | Practicar en la vida diaria, no solo en lecciones, y seguir después de aprender | Quienes hacen un curso vuelven a mirar el teclado porque al principio es más rápido (*melioration*). Tipear sin mirar redujo la velocidad inicial cerca de un 90%. Quien más tipeó mirando, más recae. [Yechiam et al. 2003][yechiam] |
-| Señal sorpresa en pantalla durante los ejercicios | Una tarea secundaria en pantalla que castigaba levemente no mirarla mejoró el aprendizaje del tipeo sin mirar (d ≈ 0,84). [Yechiam et al. 2003][yechiam] |
 | Práctica diaria corta, repartida en el día | Una sesión de 1 hora por día aprendió de forma más eficiente que dos sesiones de 2 horas por día. Pérdida de cerca del 30% de velocidad tras 1 a 9 meses sin uso. [Baddeley y Longman 1978][baddeley] |
 | Bloques cortos con micro-pausas | La mejora temprana apareció durante descansos cortos entre bloques de práctica de 10 s. [Bönstrup et al. 2019][bonstrup]. Discutido por [Gupta y Rickard 2022][gupta2022] y [Gupta, Rickard et al. 2026][gupta2026]. Tomarlo como evidencia dividida. |
 | Enseñar un dedo fijo por tecla; expectativas de largo plazo | La velocidad se predice por usar siempre el mismo dedo para cada tecla, preparar la tecla siguiente y mover poco la mano. Llegar a nivel experto lleva cientos de horas. [Feit et al. 2016][feit] |
@@ -339,6 +336,10 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 
 ## Fuera del alcance (a propósito)
 
+- Una señal sorpresa en pantalla durante los ejercicios ("la senal sorpresa no
+  hace falta").
+- Ejercicios armados con el código de tus repos ("lo de ejercicios con el
+  codigfo de mis repos no va").
 - Capturar lo que se tipea fuera de los ejercicios de la app. Un keylogger de
   todo el sistema es un riesgo de seguridad y privacidad, y Wayland lo restringe.
 - Plataformas que no sean Linux con Hyprland.
@@ -353,12 +354,10 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 - El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
   postergado).
 
-- Contenido en español (ñ, tildes, ¿ ¡) con compose: se enseñaría con
+- Contenido en español (ñ, tildes, ¿ ¡) con compose ("por ahora no"): se enseñaría con
   secuencias de compose (ñ = compose, `~`, `n`) y un ajuste para activarlo.
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.
-- Ejercicios armados con el código de tus repos y los comandos que más usás,
-  filtrando secretos.
 
 [yechiam]: https://doi.org/10.1518/hfes.45.4.671.27085
 [baddeley]: https://doi.org/10.1080/00140137808931764
