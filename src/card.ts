@@ -24,7 +24,16 @@ const INNER = `<div class="rule"></div>
     <p class="hint" id="phint"><kbd>Enter</kbd> seguir<span id="phb"> &nbsp;·&nbsp; <kbd>←</kbd> volver</span></p>
   </div>
   <div class="ex" id="ex">
+    <p class="task" id="task"></p>
     <p class="txt" id="text"></p>
+    <div class="vimbox" id="vbox">
+      <div class="nv" role="group" aria-label="Buffer de Vim simulado">
+        <div class="nvtab"><b id="vfile"></b></div>
+        <div class="buf" id="vbuf"></div>
+        <div class="stl"><span class="mode" id="vmode"></span><span class="sf" id="vsfile"></span><span class="sp" id="vpos"></span></div>
+      </div>
+      <div class="cmd"><span class="ks" id="vkeys" aria-label="Teclas usadas"></span><span class="ct" id="vcount"></span></div>
+    </div>
     <div class="coach"><span class="l l1"><svg class="mk off" id="mk" viewBox="0 0 20 20" aria-hidden="true"><use id="mku" href="#ok"/></svg><span id="l1"></span></span><span class="l l2" id="l2"></span></div>
     <div class="kbd exk" id="exk" aria-hidden="true" hidden></div>
   </div>

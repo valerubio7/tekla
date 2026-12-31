@@ -13,6 +13,11 @@ import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
 import { maintenanceText, pickText } from "./texts";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "./settings";
+import { bufferModel, drawBuffer, modeLabel } from "./vim/card";
+import { maxKeys, type VimExercise, type VimItem, type VimTyping } from "./vim/curriculum";
+import { createVim, feed, type VimState } from "./vim/engine";
+import { counterText, fileOf, judge, keysText, nextKind, pushKey, taskParts, vimKeyName, vimSlides, vimTag, type KeyTok, type Kind } from "./vim/flow";
+import { defaultVimProgress, markVimPresented, needsVimPresentation, pickExercise, recordVimExercise, type VimProgress } from "./vim/progress";
 import { paletteFromTheme, paletteToCss, parseColorsToml, type Palette } from "./theme";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -58,6 +63,21 @@ let slideAt = 0;
 let slideLock = false; // "Bien." is on screen; the next slide comes by itself
 let slideTimer: ReturnType<typeof setTimeout> | undefined;
 let presTag = "";
+// Vim course (S5, S6). `vim` stays undefined until the course is used, so state.json keeps no `vim` field before that.
+let vim: VimProgress | undefined;
+const vimP = () => vim ?? defaultVimProgress();
+let lastKind: Kind | null = null; // kind of the last finished exercise; the turn lives in memory (a restart begins with typing)
+let vimPick: VimItem | null = null; // the Vim item of this visit (null = typing visit)
+let vimLastIndex: number | undefined;
+let vimPresenting = false;
+let vimItem: VimItem | null = null; // Vim exercise on the card (null = typing course)
+const simOf = (): VimExercise | null => (vimItem && vimItem.kind !== "typing" ? vimItem : null);
+let vimS: VimState = createVim({ lines: [""], cursor: { line: 0, col: 0 } });
+let vimAttempt = 1;
+let vimToks: KeyTok[] = [];
+let vimOutcome: "passed" | "released" | null = null;
+let vimLock = false; // between a failed attempt and the restart
+let vimMode = "";
 let shiftsHeld = { ls: false, rs: false }; // which Shift keys are down (cosmetic: only to coach the Shift hand)
 const shiftUsed = () => (shiftsHeld.ls === shiftsHeld.rs ? null : shiftsHeld.ls ? "ls" : "rs");
 
@@ -78,6 +98,65 @@ function render(st: SessionState) {
   mk.classList.toggle("off", coachResult === null);
   $("mku").setAttribute("href", coachResult === "passed" ? "#ok" : "#no");
 }
+
+function renderVim() {
+  const ex = simOf()!;
+  $("vbox").className = `vimbox m-${vimS.mode}`;
+  $("vfile").textContent = $("vsfile").textContent = fileOf(ex.lines);
+  drawBuffer($("vbuf"), bufferModel(vimS, ex.kind === "move" ? ex.target : null));
+  $("vmode").textContent = modeLabel(vimS.mode);
+  $("vpos").textContent = `${vimS.cursor.line + 1}:${vimS.cursor.col + 1}`;
+  $("vkeys").textContent = keysText(vimToks);
+  $("vcount").textContent = counterText(vimS.keys, ex.solution.length, maxKeys(ex), vimAttempt);
+  card.classList.toggle("is-failed", coachResult === "failed");
+  card.classList.toggle("is-passed", coachResult === "passed");
+  $("mk").classList.toggle("off", coachResult === null);
+  $("mku").setAttribute("href", coachResult === "passed" ? "#ok" : "#no");
+  if (vimS.mode !== vimMode && coachResult === null) $("sr").textContent = `Modo ${modeLabel(vimS.mode)}`;
+  vimMode = vimS.mode;
+}
+
+// One key of the simulator (the card's own keydown; normal-mode keys never reach insertText). Nothing is logged.
+function vimKey(name: string) {
+  const ex = simOf();
+  if (!ex || ended || vimLock) return;
+  vimToks = pushKey(vimToks, name, vimS.mode === "insert");
+  vimS = feed(vimS, name);
+  const verdict = judge(ex, vimS);
+  if (verdict === "passed") {
+    vimOutcome = "passed";
+    coachResult = "passed";
+    setCoach(`Bien. ${vimS.keys} teclas (ideal ${ex.solution.length}).`, "");
+  } else if (verdict === "over") {
+    coachResult = "failed";
+    if (vimAttempt >= MAX_ATTEMPTS) {
+      vimOutcome = "released";
+      setCoach("Pasaste el máximo. Sin intentos.", "Lo anoto. Vuelve más tarde.");
+    } else {
+      vimLock = true;
+      setCoach("Pasaste el máximo. Otra vez.", `Intento ${vimAttempt + 1} de ${MAX_ATTEMPTS}.`);
+      setTimeout(() => {
+        if (!shown || vimItem !== ex) return; // hidden meanwhile, or another exercise is on the card
+        vimAttempt++;
+        resetVim(ex);
+        vimLock = false;
+        coachResult = null;
+        renderVim();
+      }, 1800);
+    }
+  }
+  if (vimOutcome !== null) {
+    ended = true;
+    postponeBtn.hidden = true;
+    setTimeout(finishExercise, 2000);
+  }
+  renderVim();
+}
+
+const resetVim = (ex: VimExercise) => {
+  vimS = createVim({ lines: ex.lines, cursor: ex.cursor });
+  vimToks = [];
+};
 
 // The exercise text types itself in when the card enters: 450 ms pause, 30 ms steps, ~2 s in total.
 function typeIn() {
@@ -132,7 +211,7 @@ function setCoach(a: string, b: string) {
 
 function feedChar(ch: string) {
   if (presenting) return slideKey(ch);
-  if (ended || revealed !== Infinity) return;
+  if (simOf() || ended || revealed !== Infinity) return;
   const before = session.state;
   const st = session.feed(ch, performance.now());
   // The caret stays solid while typing and for 500 ms after each key.
@@ -208,6 +287,16 @@ function nextSlide() {
   }
   // Last slide: the presentation is done and stays done even if this visit is cut short.
   presenting = false;
+  if (vimPresenting) {
+    vimPresenting = false;
+    vim = markVimPresented(vimP());
+    save();
+    invoke("restart_overlay_clock").catch((e) => dev(`restart_overlay_clock failed: ${e}`));
+    shownAt = Date.now();
+    beginVim(vimPick!);
+    if (!simOf()) typeIn();
+    return;
+  }
   progress = markPresented(progress);
   save();
   if (needsPresentation(progress)) { // the stage-1 close is followed by lesson 17's slides in the same visit
@@ -261,6 +350,12 @@ document.addEventListener("visibilitychange", clearAllPressed);
 input.addEventListener("keydown", (ev) => {
   livePress(ev, true);
   if (ev.key === "Tab" && shown) ev.preventDefault(); // focus must stay in the card (S5c)
+  if (shown && !presenting && simOf() && stage.classList.contains("shown")) {
+    ev.preventDefault(); // the textarea gets nothing: every Vim key (Esc too) is read here
+    const name = composing ? null : vimKeyName(ev);
+    if (name !== null) vimKey(name);
+    return;
+  }
   if (!presenting || composing || !stage.classList.contains("shown")) return;
   if ((ev.key === "Enter" || ev.key === "ArrowLeft") && ev.repeat) {
     ev.preventDefault(); // one press = one step: a held key must not skip slides
@@ -276,7 +371,7 @@ input.addEventListener("keydown", (ev) => {
   }
 });
 
-const feedText = (s: string) => Array.from(s).forEach(feedChar);
+const feedText = (s: string) => Array.from(s).forEach(feedChar); // feedChar ignores it while the simulator is on the card
 
 // Committed text comes only from `insertText` input events. WebKitGTK ends a compose sequence
 // with an empty compositionend and then delivers the result ("ñ") as insertText (seen in the T3 log).
@@ -305,7 +400,7 @@ let canSave = true;
 const STATE_VERSION = 2; // 2: lesson 20 has slides (a version-1 file at lesson 20 with presented 20 means they were not shown)
 const save = () => {
   if (!canSave) return;
-  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress }) }).catch((e) => dev(`save_state failed: ${e}`));
+  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress, vim }) }).catch((e) => dev(`save_state failed: ${e}`));
 };
 
 // The Omarchy palette (corrected for contrast) is read once at startup; null when not on Omarchy.
@@ -351,6 +446,7 @@ async function init() {
   }
   history = state.history;
   progress = progressOf(state);
+  vim = state.vim;
   // Dev-only override of the 60 min interval and the 15 min postpone (TEKLA_DEV_INTERVAL_SECONDS, read by Rust).
   const ms = await invoke<number | null>("dev_interval_ms");
   scheduler = createScheduler(state.lastFinishedAt, ms ?? undefined, ms ?? undefined, state);
@@ -367,6 +463,15 @@ init();
 
 // Records the finished exercise (outcome from the engine, or "released" when cut short) and persists everything.
 function recordExercise() {
+  if (vimItem) {
+    // Not in history: a simulator exercise has no accuracy or wpm (HistoryEntry would not fit), and the typing stats stay typing-only.
+    vim = recordVimExercise(vimP(), vimItem.kind === "typing" ? session.state.outcome === "passed" : vimOutcome === "passed");
+    lastKind = "vim";
+    scheduler.finish(Date.now());
+    save();
+    return;
+  }
+  lastKind = "typing";
   const { text, results, outcome, keys } = session.state;
   progress = recordProgress(progress, { passed: outcome === "passed", keys, bestWpm: Math.max(0, ...results.map((r) => r.wpm)) });
   history.push({
@@ -398,8 +503,9 @@ function exerciseText(): string {
 }
 
 // Starts the exercise in the card. `first` = right after the lesson's slides: the card keeps their size and shows the keyboard (S6).
-function beginExercise(first: boolean) {
-  session = startSession(exerciseText());
+function beginExercise(first: boolean, item?: VimTyping) {
+  session = startSession(item ? item.text : exerciseText());
+  setCardKind(item ?? null);
   ended = false;
   flashError = false;
   coachResult = null;
@@ -414,39 +520,81 @@ function beginExercise(first: boolean) {
   render(session.state);
 }
 
+// LazyVim items type through the normal text; the others show the simulator. The tag and task line belong to Vim cards only.
+function setCardKind(item: VimItem | null) {
+  vimItem = item;
+  card.classList.toggle("vtask", item !== null);
+  card.classList.toggle("vbuf", item !== null && item.kind !== "typing");
+  if (!item) return;
+  $("ptag").textContent = vimTag(vimP().lesson);
+  $("task").replaceChildren(...taskParts(item.task).map((p) => (p.code ? span("kc", p.text) : p.text)));
+}
+
+function beginVim(item: VimItem) {
+  if (item.kind === "typing") return beginExercise(false, item);
+  setCardKind(item);
+  vimAttempt = 1;
+  vimOutcome = null;
+  vimLock = false;
+  vimMode = "";
+  resetVim(item);
+  ended = false;
+  flashError = false;
+  coachResult = null;
+  coachKey = "";
+  revealed = Infinity;
+  setCoach("", "");
+  clearAllPressed();
+  card.classList.remove("pres", "pex");
+  $("exk").hidden = true;
+  renderVim();
+}
+
 function loadPresentation() {
-  ({ slides, tag: presTag } = presentationFor(progress));
+  if (vimPresenting) {
+    slides = vimSlides(vimP().lesson);
+    presTag = vimTag(vimP().lesson);
+  } else {
+    ({ slides, tag: presTag } = presentationFor(progress));
+  }
   slideAt = 0;
 }
 
 function showExercise() {
-  presenting = needsPresentation(progress);
-  if (presenting) {
-    loadPresentation();
-    ended = false;
-    flashError = false;
-    coachResult = null;
-    card.classList.add("pres");
-    card.classList.remove("pex");
-    $("exk").hidden = true;
-    drawSlide();
-  } else {
-    beginExercise(false);
-  }
   // Park the card above the top edge without animating, then show the (transparent) window.
   stage.classList.add("snap");
   stage.classList.remove("shown");
-  if (!presenting) render(session.state);
   shown = true;
   shownAt = Date.now();
   applySettings().then((s) => {
+    // S6: the kind of this visit. pickExercise is null when the Vim course has no exercises left, then it is typing.
+    const pick = nextKind(s.vim, vimP(), lastKind) === "vim" ? pickExercise(vimP().lesson, Math.random, vimLastIndex) : null;
+    vimPick = pick?.exercise ?? null;
+    if (pick) vimLastIndex = pick.index;
+    vimPresenting = pick !== null && needsVimPresentation(vimP());
+    presenting = vimPresenting || (pick === null && needsPresentation(progress));
+    if (presenting) {
+      loadPresentation();
+      ended = false;
+      flashError = false;
+      coachResult = null;
+      setCardKind(null);
+      card.classList.add("pres");
+      card.classList.remove("pex");
+      $("exk").hidden = true;
+      drawSlide();
+    } else if (pick) {
+      beginVim(pick.exercise);
+    } else {
+      beginExercise(false);
+    }
     scheduler.setPostponeLimit(s.postpones);
     const left = scheduler.postponesLeft;
     postponeBtn.hidden = left === 0;
     postponeBtn.textContent = left === Infinity ? "Posponer" : `Posponer (quedan ${left})`;
     blocking = s.block;
     limitS = s.block ? s.cardMinutes * 60 : null;
-    dev(`show postponesLeft=${left} block=${s.block} limitS=${limitS}`);
+    dev(`show kind=${vimPick ? "vim" : "typing"} postponesLeft=${left} block=${s.block} limitS=${limitS}`);
     return invoke("show_overlay", { block: s.block, minutes: s.cardMinutes });
   }).then(() => {
     input.focus();
@@ -456,7 +604,7 @@ function showExercise() {
       stage.classList.remove("snap");
       void stage.offsetWidth;
       stage.classList.add("shown");
-      if (!presenting) typeIn();
+      if (!presenting && !simOf()) typeIn();
     }));
   });
 }
