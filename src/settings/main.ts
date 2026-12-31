@@ -167,6 +167,8 @@ function apply() {
   $("ntm").hidden = no;
   range("tiempo", settings.cardMinutes, 1, 10);
   $("tout").textContent = `${settings.cardMinutes} min`;
+  range("inactividad", settings.idleSeconds, 3, 60);
+  $("iout").textContent = `${settings.idleSeconds} s`;
   $("pout").textContent = pp === UNLIMITED ? "Sin límite" : String(pp);
   ($("pm") as HTMLButtonElement).disabled = pp === 0;
   ($("pp") as HTMLButtonElement).disabled = pp === UNLIMITED;
@@ -199,9 +201,10 @@ const step = (d: number) => {
 document.querySelectorAll<HTMLInputElement>("input[name=blq]").forEach((r) => r.addEventListener("change", () => change({ block: r.value === "si" })));
 document.querySelectorAll<HTMLInputElement>("input[name=vim]").forEach((r) => r.addEventListener("change", () => change({ vim: r.value === "si" })));
 $("tiempo").addEventListener("input", (e) => change({ cardMinutes: Number((e.target as HTMLInputElement).value) }));
+$("inactividad").addEventListener("input", (e) => change({ idleSeconds: Number((e.target as HTMLInputElement).value) }));
 $("pm").addEventListener("click", () => step(-1));
 $("pp").addEventListener("click", () => step(1));
-$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones, vim: DEFAULT_SETTINGS.vim }));
+$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones, vim: DEFAULT_SETTINGS.vim, idleSeconds: DEFAULT_SETTINGS.idleSeconds }));
 $("radio").addEventListener("input", (e) => change({ radius: Number((e.target as HTMLInputElement).value) }));
 document.querySelectorAll<HTMLInputElement>("input[name=tema]").forEach((r) => r.addEventListener("change", () => change({ theme: r.value as Settings["theme"] })));
 $("reset").addEventListener("click", () => change({ radius: DEFAULT_SETTINGS.radius, theme: DEFAULT_SETTINGS.theme }));

@@ -15,20 +15,50 @@ fn theme_name() -> Option<String> {
 }
 
 use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use wayland_client::{
     Connection, Dispatch, QueueHandle,
     globals::{GlobalListContents, registry_queue_init},
-    protocol::{wl_registry, wl_seat},
+    protocol::{wl_callback, wl_registry, wl_seat},
 };
 use wayland_protocols::ext::idle_notify::v1::client::{
     ext_idle_notification_v1::{self, ExtIdleNotificationV1},
     ext_idle_notifier_v1::ExtIdleNotifierV1,
 };
 
-const IDLE_MS: u32 = 3000;
+const DEFAULT_IDLE_SECS: u32 = 5;
+
+/// The idle timeout the webview asks for, kept to the 3..=60 s the setting allows.
+fn clamp_idle_secs(seconds: i64) -> u32 {
+    seconds.clamp(3, 60) as u32
+}
+
+/// Idle timeout in seconds (set by the webview) and the Wayland handle that wakes the idle thread when it changes.
+struct IdleControl {
+    seconds: AtomicU32,
+    wake: Mutex<Option<(Connection, QueueHandle<IdleState>)>>,
+}
+
+impl Default for IdleControl {
+    fn default() -> Self {
+        Self { seconds: AtomicU32::new(DEFAULT_IDLE_SECS), wake: Mutex::new(None) }
+    }
+}
+
+/// Sets how many seconds without input before "idle". The idle thread re-arms its notification with it.
+#[tauri::command]
+fn set_idle_seconds(app: AppHandle, seconds: i64) {
+    let ctl = app.state::<IdleControl>();
+    ctl.seconds.store(clamp_idle_secs(seconds), Ordering::SeqCst);
+    // A sync round-trip makes the idle thread's blocking dispatch return so it sees the new value.
+    if let Some((conn, qh)) = ctl.wake.lock().unwrap().as_ref() {
+        conn.display().sync(qh, ());
+        let _ = conn.flush();
+    }
+}
 
 /// When the overlay was shown (None while hidden) and its emergency limit (None = no limit). Read by the safety net below.
 #[derive(Default)]
@@ -185,6 +215,9 @@ struct IdleState {
 impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for IdleState {
     fn event(_: &mut Self, _: &wl_registry::WlRegistry, _: wl_registry::Event, _: &GlobalListContents, _: &Connection, _: &QueueHandle<Self>) {}
 }
+impl Dispatch<wl_callback::WlCallback, ()> for IdleState {
+    fn event(_: &mut Self, _: &wl_callback::WlCallback, _: wl_callback::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+}
 impl Dispatch<wl_seat::WlSeat, ()> for IdleState {
     fn event(_: &mut Self, _: &wl_seat::WlSeat, _: wl_seat::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
 }
@@ -209,15 +242,30 @@ fn run_idle(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let qh = queue.handle();
     let seat: wl_seat::WlSeat = globals.bind(&qh, 1..=1, ())?;
     let notifier: ExtIdleNotifierV1 = globals.bind(&qh, 1..=2, ())?;
-    // v2 `get_input_idle_notification` ignores "inhibit idle" hints from video players.
-    let _notification = if notifier.version() >= 2 {
-        notifier.get_input_idle_notification(IDLE_MS, &seat, &qh, ())
-    } else {
-        notifier.get_idle_notification(IDLE_MS, &seat, &qh, ())
+    // Registered before the first read of the timeout, so a set_idle_seconds in between is never missed.
+    *app.state::<IdleControl>().wake.lock().unwrap() = Some((conn.clone(), qh.clone()));
+    let arm = |secs: u32| {
+        // v2 `get_input_idle_notification` ignores "inhibit idle" hints from video players.
+        if notifier.version() >= 2 {
+            notifier.get_input_idle_notification(secs * 1000, &seat, &qh, ())
+        } else {
+            notifier.get_idle_notification(secs * 1000, &seat, &qh, ())
+        }
     };
+    let mut armed = app.state::<IdleControl>().seconds.load(Ordering::SeqCst);
+    let mut notification = arm(armed);
     let mut state = IdleState { app };
     loop {
         queue.blocking_dispatch(&mut state)?;
+        let wanted = state.app.state::<IdleControl>().seconds.load(Ordering::SeqCst);
+        if wanted != armed {
+            // A new notification starts as not idle (and fires "idled" again if the user is already past the new timeout),
+            // so tell the webview "active" first: the old one may have left it believing the user is idle.
+            notification.destroy();
+            armed = wanted;
+            notification = arm(armed);
+            let _ = state.app.emit("active", ());
+        }
     }
 }
 
@@ -251,8 +299,9 @@ pub fn run() {
     }
     tauri::Builder::default()
         .manage(OverlayState::default())
+        .manage(IdleControl::default())
         .manage(SavedLook::default())
-        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, restart_overlay_clock, dev_interval_ms, theme_colors, theme_name,
+        .invoke_handler(tauri::generate_handler![show_overlay, hide_overlay, restart_overlay_clock, dev_interval_ms, set_idle_seconds, theme_colors, theme_name,
             log,
             settings::load_settings,
             settings::save_settings,
@@ -317,6 +366,13 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn idle_seconds_are_clamped_to_3_60() {
+        assert_eq!([clamp_idle_secs(3), clamp_idle_secs(5), clamp_idle_secs(60)], [3, 5, 60]);
+        assert_eq!([clamp_idle_secs(2), clamp_idle_secs(0), clamp_idle_secs(-9), clamp_idle_secs(i64::MIN)], [3, 3, 3, 3]);
+        assert_eq!([clamp_idle_secs(61), clamp_idle_secs(i64::MAX)], [60, 60]);
+    }
 
     #[test]
     fn emergency_limit_rules() {

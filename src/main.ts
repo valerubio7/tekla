@@ -418,6 +418,13 @@ async function loadOmarchyPalette() {
 
 // Settings written by `tekla settings`, applied before each exercise. A failed read keeps the current values.
 let current: Settings = DEFAULT_SETTINGS;
+// Tells Rust how long the keyboard must be quiet before "idle"; only when the value changed (Rust starts at the default).
+let sentIdle: number = DEFAULT_SETTINGS.idleSeconds;
+function setIdle(seconds: number) {
+  if (seconds === sentIdle) return;
+  sentIdle = seconds;
+  invoke("set_idle_seconds", { seconds }).catch((e) => dev(`set_idle_seconds failed: ${e}`));
+}
 async function applySettings(): Promise<Settings> {
   try {
     const s = parseSettings(await invoke<string | null>("load_settings"));
@@ -426,6 +433,7 @@ async function applySettings(): Promise<Settings> {
     for (const [name, value] of Object.entries(paletteCss(s, omarchy))) root.setProperty(name, value);
     dev(`settings: ${serializeSettings(s)}`);
     current = s;
+    setIdle(s.idleSeconds);
   } catch (e) {
     dev(`load_settings failed, keeping current values: ${e}`);
   }
@@ -457,6 +465,7 @@ async function init() {
     dev(`keyboard_info failed: ${e}`);
   }
   dev(`state=${JSON.stringify(scheduler.snapshot())}`);
+  await applySettings();
   ready = true;
 }
 init();
@@ -656,7 +665,8 @@ stage.addEventListener("click", (ev) => {
 });
 
 listen("idle", () => { idle = true; dev("idle"); });
-listen("active", () => { idle = false; dev("active"); });
+// Re-read while hidden so a changed idle time applies from the next wait, not only after the next card.
+listen("active", () => { idle = false; dev("active"); if (!shown) applySettings(); });
 // Safety net (Rust hid the overlay at its limit): treat the exercise as released.
 listen("overlay-timeout", () => {
   if (!shown) return;

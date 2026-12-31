@@ -11,9 +11,11 @@ export type Settings = {
   postpones: number | "unlimited";
   /** Optional Vim course: interruptions alternate typing and Vim. */
   vim: boolean;
+  /** Seconds without typing before the card may appear (3-60). */
+  idleSeconds: number;
 };
 
-export const DEFAULT_SETTINGS: Settings = { theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2, vim: false };
+export const DEFAULT_SETTINGS: Settings = { theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2, vim: false, idleSeconds: 5 };
 export const MAX_RADIUS = 64;
 
 const intIn = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
@@ -28,7 +30,7 @@ export function parseSettings(raw: string | null): Settings {
     return { ...DEFAULT_SETTINGS };
   }
   if (typeof v !== "object" || v === null || Array.isArray(v)) return { ...DEFAULT_SETTINGS };
-  const { theme, radius, block, cardMinutes, postpones, vim } = v as Record<string, unknown>;
+  const { theme, radius, block, cardMinutes, postpones, vim, idleSeconds } = v as Record<string, unknown>;
   return {
     theme: theme === "omarchy" || theme === "default" ? theme : DEFAULT_SETTINGS.theme,
     radius: typeof radius === "number" && Number.isFinite(radius)
@@ -38,11 +40,12 @@ export function parseSettings(raw: string | null): Settings {
     cardMinutes: intIn(cardMinutes, 1, 10) ? cardMinutes : DEFAULT_SETTINGS.cardMinutes,
     postpones: postpones === "unlimited" || intIn(postpones, 0, 5) ? postpones : DEFAULT_SETTINGS.postpones,
     vim: typeof vim === "boolean" ? vim : DEFAULT_SETTINGS.vim,
+    idleSeconds: intIn(idleSeconds, 3, 60) ? idleSeconds : DEFAULT_SETTINGS.idleSeconds,
   };
 }
 
 export const serializeSettings = (s: Settings): string => JSON.stringify({
-    theme: s.theme, radius: s.radius, block: s.block, cardMinutes: s.cardMinutes, postpones: s.postpones, vim: s.vim,
+    theme: s.theme, radius: s.radius, block: s.block, cardMinutes: s.cardMinutes, postpones: s.postpones, vim: s.vim, idleSeconds: s.idleSeconds,
   });
 
 /** CSS variables for the chosen Tema; `omarchy` is the cached Omarchy palette, null when not on Omarchy. */

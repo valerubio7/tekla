@@ -16,7 +16,7 @@ Product: docs/product.md ("Configuración", the paragraphs on pairs and the tran
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Idle setting: settings field + Configuración control + Rust idle timeout re-armed from settings | S1, S6 | worker | |
+| T1 ✅ | Idle setting: settings field + Configuración control + Rust idle timeout re-armed from settings | S1, S6 | worker + native review | (this commit) |
 | T2 | Weak pairs: pair stats in progress (optional field) + weighting in the text generators | S2, S6 | worker + verify | |
 | T3 | Transfer test: every 20 exercises, 60 s long text, results stored (optional field), comparison line | S3, S6 | worker + verify | |
 | T4 | Light-desktop legibility: measure contrast over light backgrounds, fix the card | S4 | worker | |
