@@ -338,6 +338,8 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 
 - Una señal sorpresa en pantalla durante los ejercicios ("la senal sorpresa no
   hace falta").
+- Ejercicios armados con el código de tus repos ("lo de ejercicios con el
+  codigfo de mis repos no va").
 - Capturar lo que se tipea fuera de los ejercicios de la app. Un keylogger de
   todo el sistema es un riesgo de seguridad y privacidad, y Wayland lo restringe.
 - Plataformas que no sean Linux con Hyprland.
@@ -352,12 +354,10 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 - El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
   postergado).
 
-- Contenido en español (ñ, tildes, ¿ ¡) con compose: se enseñaría con
+- Contenido en español (ñ, tildes, ¿ ¡) con compose ("por ahora no"): se enseñaría con
   secuencias de compose (ñ = compose, `~`, `n`) y un ajuste para activarlo.
 - Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
   habilidad pasa al uso diario.
-- Ejercicios armados con el código de tus repos y los comandos que más usás,
-  filtrando secretos.
 
 [yechiam]: https://doi.org/10.1518/hfes.45.4.671.27085
 [baddeley]: https://doi.org/10.1080/00140137808931764
