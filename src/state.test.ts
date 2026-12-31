@@ -191,3 +191,34 @@ describe("parseState", () => {
     expect(p.stageClosed).toBe(3);
   });
 });
+
+describe("vim progress field", () => {
+  const vim = { lesson: 4, passedInLesson: 3, presented: 4 };
+
+  test("old files without vim load unchanged (no vim key added)", () => {
+    const r = parseState(JSON.stringify({ ...valid, version: 2 }), NOW);
+    expect(r.corrupt).toBe(false);
+    expect("vim" in r.state).toBe(false);
+  });
+
+  test("valid vim round-trips", () => {
+    const s = { ...valid, vim };
+    expect(parseState(serializeState(s), NOW)).toEqual({ state: s, corrupt: false });
+  });
+
+  test("invalid vim is dropped without quarantining the file, history or progress", () => {
+    const progress = { ...defaultProgress(), lesson: 5 };
+    for (const bad of [{ lesson: 0, passedInLesson: 0, presented: 0 }, { lesson: 20, passedInLesson: 0, presented: 0 }, { lesson: 1.5, passedInLesson: 0, presented: 0 },
+      { lesson: 1, passedInLesson: -1, presented: 0 }, { lesson: 1, passedInLesson: 8, presented: 0 }, { lesson: 1, passedInLesson: 0, presented: 20 }, { lesson: 1 }, "x", null, []]) {
+      const r = parseState(JSON.stringify({ ...valid, progress, vim: bad }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect("vim" in r.state).toBe(false);
+      expect(r.state.history).toEqual(valid.history);
+      expect(r.state.progress).toEqual(progress);
+    }
+  });
+
+  test("course done (lesson 19) is valid", () => {
+    expect(parseState(JSON.stringify({ ...valid, vim: { lesson: 19, passedInLesson: 0, presented: 19 } }), NOW).state.vim?.lesson).toBe(19);
+  });
+});
