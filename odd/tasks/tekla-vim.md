@@ -17,7 +17,7 @@ Product: docs/product.md ("Curso de Vim", "Configuración", commit 528505d). Des
 
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
-| T1 | Vim engine (pure, tested): buffer, cursor, modes, the S1 commands, key counting, undo/redo/repeat | S1 | worker | |
+| T1 ✅ | Vim engine (pure, tested): buffer, cursor, modes, the S1 commands, key counting, undo/redo/repeat | S1 | worker + nvim differential + native review | f8018e0, 23ba478 |
 | T2 | Vim curriculum + exercise bank (V1–V18, solvable tasks with ideal keys checked against the engine) + Vim progress in state.json (optional field) | S2, S3, S5, S7 | worker + verify | |
 | T3 | Setting "Curso de Vim" + Configuración control | S6, S7 | worker | |
 | T4 | Vim card UI (design 01) + flow: alternation, keydown capture, presentations, attempts/limit, LazyVim lessons as typing | S3, S4, S5, S6, S7 | worker | |
@@ -27,5 +27,6 @@ Product: docs/product.md ("Curso de Vim", "Configuración", commit 528505d). Des
 ## Log
 
 - L1 (user's request): "tengo una idea, nose que opinas, un tutorial de lazyvim? o no?" → "un simulador de vim estaria cool"; "pero no es lo mismo neovim q lazyvim no?"; choices quoted in S1–S6; mockup choice "1 m gusta". Definition 528505d, mockups eab0207.
+- L4: Parity fix 23ba478: all 13 differential cases and the review reliability findings fixed (count cap 999, desired column kept on failed j/k, untested objects covered, shared charClass); nvim-parity.test.ts holds 140 cases with Neovim 0.12.6 results; final differential (~4200 random sequences) left only the accepted tab/autoindent mismatches. Native review approved (review-be3fa03176677ca1) with readability advisories R2-001..R2-005 and R3-count-cap-999 (accepted: course buffers are 3–6 lines).
 - L3: T1 engine f8018e0. Native review approved (review-f0c7965296618df5; the whole branch exceeded the reviewer budget, so only the engine commit was reviewed) with advisories R3-unbounded-put-count, R3-want-lost-on-failed-jk, R3-objects-untested, R2-001..R2-010. Differential verify vs real Neovim 0.12.6 (`--clean`): 5757 cases, 4310 identical, 528 content and 919 cursor-only mismatches in commands S1 lists (G/gg column, visual over EOL, forward-seeking bracket objects, daw near punctuation, empty-region cursor -1, `.` after a failed ci" replaying typed text as commands, etc.). Parent decision: fix all of them plus the review's reliability findings; accept as documented deviations only tabs/autoindent (Neovim --clean uses tabs, LazyVim uses expandtab; exercise buffers use spaces only).
 - L2 (parent decisions): the engine is a pure module with no DOM; normal-mode keys are read from keydown (they produce no insertText), insert-mode text too, so the Vim card handles its own keys; Esc is a Vim key inside the card (the emergency exit is the timer, never a key). Vim progress is a separate optional `vim` field in state.json (absent = not started), so old files load unchanged. Risk for T2: item 1 (new persisted field) → verify.
