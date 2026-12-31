@@ -221,8 +221,7 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 9. Etapa 2 (`odd/tasks/tekla-etapa-2.md`) y etapa 3 (`odd/tasks/tekla-etapa-3.md`).
 10. Curso de Vim (`odd/tasks/tekla-vim.md`).
 
-Después: pares de letras,
-y señal sorpresa.
+Después: pares de letras.
 
 ## Datos verificados en Hyprland 0.57
 
