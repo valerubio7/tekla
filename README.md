@@ -12,6 +12,16 @@ Linux con Hyprland (Wayland), `bun`, Rust, `webkit2gtk-4.1` y `gtk-layer-shell`:
 sudo pacman -S --needed rust webkit2gtk-4.1 gtk-layer-shell
 ```
 
+## Instalar desde el AUR (cuando esté publicado)
+
+El paquete está listo en `packaging/aur/` pero todavía no está publicado. Cuando lo esté:
+
+```bash
+yay -S tekla-git
+```
+
+Mientras tanto se puede armar a mano desde esa carpeta con `makepkg -si`.
+
 ## Instalar
 
 ```bash

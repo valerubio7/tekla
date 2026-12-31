@@ -83,6 +83,10 @@ se testea sin levantar la app.
   porque el producto no hace excepciones. La versión 2 del protocolo tiene
   `get_input_idle_notification`, que los ignora. Sin verificar si Hyprland
   0.57 la soporta.
+- El tiempo es un ajuste (3 a 60 s, por defecto 5). La página lo manda con
+  `set_idle_seconds`; el hilo de inactividad lo despierta con un `sync` de
+  Wayland, destruye la notificación y crea otra con el tiempo nuevo, y emite
+  `active` para que nadie quede trabado en "inactivo".
 
 ### Programador
 
@@ -111,7 +115,10 @@ Se escribe de forma atómica (temporal + renombrar) para que un corte no
 corrompa el progreso. `version` y `progress` son opcionales al leer: un archivo
 anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
 `progress` inválido se descarta (vuelve a la lección 1) sin perder el historial
-(`src/state.ts`). Todavía no hay estadísticas por par de letras.
+(`src/state.ts`). `progress.pairStats` guarda los últimos 30 aciertos de
+cada par de letras, y `transfer` el contador hasta la próxima prueba de
+transferencia y sus últimos 20 resultados (`src/transfer.ts`). Los dos son
+opcionales: un archivo sin ellos carga igual.
 
 ### Lecciones
 
@@ -186,7 +193,7 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
   el curso de Vim está activado, Progreso suma su avance (`src/vim/progressView.ts`). Diseño:
   `design/panel-amplio/01-barra-lateral.html`.
 - `~/.config/tekla/settings.json` guarda `theme`, `radius`, `block`,
-  `cardMinutes`, `postpones` y `vim`. Cada campo se valida aparte: uno faltante o
+  `cardMinutes`, `postpones`, `vim` e `idleSeconds`. Cada campo se valida aparte: uno faltante o
   inválido vuelve a su valor por defecto (`src/settings.ts`).
 
 ## Tests
@@ -245,6 +252,10 @@ Después: pares de letras.
 - tekla escribe en stderr mensajes de funcionamiento (inactividad, ejercicio
   mostrado, estado), nunca las letras que se tipean.
 
-## Distribución (más adelante)
+## Distribución
 
-Un PKGBUILD para el AUR (Omarchy está basado en Arch).
+`packaging/aur/PKGBUILD` arma el paquete `tekla-git` desde el repositorio de
+GitHub (rama principal): compila con `bun tauri build --no-bundle` e instala
+`/usr/bin/tekla`, la entrada del lanzador y el ícono. El mensaje de instalación
+explica cómo agregarla al inicio de Hyprland. Falta definir la licencia antes de
+publicarlo en el AUR (hoy `custom`, sin archivo LICENSE).
