@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { SENTENCES } from "./words";
-import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, transferLimitMinutes } from "./transfer";
+import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, TRANSFER_SECONDS, transferLimitMinutes } from "./transfer";
+import { parseSettings } from "./settings";
 
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -51,4 +52,13 @@ describe("transferLimitMinutes (emergency limit during a transfer test)", () => 
     expect(transferLimitMinutes(3)).toBe(3);
     expect(transferLimitMinutes(10)).toBe(10);
   });
+});
+
+test("transferLimitMinutes stays inside Rust's 1..10 clamp and fits the 60 s run for every legal cardMinutes", () => {
+  for (let c = 1; c <= 10; c++) {
+    const m = transferLimitMinutes(parseSettings(JSON.stringify({ cardMinutes: c })).cardMinutes);
+    expect(m).toBe(Math.max(c, 2));
+    expect(m).toBeLessThanOrEqual(10);
+    expect(m * 60).toBeGreaterThan(TRANSFER_SECONDS + 1 + 3);
+  }
 });
