@@ -12,6 +12,7 @@ import { feedback, presentationFor, shiftNotice, type Slide } from "./presentati
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
 import { maintenanceText, pickText } from "./texts";
+import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, TRANSFER_SECONDS, type TransferProgress } from "./transfer";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "./settings";
 import { bufferModel, drawBuffer, modeLabel } from "./vim/card";
 import { maxKeys, type VimExercise, type VimItem, type VimTyping } from "./vim/curriculum";
@@ -69,6 +70,10 @@ const vimP = () => vim ?? defaultVimProgress();
 let lastKind: Kind | null = null; // kind of the last finished exercise; the turn lives in memory (a restart begins with typing)
 let vimPick: VimItem | null = null; // the Vim item of this visit (null = typing visit)
 let vimLastIndex: number | undefined;
+// Transfer test (S3): `transfer` stays undefined until the first exercise is counted, so old state.json files gain no field before that.
+let transfer: TransferProgress | undefined;
+let transferOn = false; // this visit is the transfer test
+let transferStart = 0; // Date.now() of its first key; 0 = not started (the 60 s run from the first key)
 let vimPresenting = false;
 let vimItem: VimItem | null = null; // Vim exercise on the card (null = typing course)
 const simOf = (): VimExercise | null => (vimItem && vimItem.kind !== "typing" ? vimItem : null);
@@ -212,6 +217,10 @@ function setCoach(a: string, b: string) {
 function feedChar(ch: string) {
   if (presenting) return slideKey(ch);
   if (simOf() || ended || revealed !== Infinity) return;
+  if (transferOn) {
+    if (!transferStart) transferStart = Date.now();
+    else if (Date.now() - transferStart >= TRANSFER_SECONDS * 1000) return finishTransfer();
+  }
   const before = session.state;
   const st = session.feed(ch, performance.now());
   // The caret stays solid while typing and for 500 ms after each key.
@@ -219,6 +228,11 @@ function feedChar(ch: string) {
   clearTimeout(solidTimer);
   solidTimer = setTimeout(() => $("text").classList.remove("solid"), 500);
   if (st.results.length > before.results.length) {
+    if (transferOn) { // the text ended before the minute
+      finishTransfer();
+      render(st);
+      return;
+    }
     const lines = coach(st.results[st.results.length - 1]!, st);
     coachResult = st.outcome === "passed" ? "passed" : "failed";
     setCoach(lines[0] ?? "", lines[1] ?? "");
@@ -400,7 +414,7 @@ let canSave = true;
 const STATE_VERSION = 2; // 2: lesson 20 has slides (a version-1 file at lesson 20 with presented 20 means they were not shown)
 const save = () => {
   if (!canSave) return;
-  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress, vim }) }).catch((e) => dev(`save_state failed: ${e}`));
+  invoke("save_state", { json: serializeState({ ...scheduler.snapshot(), history, version: STATE_VERSION, progress, vim, transfer }) }).catch((e) => dev(`save_state failed: ${e}`));
 };
 
 // The Omarchy palette (corrected for contrast) is read once at startup; null when not on Omarchy.
@@ -455,6 +469,7 @@ async function init() {
   history = state.history;
   progress = progressOf(state);
   vim = state.vim;
+  transfer = state.transfer;
   // Dev-only override of the 60 min interval and the 15 min postpone (TEKLA_DEV_INTERVAL_SECONDS, read by Rust).
   const ms = await invoke<number | null>("dev_interval_ms");
   scheduler = createScheduler(state.lastFinishedAt, ms ?? undefined, ms ?? undefined, state);
@@ -472,6 +487,8 @@ init();
 
 // Records the finished exercise (outcome from the engine, or "released" when cut short) and persists everything.
 function recordExercise() {
+  // Only an exercise the user finished counts toward the next transfer test (not postponed or cut short).
+  if (ended) transfer = { since: (transfer?.since ?? 0) + 1, results: transfer?.results ?? [] };
   if (vimItem) {
     // Not in history: a simulator exercise has no accuracy or wpm (HistoryEntry would not fit), and the typing stats stay typing-only.
     vim = recordVimExercise(vimP(), vimItem.kind === "typing" ? session.state.outcome === "passed" : vimOutcome === "passed");
@@ -515,8 +532,8 @@ function exerciseText(): string {
 }
 
 // Starts the exercise in the card. `first` = right after the lesson's slides: the card keeps their size and shows the keyboard (S6).
-function beginExercise(first: boolean, item?: VimTyping) {
-  session = startSession(item ? item.text : exerciseText());
+function beginExercise(first: boolean, item?: VimTyping, text?: string) {
+  session = startSession(text ?? (item ? item.text : exerciseText()));
   setCardKind(item ?? null);
   ended = false;
   flashError = false;
@@ -540,6 +557,37 @@ function setCardKind(item: VimItem | null) {
   if (!item) return;
   $("ptag").textContent = vimTag(vimP().lesson);
   $("task").replaceChildren(...taskParts(item.task).map((p) => (p.code ? span("kc", p.text) : p.text)));
+}
+
+function beginTransfer() {
+  transferStart = 0;
+  beginExercise(false, undefined, transferText(Math.random));
+  $("ptag").textContent = "Prueba de transferencia";
+  $("tm").textContent = `${TRANSFER_SECONDS / 60}:00`;
+}
+
+// The 60 s are over (or the text ended): measure, store, show the comparison for 3 s, then close.
+function finishTransfer() {
+  if (ended) return;
+  ended = true;
+  postponeBtn.hidden = true;
+  const st = session.state;
+  // An attempt in progress has its errors in st.errors; a finished one already has them in results.
+  const errors = st.results.reduce((n, r) => n + r.errors, 0) + (st.outcome === null ? st.errors : 0);
+  const cur = transferResult(Date.now(), st.keys.length, errors, Math.min(Date.now() - transferStart, TRANSFER_SECONDS * 1000));
+  const results = transfer?.results ?? [];
+  transfer = { since: 0, results: [...results, cur].slice(-TRANSFER_KEEP) };
+  save();
+  coachResult = null;
+  setCoach(compareLine(results.at(-1), cur), "");
+  render(st);
+  setTimeout(() => {
+    if (!shown) return;
+    shown = false;
+    scheduler.finish(Date.now());
+    save();
+    closeOverlay();
+  }, 3000);
 }
 
 function beginVim(item: VimItem) {
@@ -580,11 +628,13 @@ function showExercise() {
   shownAt = Date.now();
   applySettings().then((s) => {
     // S6: the kind of this visit. pickExercise is null when the Vim course has no exercises left, then it is typing.
-    const pick = nextKind(s.vim, vimP(), lastKind) === "vim" ? pickExercise(vimP().lesson, Math.random, vimLastIndex) : null;
+    transferOn = transferDue(transfer?.since ?? 0); // the test replaces the exercise: no slides, no Vim, no lesson progress
+    card.classList.toggle("xfer", transferOn);
+    const pick = !transferOn && nextKind(s.vim, vimP(), lastKind) === "vim" ? pickExercise(vimP().lesson, Math.random, vimLastIndex) : null;
     vimPick = pick?.exercise ?? null;
     if (pick) vimLastIndex = pick.index;
     vimPresenting = pick !== null && needsVimPresentation(vimP());
-    presenting = vimPresenting || (pick === null && needsPresentation(progress));
+    presenting = !transferOn && (vimPresenting || (pick === null && needsPresentation(progress)));
     if (presenting) {
       loadPresentation();
       ended = false;
@@ -597,6 +647,8 @@ function showExercise() {
       drawSlide();
     } else if (pick) {
       beginVim(pick.exercise);
+    } else if (transferOn) {
+      beginTransfer();
     } else {
       beginExercise(false);
     }
@@ -655,8 +707,8 @@ let pressedOnStage = false;
 stage.addEventListener("pointerdown", (ev) => { pressedOnStage = ev.target === stage; });
 stage.addEventListener("click", (ev) => {
   if (blocking || ev.target !== stage || !pressedOnStage || !shown || ended || postpone()) return;
-  if (presenting) {
-    // Like the timeout during the slides: nothing recorded, presentation stays unmarked.
+  if (presenting || transferOn) {
+    // Like the timeout during the slides: nothing recorded, presentation stays unmarked (a test stays due).
     shown = false;
     clearTimeout(slideTimer);
     scheduler.finish(Date.now());
@@ -674,8 +726,8 @@ listen("active", () => { idle = false; dev("active"); if (!shown) applySettings(
 listen("overlay-timeout", () => {
   if (!shown) return;
   shown = false;
-  if (presenting) {
-    // Cut short during the slides: no exercise is recorded and the presentation stays unmarked, so it shows again.
+  if (presenting || transferOn) {
+    // Cut short during the slides or the test: nothing is recorded; the presentation shows again and the test stays due.
     clearTimeout(slideTimer);
     scheduler.finish(Date.now());
     save();
@@ -692,9 +744,19 @@ listen("overlay-timeout", () => {
 setInterval(() => {
   if (shown) {
     // Remaining time of the visible limit, shown only in the last 30 s (never when there is no limit).
-    const left = limitS === null ? Infinity : Math.max(0, limitS - Math.floor((Date.now() - shownAt) / 1000));
-    if (left !== Infinity) $("tm").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    $("tm").style.visibility = left <= 30 ? "visible" : "hidden";
+    if (transferOn) {
+      // The test shows its own countdown from 1:00 (it starts with the first key), always visible.
+      if (!ended) {
+        const t = TRANSFER_SECONDS - (transferStart ? Math.floor((Date.now() - transferStart) / 1000) : 0);
+        if (t <= 0) finishTransfer();
+        else $("tm").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+      }
+      $("tm").style.visibility = "visible";
+    } else {
+      const left = limitS === null ? Infinity : Math.max(0, limitS - Math.floor((Date.now() - shownAt) / 1000));
+      if (left !== Infinity) $("tm").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      $("tm").style.visibility = left <= 30 ? "visible" : "hidden";
+    }
   }
   if (ready && !shown && idle && scheduler.isDue(Date.now())) showExercise();
 }, 1000);

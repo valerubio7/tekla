@@ -250,3 +250,25 @@ describe("vim progress field", () => {
     expect(ok.state.vim).toEqual({ lesson: 3, passedInLesson: 2, presented: 3 });
   });
 });
+
+describe("transfer (optional field)", () => {
+  const transfer = { since: 7, results: [{ at: 10, wpm: 38, accuracy: 0.97 }] };
+
+  test("round-trips; an old file without it parses exactly as before", () => {
+    expect(parseState(serializeState({ ...valid, transfer }), NOW)).toEqual({ state: { ...valid, transfer }, corrupt: false });
+    expect(parseState(serializeState(valid), NOW).state).not.toHaveProperty("transfer");
+  });
+
+  test("invalid is dropped alone: no quarantine, the rest untouched", () => {
+    const ok = { ...transfer.results[0]! };
+    for (const bad of [null, "x", { since: -1, results: [] }, { since: 1.5, results: [] }, { since: 1 }, { since: 1, results: [{ ...ok, wpm: "3" }] }, { since: 1, results: [{ ...ok, accuracy: 2 }] }, { since: 1, results: [{ at: 1 }] }]) {
+      expect(parseState(JSON.stringify({ ...valid, transfer: bad }), NOW)).toEqual({ state: valid, corrupt: false });
+    }
+  });
+
+  test("results longer than 20 keep the last 20; unknown keys are dropped", () => {
+    const results = Array.from({ length: 25 }, (_, i) => ({ at: i, wpm: 30, accuracy: 1 }));
+    const r = parseState(JSON.stringify({ ...valid, transfer: { since: 0, results, extra: 1 } }), NOW);
+    expect(r.state.transfer).toEqual({ since: 0, results: results.slice(-20) });
+  });
+});

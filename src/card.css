@@ -75,6 +75,9 @@ button { font: inherit; cursor: pointer; }
    settings preview and ordinary exercises are unchanged. In .pres the slide and the exercise share one grid cell: the card
    keeps the slides' size when the first exercise replaces the last slide (.pex). */
 .tag, .slide, .prog { display: none; }
+/* Transfer test: a ~450-char text, so smaller letters; the tag sits where the lesson tag goes. */
+.card.xfer { --text-exercise: 22px; }
+.card.xfer .tag { display: block; position: absolute; top: calc(32px + var(--card-radius) * .3); left: calc(32px + var(--card-radius) * .25); margin: 0; font-size: 15px; line-height: 28px; color: var(--secondary); letter-spacing: .02em; }
 .card.pres { display: grid; }
 .card.pres .slide, .card.pres .ex { grid-area: 1 / 1; }
 .card.pres .slide { display: block; }

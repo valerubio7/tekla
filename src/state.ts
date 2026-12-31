@@ -1,4 +1,5 @@
 import { VIM_DONE, VIM_PASS_COUNT, type VimProgress } from "./vim/progress";
+import { TRANSFER_KEEP, type TransferProgress } from "./transfer";
 import { defaultProgress, LESSONS, STATS_WINDOW, type Progress } from "./curriculum";
 
 export type Attempt = { accuracy: number; wpm: number; errors: number };
@@ -11,6 +12,7 @@ export type State = {
   version?: number; // absent in files written before the lessons
   progress?: Progress; // absent = default progress, see progressOf
   vim?: VimProgress; // Vim course progress; absent = not started
+  transfer?: TransferProgress; // transfer test counter and last results; absent = no exercise counted yet
 };
 
 export const progressOf = (s: State): Progress => s.progress ?? defaultProgress();
@@ -53,6 +55,12 @@ const isVimProgress = (v: unknown): v is VimProgress =>
   (v.presented as number) <= (v.lesson as number) &&
   (v.lesson !== VIM_DONE || v.passedInLesson === 0);
 
+const isTransfer = (v: unknown): v is TransferProgress =>
+  isObj(v) &&
+  isCount(v.since) &&
+  Array.isArray(v.results) &&
+  v.results.every((r) => isObj(r) && isNum(r.at) && isNum(r.wpm) && r.wpm >= 0 && isNum(r.accuracy) && r.accuracy >= 0 && r.accuracy <= 1);
+
 // Trust boundary: the file can be hand-edited or truncated, so every field is checked.
 export function parseState(raw: string | null, now: number): { state: State; corrupt: boolean } {
   if (raw === null) return { state: fresh(now), corrupt: false };
@@ -67,7 +75,7 @@ export function parseState(raw: string | null, now: number): { state: State; cor
       v.history.every(isEntry)
     ) {
       // Lesson fields are optional: invalid ones are dropped (default progress), never quarantining the history.
-      const { version, progress, vim, ...base } = v;
+      const { version, progress, vim, transfer, ...base } = v;
       const state = { ...base } as State;
       if (isNum(version)) state.version = version;
       if (isProgress(progress)) {
@@ -87,6 +95,9 @@ export function parseState(raw: string | null, now: number): { state: State; cor
         if ((version === undefined || (isNum(version) && version < 2)) && progress.lesson === 20 && progress.stageClosed === 2 && progress.presented === 20) state.progress.presented = 19;
       }
       if (isVimProgress(vim)) state.vim = { lesson: vim.lesson, passedInLesson: vim.passedInLesson, presented: vim.presented };
+      if (isTransfer(transfer)) {
+        state.transfer = { since: transfer.since, results: transfer.results.slice(-TRANSFER_KEEP).map(({ at, wpm, accuracy }) => ({ at, wpm, accuracy })) };
+      }
       return { state, corrupt: false };
     }
   } catch {
