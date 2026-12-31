@@ -73,6 +73,15 @@ h1,h2,p,ul,ol,dl,dd,fieldset{margin:0;padding:0}ul,ol{list-style:none}
 .cond .v.no{color:var(--coach)}
 .cond .v .mk{color:var(--text-typed)}
 .cond .v.no .mk{color:var(--secondary)}
+/* Vim course block: one compact row of keycaps */
+.vimb{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px;margin-top:16px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--secondary) 30%,transparent)}
+.vimb[hidden]{display:none}
+.vimb h2{font-size:14px;font-weight:400;color:var(--secondary)}
+.vimb p{font-size:16px;color:var(--coach)}
+.vimb ol{order:1;flex:0 0 100%;display:flex;gap:22px;margin-top:8px}
+.vimb .lk{width:26px;height:26px;font-size:14px}
+.vimb .lk.w{width:auto;padding:0 7px}
+.vimb .ls .n{font-size:12px;margin-top:2px}
 /* Settings */
 .set{display:flex;gap:48px;margin-top:36px}
 .set>.fld{flex:1;min-width:0}.set>#tema{flex:none}
