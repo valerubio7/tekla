@@ -12,7 +12,7 @@ import { feedback, presentationFor, shiftNotice, type Slide } from "./presentati
 import { createScheduler } from "./scheduler";
 import { parseState, progressOf, serializeState, type State } from "./state";
 import { maintenanceText, pickText } from "./texts";
-import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, TRANSFER_SECONDS, type TransferProgress } from "./transfer";
+import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, TRANSFER_SECONDS, transferLimitMinutes, type TransferProgress } from "./transfer";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "./settings";
 import { bufferModel, drawBuffer, modeLabel } from "./vim/card";
 import { maxKeys, type VimExercise, type VimItem, type VimTyping } from "./vim/curriculum";
@@ -218,7 +218,12 @@ function feedChar(ch: string) {
   if (presenting) return slideKey(ch);
   if (simOf() || ended || revealed !== Infinity) return;
   if (transferOn) {
-    if (!transferStart) transferStart = Date.now();
+    if (!transferStart) {
+      transferStart = Date.now();
+      // The 60 s run starts now: restart the emergency limit like the slides do, so the test can finish.
+      invoke("restart_overlay_clock").catch((e) => dev(`restart_overlay_clock failed: ${e}`));
+      shownAt = Date.now();
+    }
     else if (Date.now() - transferStart >= TRANSFER_SECONDS * 1000) return finishTransfer();
   }
   const before = session.state;
@@ -657,9 +662,10 @@ function showExercise() {
     postponeBtn.hidden = left === 0;
     postponeBtn.textContent = left === Infinity ? "Posponer" : `Posponer (quedan ${left})`;
     blocking = s.block;
-    limitS = s.block ? s.cardMinutes * 60 : null;
+    const minutes = transferOn ? transferLimitMinutes(s.cardMinutes) : s.cardMinutes;
+    limitS = s.block ? minutes * 60 : null;
     dev(`show kind=${vimPick ? "vim" : "typing"} postponesLeft=${left} block=${s.block} limitS=${limitS}`);
-    return invoke("show_overlay", { block: s.block, minutes: s.cardMinutes });
+    return invoke("show_overlay", { block: s.block, minutes });
   }).then(() => {
     input.focus();
     // Two frames so the window is mapped before the entrance starts.

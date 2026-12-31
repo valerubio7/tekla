@@ -5,6 +5,9 @@ export const TRANSFER_EVERY = 20;
 export const TRANSFER_KEEP = 20; // results kept in state.json
 export const TRANSFER_SECONDS = 60;
 
+/** Emergency limit (minutes) for a transfer-test visit: at least 2 so the 60 s run and its result fit; the clock also restarts at the first key. */
+export const transferLimitMinutes = (cardMinutes: number) => Math.max(cardMinutes, 2);
+
 export type TransferResult = { at: number; wpm: number; accuracy: number };
 export type TransferProgress = { since: number; results: TransferResult[] }; // since = exercises recorded since the last test
 

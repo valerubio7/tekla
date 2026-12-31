@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { SENTENCES } from "./words";
-import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP } from "./transfer";
+import { compareLine, transferDue, transferResult, transferText, TRANSFER_KEEP, transferLimitMinutes } from "./transfer";
 
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -43,3 +43,12 @@ test("compareLine: first test, gain, loss, same", () => {
 });
 
 test("TRANSFER_KEEP is 20", () => expect(TRANSFER_KEEP).toBe(20));
+
+describe("transferLimitMinutes (emergency limit during a transfer test)", () => {
+  test("never below 2 minutes so the 60 s test and its result fit, never above the configured limit otherwise", () => {
+    expect(transferLimitMinutes(1)).toBe(2);
+    expect(transferLimitMinutes(2)).toBe(2);
+    expect(transferLimitMinutes(3)).toBe(3);
+    expect(transferLimitMinutes(10)).toBe(10);
+  });
+});
