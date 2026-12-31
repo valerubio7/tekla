@@ -422,8 +422,8 @@ let current: Settings = DEFAULT_SETTINGS;
 let sentIdle: number = DEFAULT_SETTINGS.idleSeconds;
 function setIdle(seconds: number) {
   if (seconds === sentIdle) return;
-  sentIdle = seconds;
-  invoke("set_idle_seconds", { seconds }).catch((e) => dev(`set_idle_seconds failed: ${e}`));
+  // Remembered only once Rust has it, so a failed send is retried on the next settings read.
+  invoke("set_idle_seconds", { seconds }).then(() => { sentIdle = seconds; }, (e) => dev(`set_idle_seconds failed: ${e}`));
 }
 async function applySettings(): Promise<Settings> {
   try {
