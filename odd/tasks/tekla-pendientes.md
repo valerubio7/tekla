@@ -17,13 +17,14 @@ Product: docs/product.md ("Configuración", the paragraphs on pairs and the tran
 | ID | Task | Specs | Route | Commit |
 |---|---|---|---|---|
 | T1 ✅ | Idle setting: settings field + Configuración control + Rust idle timeout re-armed from settings | S1, S6 | worker + native review | (this commit) |
-| T2 | Weak pairs: pair stats in progress (optional field) + weighting in the text generators | S2, S6 | worker + verify | |
+| T2 ✅ | Weak pairs: pair stats in progress (optional field) + weighting in the text generators | S2, S6 | worker + verify + native review | e7c9e51, d6a5471 |
 | T3 | Transfer test: every 20 exercises, 60 s long text, results stored (optional field), comparison line | S3, S6 | worker + verify | |
-| T4 | Light-desktop legibility: measure contrast over light backgrounds, fix the card | S4 | worker | |
+| T4 ✅ | Light-desktop legibility: measure contrast over light backgrounds, fix the card | S4 | worker | (prev commit) |
 | T5 | AUR PKGBUILD + local makepkg test | S5 | worker + verify | |
 | T6 | Docs, build, manual check | all | parent + user | |
 
 ## Log
 
 - L1 (user's request): "lo de ejercicios con el codigfo de mis repos no va... contenido en espanol por ahora no. todo lo demas si"; choices quoted in S1–S3, S5. Earlier: "la senal sorpresa no hace falta" (docs PR #8).
+- L3: T1 idle (32ca662, 0edfdbc): native review approved (review-5174eca12818d7f9, item 4 concurrency) with R3-idle-send-not-retried → fixed in 0edfdbc; R3-rearm-untested accepted (Wayland re-arm needs the manual check). T2 pairs (e7c9e51): independent verify S2/S6 met (96 old files byte-identical; weighting ×1.3–4.3; lesson 19/26/27 fixed samples ignore weak pairs as they ignore weak keys); native review approved (review-d2e5c5824d54172e) with R3-001 (fast exit not O(1)) → d6a5471. T4 light desktops (a799df7): correction now targets the card over black and white desktops; 0 contrast failures over 26 palettes; default pending #5e5e5e → #6d6d6d.
 - L2 (parent notes): idle is detected in Rust with ext-idle-notify (`IDLE_MS = 3000`, src-tauri/src/lib.rs:31); the card opacity is 0.92 (src/card.css:13, design/system.md). Risks: T2 and T3 add persisted fields (item 1) → verify; T5 is delivery (item 5) → verify; T1 touches the Rust idle thread.

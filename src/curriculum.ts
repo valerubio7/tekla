@@ -97,11 +97,10 @@ export type Progress = {
 const WEAK_PAIR_WEIGHT = 4;
 /** Extra generator weight of `s` from its consecutive a–z pairs, by `weakPairs` (pair -> error rate 0..1). */
 export const pairWeight = (s: string, weakPairs: Record<string, number>): number => {
-  let w = 0;
-  for (const _ in weakPairs) w = 1; // fast exit: no weak pairs, the common case, must not slow the generators
-  if (!w) return 0;
+  // Fast exit: no weak pairs (the common case) must not slow the generators.
+  if (Object.keys(weakPairs).length === 0) return 0;
   const l = s.toLowerCase();
-  w = 0;
+  let w = 0;
   for (let i = 0; i + 1 < l.length; i++) w += (weakPairs[l.slice(i, i + 2)] ?? 0) * WEAK_PAIR_WEIGHT;
   return w;
 };
