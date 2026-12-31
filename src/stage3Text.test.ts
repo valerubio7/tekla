@@ -121,3 +121,13 @@ describe("stage3Text lesson 27 (commands)", () => {
     expect(COMMAND_SAMPLES).toContain("cd ~/Projects && git status");
   });
 });
+
+test("stage3Text: a weak pair appears clearly more often", () => {
+  const keys = "1234567890";
+  const count = (weakPairs?: Record<string, number>) => {
+    let n = 0;
+    for (let s = 1; s <= 300; s++) n += stage3Text({ lesson: 21, keys, focus: "67890", rng: mulberry32(s), weakPairs }).split("ou").length - 1;
+    return n;
+  };
+  expect(count({ ou: 1 })).toBeGreaterThan(count() * 1.3);
+});

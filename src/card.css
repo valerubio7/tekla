@@ -4,7 +4,7 @@
 /* Exercise card, shared by the overlay (styles.css) and the settings preview (settings/settings.css).
    Tokens from design/system.md. Colors are the default palette; they are only ever read through these variables. */
 :root {
-  --surface: #161616; --border: #4a4a4a; --text-typed: #f0f0f0; --text-pending: #5e5e5e;
+  --surface: #161616; --border: #4a4a4a; --text-typed: #f0f0f0; --text-pending: #6d6d6d;
   --cursor: #a8bf8f; --error: #ff6370; --success: #a8bf8f; --coach: #d4d4d4; --secondary: #a8a8a8; --accent: #a8bf8f;
   --font-typewriter: "Courier Prime", "IBM Plex Mono", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
   --text-exercise: 30px;
@@ -75,6 +75,9 @@ button { font: inherit; cursor: pointer; }
    settings preview and ordinary exercises are unchanged. In .pres the slide and the exercise share one grid cell: the card
    keeps the slides' size when the first exercise replaces the last slide (.pex). */
 .tag, .slide, .prog { display: none; }
+/* Transfer test: a ~450-char text, so smaller letters; the tag sits where the lesson tag goes. */
+.card.xfer { --text-exercise: 22px; }
+.card.xfer .tag { display: block; position: absolute; top: calc(32px + var(--card-radius) * .3); left: calc(32px + var(--card-radius) * .25); margin: 0; font-size: 15px; line-height: 28px; color: var(--secondary); letter-spacing: .02em; }
 .card.pres { display: grid; }
 .card.pres .slide, .card.pres .ex { grid-area: 1 / 1; }
 .card.pres .slide { display: block; }

@@ -1,3 +1,4 @@
+import { pairWeight } from "./curriculum";
 import { ENGLISH_WORDS } from "./words";
 
 export interface LessonTextOptions {
@@ -7,6 +8,8 @@ export interface LessonTextOptions {
   focus: string;
   /** Key -> error rate 0..1. */
   weak?: Record<string, number>;
+  /** Pair of consecutive letters -> error rate 0..1. */
+  weakPairs?: Record<string, number>;
   rng: () => number;
   /** Target length; default 30–45 chars chosen from rng. */
   length?: number;
@@ -31,7 +34,7 @@ function pick<T>(items: T[], weights: number[], rng: () => number): T {
   return items[items.length - 1] as T;
 }
 
-export function lessonText({ keys, focus, weak = {}, rng, length }: LessonTextOptions): string {
+export function lessonText({ keys, focus, weak = {}, weakPairs = {}, rng, length }: LessonTextOptions): string {
   const letters = [...new Set(keys)].filter((c) => c >= "a" && c <= "z");
   const punct = [...new Set(keys)].filter((c) => PUNCT.includes(c));
   const weight = (c: string) => (focus.includes(c) ? FOCUS_WEIGHT : 1) + (weak[c] ?? 0) * WEAK_WEIGHT;
@@ -43,7 +46,7 @@ export function lessonText({ keys, focus, weak = {}, rng, length }: LessonTextOp
   const real = [...new Set(ENGLISH_WORDS)].filter(
     (w) => w.length >= 2 && [...w].every((c) => letters.includes(c)),
   );
-  const realWeights = real.map((w) => [...w].reduce((s, c) => s + weight(c) - 1, 1));
+  const realWeights = real.map((w) => [...w].reduce((s, c) => s + weight(c) - 1, 1) + pairWeight(w, weakPairs));
 
   const group = (max: number) => {
     let s = "";

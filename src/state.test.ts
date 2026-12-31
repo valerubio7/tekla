@@ -134,6 +134,23 @@ describe("parseState", () => {
     expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
   });
 
+  test("pairStats round-trips; absent field loads unchanged; invalid is dropped alone; long arrays are trimmed", () => {
+    const base = { ...defaultProgress(), lesson: 3, passedInLesson: 2 };
+    const raw = (progress: unknown) => parseState(JSON.stringify({ ...valid, version: 2, progress }), NOW);
+    const withPairs = { ...base, pairStats: { th: [true, false] } };
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: withPairs }), NOW).state)).toEqual(withPairs);
+    expect(progressOf(raw(base).state)).toEqual(base);
+    for (const bad of [[true], { th: [1] }, { th: "x" }, { th: [true, null] }, "x"]) {
+      const r = raw({ ...base, pairStats: bad });
+      expect(r.corrupt).toBe(false);
+      expect(r.state.history).toEqual(valid.history);
+      expect(progressOf(r.state)).toEqual(base);
+      expect("pairStats" in progressOf(r.state)).toBe(false);
+    }
+    const long = [...Array(10).fill(false), ...Array(30).fill(true)];
+    expect(progressOf(raw({ ...base, pairStats: { th: long } }).state).pairStats).toEqual({ th: Array(30).fill(true) });
+  });
+
   test("capsRing longer than the window is cut to the last 30", () => {
     const capsRing = [...Array(10).fill(false), ...Array(30).fill(true)];
     const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), capsRing } }), NOW);
@@ -231,5 +248,27 @@ describe("vim progress field", () => {
     }
     const ok = parseState(JSON.stringify({ ...valid, vim: { lesson: 3, passedInLesson: 2, presented: 3 } }), NOW);
     expect(ok.state.vim).toEqual({ lesson: 3, passedInLesson: 2, presented: 3 });
+  });
+});
+
+describe("transfer (optional field)", () => {
+  const transfer = { since: 7, results: [{ at: 10, wpm: 38, accuracy: 0.97 }] };
+
+  test("round-trips; an old file without it parses exactly as before", () => {
+    expect(parseState(serializeState({ ...valid, transfer }), NOW)).toEqual({ state: { ...valid, transfer }, corrupt: false });
+    expect(parseState(serializeState(valid), NOW).state).not.toHaveProperty("transfer");
+  });
+
+  test("invalid is dropped alone: no quarantine, the rest untouched", () => {
+    const ok = { ...transfer.results[0]! };
+    for (const bad of [null, "x", { since: -1, results: [] }, { since: 1.5, results: [] }, { since: 1 }, { since: 1, results: [{ ...ok, wpm: "3" }] }, { since: 1, results: [{ ...ok, accuracy: 2 }] }, { since: 1, results: [{ at: 1 }] }]) {
+      expect(parseState(JSON.stringify({ ...valid, transfer: bad }), NOW)).toEqual({ state: valid, corrupt: false });
+    }
+  });
+
+  test("results longer than 20 keep the last 20; unknown keys are dropped", () => {
+    const results = Array.from({ length: 25 }, (_, i) => ({ at: i, wpm: 30, accuracy: 1 }));
+    const r = parseState(JSON.stringify({ ...valid, transfer: { since: 0, results, extra: 1 } }), NOW);
+    expect(r.state.transfer).toEqual({ since: 0, results: results.slice(-20) });
   });
 });

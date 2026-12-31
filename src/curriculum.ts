@@ -90,7 +90,19 @@ export type Progress = {
   recentWpm: number[]; // best-attempt WPM of the last passed exercises in this lesson
   presented: number; // highest lesson whose presentation was shown (a stage-close slide does not count, see stageClosed)
   stageClosed?: Stage | 0; // highest stage whose close slide was shown; absent in files of the stage-1-only build
+  pairStats?: Record<string, boolean[]>; // last STATS_WINDOW outcomes per pair of consecutive lowercase letters (ok = both typed right first time)
   capsRing?: boolean[]; // last STATS_WINDOW outcomes of all uppercase keys together, oldest first (lesson 18's rule)
+};
+
+const WEAK_PAIR_WEIGHT = 4;
+/** Extra generator weight of `s` from its consecutive a–z pairs, by `weakPairs` (pair -> error rate 0..1). */
+export const pairWeight = (s: string, weakPairs: Record<string, number>): number => {
+  // Fast exit: no weak pairs (the common case) must not slow the generators.
+  if (Object.keys(weakPairs).length === 0) return 0;
+  const l = s.toLowerCase();
+  let w = 0;
+  for (let i = 0; i + 1 < l.length; i++) w += (weakPairs[l.slice(i, i + 2)] ?? 0) * WEAK_PAIR_WEIGHT;
+  return w;
 };
 
 export const defaultProgress = (): Progress => ({ lesson: 1, passedInLesson: 0, keyStats: {}, recentWpm: [], presented: 0 });
@@ -150,6 +162,14 @@ export function recordExercise(p: Progress, ex: { passed: boolean; keys: readonl
   for (const { expected, ok } of ex.keys) keyStats[expected] = [...(keyStats[expected] ?? []), ok].slice(-STATS_WINDOW);
 
   let next: Progress = { ...p, keyStats };
+  const pairStats: Record<string, boolean[]> = { ...p.pairStats };
+  for (let i = 0; i + 1 < ex.keys.length; i++) {
+    const [a, b] = [ex.keys[i]!, ex.keys[i + 1]!];
+    if (!/^[a-z]$/.test(a.expected) || !/^[a-z]$/.test(b.expected)) continue;
+    const pair = a.expected + b.expected;
+    pairStats[pair] = [...(pairStats[pair] ?? []), a.ok && b.ok].slice(-STATS_WINDOW);
+  }
+  if (Object.keys(pairStats).length) next.pairStats = pairStats;
   const caps = ex.keys.filter(({ expected }) => /^[A-Z]$/.test(expected)).map(({ ok }) => ok);
   if (caps.length) next.capsRing = [...(p.capsRing ?? []), ...caps].slice(-STATS_WINDOW);
   if (ex.passed) {

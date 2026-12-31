@@ -121,3 +121,14 @@ describe("lessonText", () => {
     expect(gen(L6, "ei", 7)).not.toBe(gen(L6, "ei", 8));
   });
 });
+
+describe("lessonText weakPairs", () => {
+  test("a weak pair appears clearly more often", () => {
+    const count = (weakPairs?: Record<string, number>) => {
+      let n = 0;
+      for (let seed = 1; seed <= 300; seed++) n += lessonText({ keys: FULL, focus: "'", weakPairs, rng: seeded(seed) }).split("th").length - 1;
+      return n;
+    };
+    expect(count({ th: 1 })).toBeGreaterThan(count() * 1.3);
+  });
+});

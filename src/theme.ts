@@ -7,11 +7,11 @@ export interface Palette {
 
 // design/system.md, "Colores".
 export const DEFAULT_PALETTE: Palette = {
-  surface: "#161616", border: "#4a4a4a", typed: "#f0f0f0", pending: "#5e5e5e", cursor: "#a8bf8f",
+  surface: "#161616", border: "#4a4a4a", typed: "#f0f0f0", pending: "#6d6d6d", cursor: "#a8bf8f",
   error: "#ff6370", success: "#a8bf8f", coach: "#d4d4d4", secondary: "#a8a8a8", accent: "#a8bf8f",
 };
 
-// Minimum WCAG contrast against the theme background (surface and border are not text).
+// Minimum WCAG contrast against the card background on any desktop (surface and border are not text).
 export const MIN_CONTRAST: Record<string, number> = {
   typed: 4.5, coach: 4.5, secondary: 4.5, accent: 3, cursor: 3, success: 3, error: 3, pending: 2.7,
 };
@@ -77,30 +77,41 @@ const mix = (a: string, b: string, t: number): string => {
   return toHex(x.map((v, i) => v + (y[i]! - v) * t) as RGB);
 };
 
-/** Move `color` toward `target` in 5% steps until it meets `min` against `bg`; null if it never does. */
-function approach(color: string, target: string, bg: string, min: number): string | null {
+// Card opacity (src/card.css --card-opacity). The desktop shows through the rest, so the real background
+// depends on it; the extremes (black, white) bound every desktop.
+export const CARD_OPACITY = 0.92;
+
+/** The card background over a black and over a white desktop: the two worst cases. */
+export const cardBackgrounds = (bg: string): string[] =>
+  ["#000000", "#ffffff"].map((desktop) => mix(bg, desktop, 1 - CARD_OPACITY));
+
+const worst = (color: string, bgs: string[]) => Math.min(...bgs.map((b) => contrast(color, b)));
+
+/** Move `color` toward `target` in 5% steps until it meets `min` against every `bgs`; null if it never does. */
+function approach(color: string, target: string, bgs: string[], min: number): string | null {
   for (let i = 1; i <= 20; i++) {
     const c = mix(color, target, i / 20);
-    if (contrast(c, bg) >= min) return c;
+    if (worst(c, bgs) >= min) return c;
   }
   return null;
 }
 
-function correct(color: string, fg: string, bg: string, min: number): string {
-  if (contrast(color, bg) >= min) return color;
-  const extreme = contrast("#ffffff", bg) >= contrast("#000000", bg) ? "#ffffff" : "#000000";
-  return approach(color, fg, bg, min) ?? approach(color, extreme, bg, min) ?? extreme;
+function correct(color: string, fg: string, bgs: string[], min: number): string {
+  if (worst(color, bgs) >= min) return color;
+  const extreme = worst("#ffffff", bgs) >= worst("#000000", bgs) ? "#ffffff" : "#000000";
+  return approach(color, fg, bgs, min) ?? approach(color, extreme, bgs, min) ?? extreme;
 }
 
 export function paletteFromTheme(colors: Record<string, string>): Palette {
   const bg = colors.background ?? DEFAULT_PALETTE.surface;
   const fg = colors.foreground ?? DEFAULT_PALETTE.typed;
+  const bgs = cardBackgrounds(bg);
   const p = { ...DEFAULT_PALETTE };
   for (const role of Object.keys(SOURCE) as (keyof Palette)[]) {
     const v = colors[SOURCE[role]];
     if (v && !(role === "error" && !isReddish(v))) p[role] = v;
     const min = MIN_CONTRAST[role];
-    if (min) p[role] = correct(p[role], fg, bg, min);
+    if (min) p[role] = correct(p[role], fg, bgs, min);
   }
   p.surface = bg;
   return p;

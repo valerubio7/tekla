@@ -19,13 +19,13 @@ export function pickText() {
 const SYMBOL_KEYS = LESSONS.slice(STAGE_LAST[2], 25).flatMap((l) => l.keys.map(({ key }) => key)).join("");
 
 /** Maintenance after the course: sentences, symbol text, code or commands, with the weakest keys weighted. */
-export function maintenanceText({ weak, rng }: { weak: Record<string, number>; rng: () => number }): string {
+export function maintenanceText({ weak, weakPairs, rng }: { weak: Record<string, number>; weakPairs?: Record<string, number>; rng: () => number }): string {
   const kind = Math.floor(rng() * 4);
-  if (kind === 0) return stage2Text({ lesson: 19, weak, rng });
+  if (kind === 0) return stage2Text({ lesson: 19, weak, weakPairs, rng });
   if (kind === 1) {
     // Focus on the weakest symbols so maintenance targets what slips.
     const focus = [...SYMBOL_KEYS].filter((c) => (weak[c] ?? 0) > 0).sort((a, b) => weak[b]! - weak[a]!).slice(0, 3).join("");
-    return stage3Text({ lesson: 25, keys: SYMBOL_KEYS, focus, weak, rng });
+    return stage3Text({ lesson: 25, keys: SYMBOL_KEYS, focus, weak, weakPairs, rng });
   }
-  return stage3Text({ lesson: kind === 2 ? 26 : 27, keys: SYMBOL_KEYS, focus: "", weak, rng });
+  return stage3Text({ lesson: kind === 2 ? 26 : 27, keys: SYMBOL_KEYS, focus: "", weak, weakPairs, rng });
 }

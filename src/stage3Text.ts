@@ -1,3 +1,4 @@
+import { pairWeight } from "./curriculum";
 import { COMMAND_SAMPLES, CODE_SAMPLES } from "./codeSamples";
 import { COMMON_WORDS, ENGLISH_WORDS } from "./words";
 
@@ -9,6 +10,8 @@ export interface Stage3TextOptions {
   focus: string;
   /** Key -> error rate 0..1. */
   weak?: Record<string, number>;
+  /** Pair of consecutive letters -> error rate 0..1. */
+  weakPairs?: Record<string, number>;
   rng: () => number;
   /** Target length; default 30–60 chars chosen from rng. */
   length?: number;
@@ -41,7 +44,7 @@ function pick<T>(items: T[], weights: number[], rng: () => number): T {
   return items[items.length - 1] as T;
 }
 
-export function stage3Text({ lesson, keys, focus, weak = {}, rng, length }: Stage3TextOptions): string {
+export function stage3Text({ lesson, keys, focus, weak = {}, weakPairs = {}, rng, length }: Stage3TextOptions): string {
   if (lesson === 26) {
     const list = LANGS[Math.floor(rng() * LANGS.length)]!;
     return list[Math.floor(rng() * list.length)]!;
@@ -53,7 +56,7 @@ export function stage3Text({ lesson, keys, focus, weak = {}, rng, length }: Stag
   const weight = (s: string) => {
     let w = 1;
     for (const c of s) w += (focus.includes(c) ? FOCUS_WEIGHT : 0) + (weak[c] ?? weak[c.toLowerCase()] ?? 0) * WEAK_WEIGHT;
-    return w;
+    return w + pairWeight(s, weakPairs);
   };
 
   const digits = [...keys].filter((c) => c >= "0" && c <= "9");

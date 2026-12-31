@@ -83,3 +83,12 @@ describe("stage2Text", () => {
     }
   });
 });
+
+test("stage2Text: a weak pair appears clearly more often", () => {
+  const count = (weakPairs?: Record<string, number>) => {
+    let n = 0;
+    for (let s = 1; s <= 300; s++) n += stage2Text({ lesson: 17, rng: mulberry32(s), weakPairs }).split("ou").length - 1;
+    return n;
+  };
+  expect(count({ ou: 1 })).toBeGreaterThan(count() * 1.3);
+});

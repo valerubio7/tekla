@@ -42,3 +42,12 @@ test("maintenanceText is deterministic for a given rng and favours weak keys", (
   };
   expect(count({ "@": 0.5 })).toBeGreaterThan(count({}) * 1.3);
 });
+
+test("maintenanceText favours weak pairs", () => {
+  const count = (weakPairs?: Record<string, number>) => {
+    let n = 0;
+    for (let s = 1; s <= 300; s++) { let a = s * 7919; const rng = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; n += maintenanceText({ weak: {}, weakPairs, rng }).split("ou").length - 1; }
+    return n;
+  };
+  expect(count({ ou: 1 })).toBeGreaterThan(count() * 1.2);
+});

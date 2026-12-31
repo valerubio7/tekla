@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
-  contrast, DEFAULT_PALETTE, MIN_CONTRAST, paletteFromTheme, paletteToCss, parseColorsToml, type Palette,
+  cardBackgrounds, contrast, DEFAULT_PALETTE, MIN_CONTRAST, paletteFromTheme, paletteToCss, parseColorsToml, type Palette,
 } from "./theme";
 
 // Copied from /usr/share/omarchy/themes/<name>/colors.toml (only the keys tekla reads).
@@ -40,6 +40,24 @@ foreground = "#d4be98"
 dark_foreground = "#7c6f64"
 light_foreground = "#bdae93"
 red = "#ea6962"
+`,
+  "rose-pine": `mode = "light"
+accent = "#56949f"
+muted = "#cecacd"
+background = "#faf4ed"
+foreground = "#575279"
+dark_foreground = "#9893a5"
+light_foreground = "#6e6a86"
+red = "#b4637a"
+`,
+  white: `mode = "light"
+accent = "#6e6e6e"
+muted = "#808080"
+background = "#ffffff"
+foreground = "#000000"
+dark_foreground = "#c0c0c0"
+light_foreground = "#000000"
+red = "#2a2a2a"
 `,
   nord: `mode = "dark"
 accent = "#81a1c1"
@@ -117,7 +135,16 @@ describe("real themes", () => {
       const p = paletteFromTheme(colors);
       for (const r of ROLES) expect(contrast(p[r], colors.background!)).toBeGreaterThanOrEqual(MIN_CONTRAST[r]!);
     });
+    test(`${name}: every role meets its minimum on the card over a black and a white desktop`, () => {
+      const p = paletteFromTheme(parseColorsToml(toml));
+      for (const bg of cardBackgrounds(p.surface))
+        for (const r of ROLES) expect(contrast(p[r], bg)).toBeGreaterThanOrEqual(MIN_CONTRAST[r]!);
+    });
   }
+  test("default palette meets every minimum on the card over a black and a white desktop", () => {
+    for (const bg of cardBackgrounds(DEFAULT_PALETTE.surface))
+      for (const r of ROLES) expect(contrast(DEFAULT_PALETTE[r], bg)).toBeGreaterThanOrEqual(MIN_CONTRAST[r]!);
+  });
   test("vantablack error is the default red", () => {
     expect(paletteFromTheme(parseColorsToml(THEMES.vantablack!)).error).toBe(DEFAULT_PALETTE.error);
   });
@@ -126,13 +153,13 @@ describe("real themes", () => {
 describe("DEFAULT_PALETTE / paletteToCss", () => {
   test("default roles are the design/system.md values", () => {
     expect(DEFAULT_PALETTE).toEqual({
-      surface: "#161616", border: "#4a4a4a", typed: "#f0f0f0", pending: "#5e5e5e", cursor: "#a8bf8f",
+      surface: "#161616", border: "#4a4a4a", typed: "#f0f0f0", pending: "#6d6d6d", cursor: "#a8bf8f",
       error: "#ff6370", success: "#a8bf8f", coach: "#d4d4d4", secondary: "#a8a8a8", accent: "#a8bf8f",
     });
   });
   test("maps roles to CSS custom properties", () => {
     expect(paletteToCss(DEFAULT_PALETTE)).toEqual({
-      "--surface": "#161616", "--border": "#4a4a4a", "--text-typed": "#f0f0f0", "--text-pending": "#5e5e5e",
+      "--surface": "#161616", "--border": "#4a4a4a", "--text-typed": "#f0f0f0", "--text-pending": "#6d6d6d",
       "--cursor": "#a8bf8f", "--error": "#ff6370", "--success": "#a8bf8f", "--coach": "#d4d4d4",
       "--secondary": "#a8a8a8", "--accent": "#a8bf8f",
     });
