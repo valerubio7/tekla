@@ -1,22 +1,29 @@
 // Text objects: iw aw i" a" i( a( i{ a{ (and the b / B / [ / < variants).
 // Deviation: counts on text objects are ignored (always one object).
 
-import { indentLen, type Pos, type Region } from "./motions";
+import { charClass, indentLen, type Pos, type Region } from "./motions";
 
 type Lines = readonly string[];
 
-const charRegion = (line: number, from: number, to: number): Region => ({
+const charRegion = (line: number, from: number, to: number, inclusive = false): Region => ({
   start: { line, col: from },
   end: { line, col: to },
   linewise: false,
+  inclusive,
 });
 
 const blank = (c: string | undefined): boolean => c === " " || c === "\t";
-const kind = (c: string): number => (blank(c) ? 0 : /\w/.test(c) ? 2 : 1);
+const kind = (c: string): number => charClass(c);
 
-function wordObject(l: Lines, p: Pos, around: boolean): Region {
+function wordObject(l: Lines, p: Pos, around: boolean): Region | null {
   const line = l[p.line]!;
-  if (line.length === 0) return charRegion(p.line, 0, 0);
+  if (line.length === 0) {
+    if (around) return blanksAndNextLineWord(l, p.line, 0);
+    // Neovim quirk: iw on an empty last line reaches back over the line break
+    const prev = l[p.line - 1];
+    if (p.line === l.length - 1 && prev !== undefined) return { start: { line: p.line - 1, col: Math.max(prev.length - 1, 0) }, end: { line: p.line, col: 0 }, linewise: false };
+    return charRegion(p.line, 0, 0, true);
+  }
   const runStart = (i: number): number => {
     while (i > 0 && kind(line[i - 1]!) === kind(line[i]!)) i--;
     return i;
@@ -30,25 +37,73 @@ function wordObject(l: Lines, p: Pos, around: boolean): Region {
   let end = runEnd(p.col);
   if (around) {
     if (kind(line[p.col]!) !== 0) {
-      if (end < line.length) end = runEnd(end); // trailing blanks (the next run is blank here)
-      else if (start > 0) start = runStart(start - 1); // no trailing blanks: take the leading ones
+      if (blank(line[end])) end = runEnd(end); // trailing blanks
+      else if (blank(line[start - 1])) {
+        // no trailing blanks: take the leading ones, but never a line's indent
+        const lead = runStart(start - 1);
+        if (lead > 0) start = lead;
+      }
     } else if (end < line.length) end = runEnd(end); // blanks plus the next word
+    else return blanksAndNextLineWord(l, p.line, start);
   }
   return charRegion(p.line, start, end);
 }
 
+/** `aw` on blanks that reach the end of the line: those blanks plus the first word of the next line (or an empty next line); fails when there is none. */
+function blanksAndNextLineWord(l: Lines, line: number, start: number): Region | null {
+  for (let i = line + 1; i < l.length; i++) {
+    const next = l[i]!;
+    const at = indentLen(next);
+    if (next !== "" && at >= next.length) continue; // blank-only lines are skipped, an empty line stops the word search
+    let end = next === "" ? 0 : at;
+    while (end < next.length && kind(next[end]!) === kind(next[at]!)) end++;
+    return { start: { line, col: start }, end: { line: i, col: end }, linewise: false };
+  }
+  return null;
+}
+
+// Quote objects follow Vim's current_quote(): the quote pair is looked for on the cursor's line only.
+// A backslash escapes the next character (quoteescape) when looking for a closing quote.
+function nextQuote(line: string, from: number, q: string, escape: boolean): number {
+  for (let i = from; i < line.length; i++) {
+    if (escape && line[i] === "\\") i++;
+    else if (line[i] === q) return i;
+  }
+  return -1;
+}
+
+/** The quote before `col`, skipping escaped ones; 0 when there is none. */
+function prevQuote(line: string, col: number, q: string): number {
+  while (col > 0) {
+    col--;
+    let n = 0;
+    while (col - n > 0 && line[col - n - 1] === "\\") n++;
+    if (n % 2 === 1) col -= n;
+    else if (line[col] === q) break;
+  }
+  return col;
+}
+
 function quoteObject(l: Lines, p: Pos, around: boolean, q: string): Region | null {
   const line = l[p.line]!;
-  const quotes: number[] = [];
-  for (let i = 0; i < line.length; i++) if (line[i] === q && line[i - 1] !== "\\") quotes.push(i);
-  let pair: [number, number] | null = null;
-  for (let i = 0; i + 1 < quotes.length && !pair; i += 2) {
-    const a = quotes[i]!;
-    const b = quotes[i + 1]!;
-    if (b >= p.col) pair = [a, b]; // contains the cursor, or is the first pair after it
+  let a: number;
+  let b: number;
+  if (line[p.col] === q) {
+    // On a quote: pair the quotes from the start of the line to see whether it opens or closes.
+    for (a = 0; ; a = b + 1) {
+      a = nextQuote(line, a, q, false);
+      if (a < 0 || a > p.col) return null;
+      b = nextQuote(line, a + 1, q, true);
+      if (b < 0) return null;
+      if (a <= p.col && p.col <= b) break;
+    }
+  } else {
+    a = prevQuote(line, p.col, q);
+    if (line[a] !== q) a = nextQuote(line, a, q, false); // none before the cursor: the next one
+    if (a < 0) return null;
+    b = nextQuote(line, a + 1, q, true);
+    if (b < 0) return null;
   }
-  if (!pair) return null;
-  let [a, b] = pair;
   if (!around) return charRegion(p.line, a + 1, b);
   b++;
   if (blank(line[b])) while (blank(line[b])) b++;
@@ -86,6 +141,13 @@ function bracketObject(l: Lines, p: Pos, around: boolean, key: string): Region |
       }
     }
   }
+  if (o < 0) {
+    // Not inside a block: Neovim 0.12 takes the next bracket of this kind after the cursor, if that is an opening one.
+    for (let j = off + 1; j < text.length && o < 0; j++) {
+      if (text[j] === close) break;
+      if (text[j] === open) o = j;
+    }
+  }
   if (o < 0) return null;
   let c = -1;
   for (let j = o + 1, depth = 0; j < text.length; j++) {
@@ -104,10 +166,13 @@ function bracketObject(l: Lines, p: Pos, around: boolean, key: string): Region |
   const closeAlone = cl.line > op.line && indentLen(l[cl.line]!) === cl.col;
   if (openAtEol && closeAlone) {
     // Like Vim: the lines between the braces, as whole lines.
-    if (cl.line === op.line + 1) return charRegion(op.line, op.col + 1, op.col + 1);
-    return { start: { line: op.line + 1, col: 0 }, end: { line: cl.line - 1, col: 0 }, linewise: true };
+    if (cl.line === op.line + 1) return charRegion(cl.line, 0, 0); // nothing in between: an empty region at the start of the closing line
+    return { start: { line: op.line + 1, col: 0 }, end: { line: cl.line - 1, col: 0 }, linewise: true, adjusted: true };
   }
-  return { start: openAtEol ? { line: op.line + 1, col: 0 } : { line: op.line, col: op.col + 1 }, end: cl, linewise: false };
+  const start = openAtEol ? { line: op.line + 1, col: 0 } : { line: op.line, col: op.col + 1 };
+  // A closing bracket alone on its line leaves the line break before it out of the region.
+  const end = closeAlone ? { line: cl.line - 1, col: l[cl.line - 1]!.length } : cl;
+  return { start, end, linewise: false };
 }
 
 export const OBJECT_KEYS = new Set(["w", '"', "'", "`", ...Object.keys(BRACKETS)]);

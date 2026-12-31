@@ -170,11 +170,12 @@ describe("motions 0 ^ $", () => {
 describe("motions gg G", () => {
   const lines = ["package main", "", "func main() {", "    run()", "}"];
 
-  test("G goes to the last line, gg to the first, on the first non-blank", () => {
+  test("G goes to the last line, gg to the first, keeping the column (startofline is off)", () => {
     expect(cur(run(lines, [0, 3], "G"))).toEqual([4, 0]);
-    expect(cur(run(lines, [3, 6], "gg"))).toEqual([0, 0]);
-    expect(cur(run(lines, [0, 0], "4G"))).toEqual([3, 4]);
-    expect(cur(run(lines, [4, 0], "4gg"))).toEqual([3, 4]);
+    expect(cur(run(lines, [3, 6], "gg"))).toEqual([0, 6]);
+    expect(cur(run(lines, [0, 0], "4G"))).toEqual([3, 0]);
+    expect(cur(run(lines, [4, 0], "4gg"))).toEqual([3, 0]);
+    expect(cur(run(lines, [0, 8], "4G"))).toEqual([3, 8]);
   });
 
   test("a count past the end goes to the last line", () => {
@@ -471,8 +472,9 @@ describe("linewise dd, cc, yy and registers", () => {
     expect(run(["x"], [0, 0], "dd").lines).toEqual([""]);
   });
 
-  test("dd puts the cursor on the first non-blank", () => {
-    expect(cur(run(["a", "    b"], [0, 0], "dd"))).toEqual([0, 4]);
+  test("dd keeps the column on the next line (startofline is off)", () => {
+    expect(cur(run(["a", "    b"], [0, 0], "dd"))).toEqual([0, 0]);
+    expect(cur(run(["a", "    b"], [0, 0], "$dd"))).toEqual([0, 4]);
   });
 
   test("2dd and a count past the end", () => {
@@ -634,10 +636,12 @@ describe("text objects", () => {
     expect(s.lines).toEqual(['s = "x"']);
   });
 
-  test("di\" without quotes on the line does nothing and stays in normal mode", () => {
-    const s = run(["foo"], [0, 1], 'ci"');
-    expect(s.lines).toEqual(["foo"]);
-    expect(s.mode).toBe("normal");
+  test("di\" and ci\" without quotes on the line do nothing and stay in normal mode", () => {
+    for (const keys of ['di"', 'ci"']) {
+      const s = run(["foo"], [0, 1], keys);
+      expect(s.lines).toEqual(["foo"]);
+      expect(s.mode).toBe("normal");
+    }
   });
 
   test("ci( with nested parentheses takes the innermost pair", () => {
@@ -709,7 +713,7 @@ describe("undo, redo", () => {
   test("an insert session is one change", () => {
     const s = run(["foo"], [0, 0], "Aabc<CR>def<Esc>u");
     expect(s.lines).toEqual(["foo"]);
-    expect(cur(s)).toEqual([0, 0]);
+    expect(cur(s)).toEqual([0, 2]); // where the insert started, clamped
   });
 
   test("each change undoes separately", () => {
