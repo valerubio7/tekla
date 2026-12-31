@@ -3,8 +3,8 @@ import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings } from "
 import { DEFAULT_PALETTE, paletteToCss, type Palette } from "./theme";
 
 describe("parseSettings", () => {
-  test("defaults are Omarchy theme, radius 0, block, 3 min, 2 postpones", () => {
-    expect(DEFAULT_SETTINGS).toEqual({ theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2 });
+  test("defaults are Omarchy theme, radius 0, block, 3 min, 2 postpones, no Vim course", () => {
+    expect(DEFAULT_SETTINGS).toEqual({ theme: "omarchy", radius: 0, block: true, cardMinutes: 3, postpones: 2, vim: false });
   });
   test("null (no file) gives the defaults", () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
@@ -50,8 +50,16 @@ describe("parseSettings", () => {
   });
   test("a bad field does not affect the others", () => {
     expect(parseSettings('{"block":false,"cardMinutes":99,"postpones":"unlimited","radius":4}')).toEqual({
-      theme: "omarchy", radius: 4, block: false, cardMinutes: 3, postpones: "unlimited",
+      theme: "omarchy", radius: 4, block: false, cardMinutes: 3, postpones: "unlimited", vim: false,
     });
+  });
+  test("vim: only booleans are accepted; an old file without it, or with a stray language, gives false", () => {
+    expect(parseSettings('{"vim":true}').vim).toBe(true);
+    expect(parseSettings('{"vim":false}').vim).toBe(false);
+    for (const b of ['"true"', "1", "null", "[]"]) expect(parseSettings(`{"vim":${b}}`).vim).toBe(false);
+    expect(parseSettings('{"theme":"default","radius":9}').vim).toBe(false);
+    expect(parseSettings('{"language":"en","vim":true}')).toEqual({ ...DEFAULT_SETTINGS, vim: true });
+    expect(serializeSettings(parseSettings('{"language":"en"}'))).not.toContain("language");
   });
   test("serialize writes every field", () => {
     expect(JSON.parse(serializeSettings(DEFAULT_SETTINGS))).toEqual(DEFAULT_SETTINGS);
@@ -60,7 +68,7 @@ describe("parseSettings", () => {
     for (const s of [
       DEFAULT_SETTINGS,
       { ...DEFAULT_SETTINGS, theme: "default", radius: 64 },
-      { theme: "omarchy", radius: 7, block: false, cardMinutes: 10, postpones: "unlimited" },
+      { theme: "omarchy", radius: 7, block: false, cardMinutes: 10, postpones: "unlimited", vim: true },
       { ...DEFAULT_SETTINGS, cardMinutes: 1, postpones: 0 },
     ] as const) {
       expect(parseSettings(serializeSettings(s))).toEqual(s);

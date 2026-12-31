@@ -131,6 +131,8 @@ function apply() {
   $("nblq").textContent = no
     ? "La tarjeta aparece igual; hacé clic afuera para quitarla (cuenta como posponer)."
     : "La tarjeta toma el teclado y desenfoca el escritorio hasta que termines.";
+  radio("vim", settings.vim ? "si" : "no").checked = true;
+  $("nvim").textContent = settings.vim ? "Las interrupciones alternan tipeo y Vim." : "Solo ejercicios de tipeo.";
   $("tmw").hidden = no;
   $("nolim").hidden = !no;
   $("ntm").hidden = no;
@@ -166,10 +168,11 @@ const step = (d: number) => {
 };
 
 document.querySelectorAll<HTMLInputElement>("input[name=blq]").forEach((r) => r.addEventListener("change", () => change({ block: r.value === "si" })));
+document.querySelectorAll<HTMLInputElement>("input[name=vim]").forEach((r) => r.addEventListener("change", () => change({ vim: r.value === "si" })));
 $("tiempo").addEventListener("input", (e) => change({ cardMinutes: Number((e.target as HTMLInputElement).value) }));
 $("pm").addEventListener("click", () => step(-1));
 $("pp").addEventListener("click", () => step(1));
-$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones }));
+$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones, vim: DEFAULT_SETTINGS.vim }));
 $("radio").addEventListener("input", (e) => change({ radius: Number((e.target as HTMLInputElement).value) }));
 document.querySelectorAll<HTMLInputElement>("input[name=tema]").forEach((r) => r.addEventListener("change", () => change({ theme: r.value as Settings["theme"] })));
 $("reset").addEventListener("click", () => change({ radius: DEFAULT_SETTINGS.radius, theme: DEFAULT_SETTINGS.theme }));

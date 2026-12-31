@@ -19,7 +19,7 @@ Product: docs/product.md ("Curso de Vim", "Configuración", commit 528505d). Des
 |---|---|---|---|---|
 | T1 ✅ | Vim engine (pure, tested): buffer, cursor, modes, the S1 commands, key counting, undo/redo/repeat | S1 | worker + nvim differential + native review | f8018e0, 23ba478 |
 | T2 ✅ | Vim curriculum + exercise bank (V1–V18, solvable tasks with ideal keys checked against the engine) + Vim progress in state.json (optional field) | S2, S3, S5, S7 | worker + verify + native review | 69613c5, 6924a83, e866b03 |
-| T3 | Setting "Curso de Vim" + Configuración control | S6, S7 | worker | |
+| T3 ✅ | Setting "Curso de Vim" + Configuración control | S6, S7 | worker | (this commit) |
 | T4 | Vim card UI (design 01) + flow: alternation, keydown capture, presentations, attempts/limit, LazyVim lessons as typing | S3, S4, S5, S6, S7 | worker | |
 | T5 | Panel Progreso for the Vim course | S6 | worker | |
 | T6 | Docs, build, manual check | all | parent + user | |
