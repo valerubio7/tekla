@@ -221,4 +221,15 @@ describe("vim progress field", () => {
   test("course done (lesson 19) is valid", () => {
     expect(parseState(JSON.stringify({ ...valid, vim: { lesson: 19, passedInLesson: 0, presented: 19 } }), NOW).state.vim?.lesson).toBe(19);
   });
+
+  test("vim progress with presented beyond the lesson, or a finished course with passed exercises, is dropped (review R3-vim-presented-exceeds-lesson)", () => {
+    for (const vim of [{ lesson: 1, passedInLesson: 0, presented: 19 }, { lesson: 19, passedInLesson: 3, presented: 19 }]) {
+      const r = parseState(JSON.stringify({ ...valid, vim }), NOW);
+      expect(r.corrupt).toBe(false);
+      expect(r.state.vim).toBeUndefined();
+      expect(r.state.history).toEqual(valid.history);
+    }
+    const ok = parseState(JSON.stringify({ ...valid, vim: { lesson: 3, passedInLesson: 2, presented: 3 } }), NOW);
+    expect(ok.state.vim).toEqual({ lesson: 3, passedInLesson: 2, presented: 3 });
+  });
 });

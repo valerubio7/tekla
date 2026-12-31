@@ -39,15 +39,31 @@ describe("vim progress", () => {
 describe("pickExercise", () => {
   test("picks from the lesson's bank with the rng", () => {
     const n = VIM_BANK[3]!.length;
-    expect(pickExercise(3, () => 0).index).toBe(0);
-    expect(pickExercise(3, () => 0.999999).index).toBe(n - 1);
-    expect(pickExercise(3, () => 0).exercise).toBe(VIM_BANK[3]![0]!);
+    expect(pickExercise(3, () => 0)!.index).toBe(0);
+    expect(pickExercise(3, () => 0.999999)!.index).toBe(n - 1);
+    expect(pickExercise(3, () => 0)!.exercise).toBe(VIM_BANK[3]![0]!);
   });
 
   test("never repeats the previous exercise", () => {
     for (const last of [0, 5, VIM_BANK[1]!.length - 1]) {
-      for (let i = 0; i < 50; i++) expect(pickExercise(1, Math.random, last).index).not.toBe(last);
+      for (let i = 0; i < 50; i++) expect(pickExercise(1, Math.random, last)!.index).not.toBe(last);
     }
-    expect(pickExercise(1, () => 0, 0).index).toBe(1);
+    expect(pickExercise(1, () => 0, 0)!.index).toBe(1);
+  });
+});
+
+describe("pickExercise bounds (review R3-pick-exercise-bounds)", () => {
+  test("no exercise once the course is done or for a lesson without a bank", () => {
+    expect(pickExercise(VIM_DONE, () => 0)).toBeNull();
+    expect(pickExercise(0, () => 0)).toBeNull();
+  });
+  test("every lesson returns an exercise of its own bank for any rng edge and lastIndex", () => {
+    for (let lesson = 1; lesson < VIM_DONE; lesson++)
+      for (const r of [0, 0.5, 0.9999999])
+        for (const last of [undefined, 0, 3]) {
+          const got = pickExercise(lesson, () => r, last);
+          expect(got).not.toBeNull();
+          expect(got!.index).not.toBe(last);
+        }
   });
 });

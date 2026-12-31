@@ -22,10 +22,12 @@ export function recordVimExercise(p: VimProgress, passed: boolean): VimProgress 
 export const needsVimPresentation = (p: VimProgress) => p.lesson < VIM_DONE && p.presented < p.lesson;
 export const markVimPresented = (p: VimProgress): VimProgress => ({ ...p, presented: p.lesson });
 
-/** A random exercise of the lesson, never the previous one (`lastIndex`). rng returns [0, 1). */
-export function pickExercise(lesson: number, rng: () => number, lastIndex?: number): { index: number; exercise: VimItem } {
-  const bank = VIM_BANK[lesson]!;
-  const pool = bank.map((_, i) => i).filter((i) => i !== lastIndex);
+/** A random exercise of the lesson, never the previous one (`lastIndex`); null when the lesson has no bank (course done). rng returns [0, 1). */
+export function pickExercise(lesson: number, rng: () => number, lastIndex?: number): { index: number; exercise: VimItem } | null {
+  const bank = VIM_BANK[lesson];
+  if (!bank?.length) return null;
+  const others = bank.map((_, i) => i).filter((i) => i !== lastIndex);
+  const pool = others.length ? others : [0]; // a one-exercise bank repeats it
   const index = pool[Math.min(Math.floor(rng() * pool.length), pool.length - 1)]!;
   return { index, exercise: bank[index]! };
 }

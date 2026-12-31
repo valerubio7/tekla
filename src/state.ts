@@ -48,7 +48,10 @@ const isVimProgress = (v: unknown): v is VimProgress =>
   isObj(v) &&
   Number.isInteger(v.lesson) && (v.lesson as number) >= 1 && (v.lesson as number) <= VIM_DONE &&
   isCount(v.passedInLesson, VIM_PASS_COUNT - 1) &&
-  isCount(v.presented, VIM_DONE);
+  isCount(v.presented, VIM_DONE) &&
+  // Cross-field: no presentation beyond the current lesson, and a finished course has nothing in progress.
+  (v.presented as number) <= (v.lesson as number) &&
+  (v.lesson !== VIM_DONE || v.passedInLesson === 0);
 
 // Trust boundary: the file can be hand-edited or truncated, so every field is checked.
 export function parseState(raw: string | null, now: number): { state: State; corrupt: boolean } {
