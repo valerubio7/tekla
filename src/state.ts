@@ -1,3 +1,4 @@
+import { VIM_DONE, VIM_PASS_COUNT, type VimProgress } from "./vim/progress";
 import { defaultProgress, LESSONS, STATS_WINDOW, type Progress } from "./curriculum";
 
 export type Attempt = { accuracy: number; wpm: number; errors: number };
@@ -9,6 +10,7 @@ export type State = {
   history: HistoryEntry[];
   version?: number; // absent in files written before the lessons
   progress?: Progress; // absent = default progress, see progressOf
+  vim?: VimProgress; // Vim course progress; absent = not started
 };
 
 export const progressOf = (s: State): Progress => s.progress ?? defaultProgress();
@@ -42,6 +44,15 @@ const isProgress = (v: unknown): v is Progress =>
   isObj(v.keyStats) &&
   Object.values(v.keyStats).every((o) => Array.isArray(o) && o.every((b) => typeof b === "boolean"));
 
+const isVimProgress = (v: unknown): v is VimProgress =>
+  isObj(v) &&
+  Number.isInteger(v.lesson) && (v.lesson as number) >= 1 && (v.lesson as number) <= VIM_DONE &&
+  isCount(v.passedInLesson, VIM_PASS_COUNT - 1) &&
+  isCount(v.presented, VIM_DONE) &&
+  // Cross-field: no presentation beyond the current lesson, and a finished course has nothing in progress.
+  (v.presented as number) <= (v.lesson as number) &&
+  (v.lesson !== VIM_DONE || v.passedInLesson === 0);
+
 // Trust boundary: the file can be hand-edited or truncated, so every field is checked.
 export function parseState(raw: string | null, now: number): { state: State; corrupt: boolean } {
   if (raw === null) return { state: fresh(now), corrupt: false };
@@ -56,7 +67,7 @@ export function parseState(raw: string | null, now: number): { state: State; cor
       v.history.every(isEntry)
     ) {
       // Lesson fields are optional: invalid ones are dropped (default progress), never quarantining the history.
-      const { version, progress, ...base } = v;
+      const { version, progress, vim, ...base } = v;
       const state = { ...base } as State;
       if (isNum(version)) state.version = version;
       if (isProgress(progress)) {
@@ -70,6 +81,7 @@ export function parseState(raw: string | null, now: number): { state: State; cor
         // clamp so lesson 20's slides are shown. A version-2 file with the same values means they were shown.
         if ((version === undefined || (isNum(version) && version < 2)) && progress.lesson === 20 && progress.stageClosed === 2 && progress.presented === 20) state.progress.presented = 19;
       }
+      if (isVimProgress(vim)) state.vim = { lesson: vim.lesson, passedInLesson: vim.passedInLesson, presented: vim.presented };
       return { state, corrupt: false };
     }
   } catch {

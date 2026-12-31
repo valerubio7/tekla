@@ -210,6 +210,56 @@ Después de la etapa 3 las interrupciones siguen como **mantenimiento**, para no
 perder la habilidad (Baddeley y Longman midieron una pérdida de cerca del 30% de
 velocidad después de un mes sin practicar).
 
+## Curso de Vim
+
+Un curso aparte y opcional que enseña a editar con Vim dentro de la misma
+tarjeta ("un simulador de vim estaria cool"). Lo que enseña (movimientos,
+operadores, modos insertar y visual) es Vim puro y vale igual en Vim, Neovim y
+LazyVim; LazyVim es una configuración de Neovim que suma plugins y atajos con
+la tecla líder (espacio), y esos atajos solo se practican como tipeo ("pero no
+es lo mismo neovim q lazyvim no?").
+
+- **Opcional y en paralelo** ("Opcional, en paralelo"): se activa en
+  Configuración y, mientras está activo, las interrupciones alternan un
+  ejercicio de tipeo y uno de Vim. Tiene su propio progreso, aparte del curso de
+  tipeo.
+- **Simulador**: la tarjeta muestra de 3 a 6 líneas de código (TypeScript, Rust,
+  Python y Go mezclados: "Mezcla TS, Rust, Python y Go") con un cursor de bloque,
+  la consigna, el modo actual (`NORMAL`, `INSERT`, `VISUAL`) y las teclas usadas.
+  Las teclas tienen el efecto de Vim sobre ese texto. No es Neovim real: es un
+  simulador con los comandos de las lecciones.
+- **Aprobar** ("Texto correcto, con límite de teclas"): el texto tiene que quedar
+  igual al objetivo (en las lecciones de movimiento, el cursor sobre la letra
+  marcada) usando como mucho el doble de teclas de la solución ideal; al pasar
+  el máximo el ejercicio vuelve a empezar, hasta 3 intentos. El entrenador dice
+  las teclas usadas y las ideales ("Bien. 11 teclas (ideal 9).").
+- **Pasar de lección**: 8 ejercicios aprobados ("8, como el curso de tipeo").
+  Cada lección arranca con su presentación, con el teclado dibujado marcando sus
+  teclas.
+
+| Etapa | Lección | Teclas | Ejercicio |
+|---|---|---|---|
+| Vim 1 · Moverse | V1 | `h j k l` | Llevá el cursor a la letra marcada |
+| | V2 | `w b e` | Saltá de palabra en palabra |
+| | V3 | `0 ^ $` | Principio y fin de línea |
+| | V4 | `gg G` y conteos (`5j`, `3w`) | Saltos largos |
+| | V5 | `f F t T ; ,` | Saltá directo a un carácter |
+| Vim 2 · Escribir | V6 | `i a` y `Esc` | Insertá antes o después del cursor |
+| | V7 | `I A` | Agregá al principio o al final de la línea |
+| | V8 | `o O` | Abrí una línea abajo o arriba |
+| Vim 3 · Editar | V9 | `x r` | Borrá o reemplazá un carácter |
+| | V10 | `d` + movimiento, `dd` | Borrá una palabra, hasta el final, una línea |
+| | V11 | `c` + movimiento, `cc` | Cambiá una palabra o una línea |
+| | V12 | `iw aw i" i( i{` | Objetos de texto (`ciw`, `di"`, `ci(`) |
+| | V13 | `y p P` | Copiá y pegá |
+| | V14 | `u` `Ctrl-r` `.` | Deshacé, rehacé, repetí |
+| Vim 4 · Visual | V15 | `v` + movimiento + operador | Seleccioná y operá |
+| | V16 | `V` | Seleccioná líneas enteras |
+| Vim 5 · LazyVim | V17 | `<espacio><espacio>`, `<espacio>/`, `<espacio>e` | Atajos de LazyVim como tipeo (buscar archivos, buscar texto, explorador) |
+| | V18 | `gcc`, `<espacio>bd`, `<espacio>gg` | Comentar, cerrar buffer, lazygit (como tipeo) |
+
+Escribir va antes de editar ("Sí, así"): `c` y `ciw` dejan en modo insertar.
+
 ## Contenido
 
 Inglés, símbolos de código y comandos de terminal.
@@ -282,6 +332,8 @@ posponer"):
   defecto 3); "Sin límite si no bloquea".
 - Posponer: de 0 a 5 veces o "Sin límite" (por defecto 2); cada vez vuelve a
   los 15 minutos. Con 0 no aparece el botón.
+- Curso de Vim: activado o no (por defecto no); activado, las interrupciones
+  alternan tipeo y Vim (ver "Curso de Vim").
 
 La precisión mínima, los intentos y la frecuencia no se configuran.
 

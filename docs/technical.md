@@ -138,6 +138,24 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
   mantenimiento mezclan frases, texto con símbolos, código y comandos, con más
   peso para las teclas débiles (`maintenanceText` en `src/texts.ts`).
 
+### Curso de Vim
+
+- `src/vim/engine.ts` (+ `motions.ts`, `objects.ts`): un simulador de Vim puro,
+  sin DOM, con los comandos del curso. Se comparó contra Neovim 0.12 real
+  (`nvim --headless --clean`): `src/vim/nvim-parity.test.ts` guarda esos
+  resultados. Diferencias aceptadas (en la cabecera del motor): tabs e
+  indentación, porque los ejercicios usan solo espacios, como LazyVim.
+- `src/vim/curriculum.ts` + `src/vim/exercises.ts`: las lecciones V1–V18 y el
+  banco de ejercicios; un test corre cada solución en el motor y comprueba que
+  llega al objetivo con la cantidad ideal de teclas. V17–V18 (LazyVim) son
+  ejercicios de tipeo.
+- `src/vim/progress.ts`: el progreso propio (campo opcional `vim` de
+  `state.json`; ausente = sin empezar). `src/vim/flow.ts` y `src/vim/card.ts`:
+  la alternancia con el tipeo y la tarjeta (diseño:
+  `design/ejercicio-vim/01-editor-en-la-tarjeta.html`). Las teclas de la tarjeta
+  de Vim se leen en `keydown`; Esc es una tecla de Vim y la salida de emergencia
+  sigue siendo el reloj.
+
 ### Inicio y salida de emergencia
 
 - Arranque: una línea `o.launch_on_start("tekla")` en
@@ -164,10 +182,11 @@ anterior a las lecciones carga sin cambios y empieza en la lección 1, y un
 - `tekla settings` abre una ventana normal de 1280×800 con tres secciones
   (`settings.html`, `src/settings/`): Progreso (lee `state.json` con
   `load_state`, cálculos en `src/progressView.ts`), Configuración (bloquear,
-  tiempo de la tarjeta, posponer) y Apariencia (tema, radio). Diseño:
+  tiempo de la tarjeta, posponer, curso de Vim) y Apariencia (tema, radio). Si
+  el curso de Vim está activado, Progreso suma su avance (`src/vim/progressView.ts`). Diseño:
   `design/panel-amplio/01-barra-lateral.html`.
 - `~/.config/tekla/settings.json` guarda `theme`, `radius`, `block`,
-  `cardMinutes` y `postpones`. Cada campo se valida aparte: uno faltante o
+  `cardMinutes`, `postpones` y `vim`. Cada campo se valida aparte: uno faltante o
   inválido vuelve a su valor por defecto (`src/settings.ts`).
 
 ## Tests
@@ -200,6 +219,7 @@ Si 1 o 2 fallan, se vuelve a evaluar el stack (Quickshell/QML era la alternativa
 7. Etapa 1: lecciones, presentación y progreso (`odd/tasks/tekla-lecciones.md`).
 8. Panel con Progreso, Configuración y Apariencia (`odd/tasks/tekla-panel.md`).
 9. Etapa 2 (`odd/tasks/tekla-etapa-2.md`) y etapa 3 (`odd/tasks/tekla-etapa-3.md`).
+10. Curso de Vim (`odd/tasks/tekla-vim.md`).
 
 Después: pares de letras,
 y señal sorpresa.

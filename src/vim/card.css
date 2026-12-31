@@ -1,0 +1,36 @@
+/* Vim exercise card (design/ejercicio-vim/01-editor-en-la-tarjeta.html): the same card shell, theme roles, no outline.
+   Classes on .card: vtask = a Vim exercise (tag + task line), vbuf = the simulated buffer (otherwise LazyVim items type through .txt). */
+.task, .vimbox { display: none; }
+.card.vtask .task { display: block; margin: 0 0 20px; font-size: 24px; line-height: 1.4; text-align: left; }
+.card.vtask .task .kc { font: inherit; background: color-mix(in srgb, var(--text-typed) 14%, transparent); padding: 0 6px; }
+.card.vtask .tag { display: block; position: absolute; top: calc(32px + var(--card-radius) * .3); left: calc(32px + var(--card-radius) * .25); margin: 0; font-size: 15px; line-height: 28px; color: var(--secondary); letter-spacing: .02em; }
+.card.vbuf { min-width: 860px; }
+.card.vbuf .vimbox { display: block; }
+.card.vbuf .txt { display: none; }
+
+.vimbox .nv { border: 1px solid var(--border); background: color-mix(in srgb, #000 30%, transparent); }
+.vimbox .nvtab { display: flex; gap: 18px; align-items: center; padding: 0 16px; height: 36px; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--secondary); }
+.vimbox .nvtab b { font-weight: 400; color: var(--text-typed); border-bottom: 2px solid var(--accent); line-height: 33px; }
+.vimbox .buf { padding: 10px 0; min-height: calc(5 * 36px + 20px); font-size: 24px; line-height: 36px; font-variant-ligatures: none; }
+.vimbox .bl { display: flex; white-space: pre; }
+.vimbox .bc { display: block; }
+.vimbox .bn { width: 64px; flex: none; text-align: right; padding-right: 22px; color: var(--secondary); }
+.vimbox .bl.cl { background: color-mix(in srgb, var(--text-typed) 7%, transparent); }
+.vimbox .bl.cl .bn { color: var(--accent); }
+/* Cursor: block in NORMAL/VISUAL, bar in INSERT (shape, not color). */
+.vimbox .cn { background: var(--accent); color: var(--surface); }
+.vimbox .ci { box-shadow: inset 3px 0 0 var(--accent); }
+.vimbox .sel { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+.vimbox .sel.cn { background: var(--accent); }
+.vimbox .tg { outline: 2px dashed var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.vimbox .tg.cn { background: var(--accent); outline-color: var(--surface); }
+.vimbox .stl { display: flex; align-items: stretch; background: color-mix(in srgb, var(--text-typed) 10%, transparent); font-size: 15px; line-height: 30px; }
+.vimbox .mode { min-width: 96px; padding: 0 14px; text-align: center; font-weight: 700; background: var(--accent); color: var(--surface); }
+.vimbox.m-insert .mode { background: var(--text-typed); }
+.vimbox.m-visual .mode, .vimbox.m-visual-line .mode { background: var(--secondary); }
+.vimbox .sf { flex: 1; padding: 0 14px; color: var(--coach); }
+.vimbox .sp { padding: 0 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.vimbox .cmd { display: flex; justify-content: space-between; gap: 24px; padding: 0 14px; font-size: 15px; line-height: 30px; color: var(--secondary); border: 1px solid var(--border); border-top: 0; }
+.vimbox .ks { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vimbox .ct { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card.vbuf .coach { margin-top: 18px; }

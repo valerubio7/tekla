@@ -3,6 +3,8 @@ import { LESSONS, type Stage } from "../curriculum";
 import { currentStage, lessonStates, progressView, type Part, type View } from "../progressView";
 import { DEFAULT_SETTINGS, paletteCss, parseSettings, serializeSettings, type Settings } from "../settings";
 import { parseState, progressOf } from "../state";
+import { vimProgressView } from "../vim/progressView";
+import type { VimProgress } from "../vim/progress";
 import { paletteFromTheme, parseColorsToml, type Palette } from "../theme";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -103,10 +105,36 @@ function renderProgress(v: View, states: States, stage: Stage) {
   }));
 }
 
+// Compact "Curso de Vim" block under the typing view; hidden (and empty) when the setting is off.
+let vimState: VimProgress | undefined;
+function renderVim() {
+  $("vimb").hidden = !settings.vim;
+  if (!settings.vim) return;
+  const v = vimProgressView(vimState);
+  $("vstage").textContent = v.stage;
+  $("vsent").textContent = v.sentence;
+  $("vmap").replaceChildren(...v.lessons.map((l) => {
+    const li = el("li", "ls"), caps = el("span", "keys"), num = el("span", "n");
+    li.dataset.st = l.state;
+    if (l.state === "cur") li.setAttribute("aria-current", "step");
+    caps.setAttribute("aria-hidden", "true");
+    for (const c of l.keys) caps.append(el("span", "lk" + (c.length > 1 ? " w" : ""), c));
+    num.setAttribute("aria-hidden", "true");
+    if (l.state === "done") num.append(icon("ok"));
+    if (l.state === "cur") num.append(icon("now"));
+    num.append(el("span", "", `V${l.id}`));
+    li.append(caps, num, el("span", "sr", `Lección Vim ${l.id} (${l.keys.join(" ")}): ${STATE_TEXT[l.state]}`));
+    return li;
+  }));
+}
+
 async function loadProgress() {
   // Unreadable or missing state: the lesson-1 default view, never an error dump.
   const raw = await invoke<string | null>("load_state").catch((e) => { log(`load_state failed, showing lesson 1: ${e}`); return null; });
-  const p = progressOf(parseState(raw, Date.now()).state);
+  const state = parseState(raw, Date.now()).state;
+  const p = progressOf(state);
+  vimState = state.vim;
+  renderVim();
   renderProgress(progressView(p), lessonStates(p), currentStage(p));
 }
 
@@ -131,6 +159,9 @@ function apply() {
   $("nblq").textContent = no
     ? "La tarjeta aparece igual; hacé clic afuera para quitarla (cuenta como posponer)."
     : "La tarjeta toma el teclado y desenfoca el escritorio hasta que termines.";
+  radio("vim", settings.vim ? "si" : "no").checked = true;
+  renderVim();
+  $("nvim").textContent = settings.vim ? "Las interrupciones alternan tipeo y Vim." : "Solo ejercicios de tipeo.";
   $("tmw").hidden = no;
   $("nolim").hidden = !no;
   $("ntm").hidden = no;
@@ -166,10 +197,11 @@ const step = (d: number) => {
 };
 
 document.querySelectorAll<HTMLInputElement>("input[name=blq]").forEach((r) => r.addEventListener("change", () => change({ block: r.value === "si" })));
+document.querySelectorAll<HTMLInputElement>("input[name=vim]").forEach((r) => r.addEventListener("change", () => change({ vim: r.value === "si" })));
 $("tiempo").addEventListener("input", (e) => change({ cardMinutes: Number((e.target as HTMLInputElement).value) }));
 $("pm").addEventListener("click", () => step(-1));
 $("pp").addEventListener("click", () => step(1));
-$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones }));
+$("reset2").addEventListener("click", () => change({ block: DEFAULT_SETTINGS.block, cardMinutes: DEFAULT_SETTINGS.cardMinutes, postpones: DEFAULT_SETTINGS.postpones, vim: DEFAULT_SETTINGS.vim }));
 $("radio").addEventListener("input", (e) => change({ radius: Number((e.target as HTMLInputElement).value) }));
 document.querySelectorAll<HTMLInputElement>("input[name=tema]").forEach((r) => r.addEventListener("change", () => change({ theme: r.value as Settings["theme"] })));
 $("reset").addEventListener("click", () => change({ radius: DEFAULT_SETTINGS.radius, theme: DEFAULT_SETTINGS.theme }));

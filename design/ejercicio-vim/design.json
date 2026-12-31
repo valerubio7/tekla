@@ -1,0 +1,27 @@
+{
+  "title": "Ejercicio de Vim",
+  "brief": "Tarjeta del curso de Vim de tekla: un ejercicio con un simulador de Vim funcionando en la maqueta (movimientos, operadores, modos insertar y visual). Muestra el código (3–6 líneas), el cursor de bloque, la consigna, el modo (NORMAL/INSERT/VISUAL), el contador de teclas con ideal y máximo, la línea del entrenador y las teclas usadas. El panel de demo cambia entre una tarea de movimiento (V2), una de edición (V11, ciw) y una visual (V15).",
+  "artboards": [
+    {
+      "file": "01-editor-en-la-tarjeta.html",
+      "title": "Editor en la tarjeta",
+      "tradeoff": "Elegida. Parece Neovim de verdad (números relativos, línea de estado con el modo): lo que se aprende se reconoce al abrir el editor. Es la más cargada y se aleja de la tarjeta de tipeo.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-antes-y-despues.html",
+      "title": "Antes y después",
+      "tradeoff": "El objetivo siempre a la vista con la diferencia resaltada: nadie duda de qué hay que lograr y se ve cuánto falta. Pide mirar dos paneles y ocupa más ancho; en las lecciones de movimiento el objetivo repite el código.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-tarjeta-de-siempre.html",
+      "title": "Tarjeta de siempre",
+      "tradeoff": "La más parecida a la tarjeta de tipeo: código grande y centrado, consigna en la línea del entrenador, modo en una etiqueta chica. Mínima y coherente, pero el modo y las teclas pasan a segundo plano.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

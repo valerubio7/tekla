@@ -1,5 +1,6 @@
 @import "./card.css";
 @import "./keyboard.css";
+@import "./vim/card.css";
 
 /* Overlay: the window is transparent, only the card is drawn. */
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
