@@ -1,0 +1,29 @@
+# tekla-pendientes
+
+The remaining product items: an idle-time setting, weak letter pairs in practice, a transfer test every 20 exercises, legibility on light desktops, and a ready-to-publish AUR package. Branch feat/pendientes.
+Product: docs/product.md ("Configuración", the paragraphs on pairs and the transfer test before "mantenimiento", "Distribución" in docs/technical.md), design/system.md ("Pendiente"). Related: odd/tasks/tekla-panel.md, odd/tasks/tekla-lecciones.md.
+
+## Specs
+
+- S1 (idle setting): "De 3 a 60 s, por defecto 5" — Configuración › Tiempo de inactividad, 3–60 s (default 5); the card appears only after that many seconds without input (today a fixed 3 s, `IDLE_MS` in src-tauri/src/lib.rs); changing it applies without restarting tekla (from the next wait at the latest).
+- S2 (weak pairs): "Medir y practicar los débiles (Recomendado)" — record outcomes per letter pair (bigram of consecutive letters in the exercise text) like keyStats, and weight practice text (typing course and maintenance) toward the weakest pairs, as weak keys are weighted today; no new screen.
+- S3 (transfer test): "Cada 20 ejercicios, 1 minuto" — every 20 recorded exercises, one interruption is a long real English text typed for 60 seconds; measures ppm and accuracy and compares with the previous test ("38 ppm, +4 desde la última prueba"); it does not count toward lesson progress; results are stored.
+- S4 (light desktops): design/system.md "Pendiente: Legibilidad sobre escritorios claros" — the card's text roles must meet their contrast minimums (design/system.md) over a light desktop as well as a dark one.
+- S5 (AUR package): "Solo dejarlo listo (Recomendado)" — a PKGBUILD in packaging/ that builds tekla from the repository and installs the binary, the desktop entry and the icon; tested locally with makepkg; publishing to the AUR is the user's step.
+- S6 (unchanged): courses, panel, settings, state.json and settings.json compatibility, emergency limit, no keystroke logging.
+
+## Tasks
+
+| ID | Task | Specs | Route | Commit |
+|---|---|---|---|---|
+| T1 | Idle setting: settings field + Configuración control + Rust idle timeout re-armed from settings | S1, S6 | worker | |
+| T2 | Weak pairs: pair stats in progress (optional field) + weighting in the text generators | S2, S6 | worker + verify | |
+| T3 | Transfer test: every 20 exercises, 60 s long text, results stored (optional field), comparison line | S3, S6 | worker + verify | |
+| T4 | Light-desktop legibility: measure contrast over light backgrounds, fix the card | S4 | worker | |
+| T5 | AUR PKGBUILD + local makepkg test | S5 | worker + verify | |
+| T6 | Docs, build, manual check | all | parent + user | |
+
+## Log
+
+- L1 (user's request): "lo de ejercicios con el codigfo de mis repos no va... contenido en espanol por ahora no. todo lo demas si"; choices quoted in S1–S3, S5. Earlier: "la senal sorpresa no hace falta" (docs PR #8).
+- L2 (parent notes): idle is detected in Rust with ext-idle-notify (`IDLE_MS = 3000`, src-tauri/src/lib.rs:31); the card opacity is 0.92 (src/card.css:13, design/system.md). Risks: T2 and T3 add persisted fields (item 1) → verify; T5 is delivery (item 5) → verify; T1 touches the Rust idle thread.

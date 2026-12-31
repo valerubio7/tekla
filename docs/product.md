@@ -204,6 +204,17 @@ No hay etapa de velocidad ("cambio de planes vamos a quitar tambien lo de
 velocidad"): el curso termina en la etapa 3. La velocidad se sigue registrando
 en cada ejercicio.
 
+**Pares de letras** ("Medir y practicar los débiles"): tekla registra también
+los pares de letras que más fallás (por ejemplo `th`, `er`) y los pone más
+seguido en los ejercicios, igual que hace con las teclas débiles. No hay
+pantalla nueva.
+
+**Prueba de transferencia** ("Cada 20 ejercicios, 1 minuto"): cada 20
+ejercicios, una interrupción es un texto real y largo en inglés durante un
+minuto, para ver si lo aprendido se nota tipeando de corrido. Mide ppm y
+precisión y las compara con la prueba anterior ("38 ppm, +4 desde la última
+prueba"). No cuenta para pasar de lección.
+
 Después de la etapa 3 las interrupciones siguen como **mantenimiento**, para no
 perder la habilidad (Baddeley y Longman midieron una pérdida de cerca del 30% de
 velocidad después de un mes sin practicar).
@@ -331,6 +342,8 @@ posponer"):
   los 15 minutos. Con 0 no aparece el botón.
 - Curso de Vim: activado o no (por defecto no); activado, las interrupciones
   alternan tipeo y Vim (ver "Curso de Vim").
+- Tiempo de inactividad: cuántos segundos sin tipear espera tekla antes de
+  mostrar la tarjeta, de 3 a 60 (por defecto 5: "De 3 a 60 s, por defecto 5").
 
 La precisión mínima, los intentos y la frecuencia no se configuran.
 
@@ -351,13 +364,8 @@ La precisión mínima, los intentos y la frecuencia no se configuran.
 
 ## Ideas para más adelante
 
-- El tiempo de inactividad antes de que aparezca la tarjeta (pedido y
-  postergado).
-
 - Contenido en español (ñ, tildes, ¿ ¡) con compose ("por ahora no"): se enseñaría con
   secuencias de compose (ñ = compose, `~`, `n`) y un ajuste para activarlo.
-- Pruebas de transferencia: cada tanto, un texto real y largo para medir si la
-  habilidad pasa al uso diario.
 
 [yechiam]: https://doi.org/10.1518/hfes.45.4.671.27085
 [baddeley]: https://doi.org/10.1080/00140137808931764
