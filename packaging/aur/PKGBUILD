@@ -1,0 +1,42 @@
+# Maintainer: valerubio7
+pkgname=tekla-git
+_pkgname=tekla
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='Background typing trainer for Hyprland: short touch-typing exercises during the day'
+arch=('x86_64')
+url='https://github.com/valerubio7/tekla'
+# TODO: the repository has no LICENSE file; set the real license and ship it before publishing
+license=('custom')
+depends=('webkit2gtk-4.1' 'gtk3' 'gtk-layer-shell')
+makedepends=('git' 'cargo' 'bun')
+provides=('tekla')
+conflicts=('tekla')
+install=tekla-git.install
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  printf '0.1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$_pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target "$(rustc -vV | sed -n 's/host: //p')"
+  bun install --frozen-lockfile
+}
+
+build() {
+  cd "$_pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  bun tauri build --no-bundle
+}
+
+package() {
+  cd "$_pkgname"
+  install -Dm755 src-tauri/target/release/tekla "$pkgdir/usr/bin/tekla"
+  install -Dm644 packaging/tekla.desktop "$pkgdir/usr/share/applications/tekla.desktop"
+  install -Dm644 packaging/tekla.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tekla.svg"
+}

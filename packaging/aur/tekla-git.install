@@ -1,0 +1,5 @@
+post_install() {
+  echo "tekla no arranca sola. Para iniciarla con Hyprland, agregá esta línea a ~/.config/hypr/autostart.lua:"
+  echo '  o.launch_on_start("/usr/bin/tekla")'
+  echo "El panel de configuración se abre con 'tekla settings' o desde el lanzador de apps."
+}
