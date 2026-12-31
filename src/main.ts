@@ -497,16 +497,19 @@ function recordExercise() {
 function exerciseText(): string {
   const weak: Record<string, number> = {};
   for (const [k, o] of Object.entries(progress.keyStats)) weak[k] = o.filter((ok) => !ok).length / o.length;
-  if (stageComplete(progress, 3)) return maintenanceText({ weak, rng: Math.random });
+  const weakPairs: Record<string, number> = {};
+  for (const [k, o] of Object.entries(progress.pairStats ?? {})) if (o.length >= 5) weakPairs[k] = o.filter((ok) => !ok).length / o.length;
+  if (stageComplete(progress, 3)) return maintenanceText({ weak, weakPairs, rng: Math.random });
   if (progress.lesson > 19) {
     const stage3 = LESSONS.slice(19, progress.lesson).flatMap((l) => l.keys.map((k) => k.key)).join("");
-    return stage3Text({ lesson: progress.lesson, keys: stage3, focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""), weak, rng: Math.random });
+    return stage3Text({ lesson: progress.lesson, keys: stage3, focus: LESSONS[progress.lesson - 1]!.keys.map((k) => k.key).join(""), weak, weakPairs, rng: Math.random });
   }
-  if (progress.lesson > 16) return stage2Text({ lesson: progress.lesson as 17 | 18 | 19, weak, rng: Math.random });
+  if (progress.lesson > 16) return stage2Text({ lesson: progress.lesson as 17 | 18 | 19, weak, weakPairs, rng: Math.random });
   return lessonText({
     keys: unlockedKeys(progress.lesson).join(""),
     focus: LESSONS[progress.lesson - 1]!.keys.map((lk) => lk.key).join(""),
     weak,
+    weakPairs,
     rng: Math.random,
   });
 }

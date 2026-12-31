@@ -134,6 +134,23 @@ describe("parseState", () => {
     expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: p }), NOW).state)).toEqual(p);
   });
 
+  test("pairStats round-trips; absent field loads unchanged; invalid is dropped alone; long arrays are trimmed", () => {
+    const base = { ...defaultProgress(), lesson: 3, passedInLesson: 2 };
+    const raw = (progress: unknown) => parseState(JSON.stringify({ ...valid, version: 2, progress }), NOW);
+    const withPairs = { ...base, pairStats: { th: [true, false] } };
+    expect(progressOf(parseState(serializeState({ ...valid, version: 2, progress: withPairs }), NOW).state)).toEqual(withPairs);
+    expect(progressOf(raw(base).state)).toEqual(base);
+    for (const bad of [[true], { th: [1] }, { th: "x" }, { th: [true, null] }, "x"]) {
+      const r = raw({ ...base, pairStats: bad });
+      expect(r.corrupt).toBe(false);
+      expect(r.state.history).toEqual(valid.history);
+      expect(progressOf(r.state)).toEqual(base);
+      expect("pairStats" in progressOf(r.state)).toBe(false);
+    }
+    const long = [...Array(10).fill(false), ...Array(30).fill(true)];
+    expect(progressOf(raw({ ...base, pairStats: { th: long } }).state).pairStats).toEqual({ th: Array(30).fill(true) });
+  });
+
   test("capsRing longer than the window is cut to the last 30", () => {
     const capsRing = [...Array(10).fill(false), ...Array(30).fill(true)];
     const r = parseState(JSON.stringify({ ...valid, version: 2, progress: { ...defaultProgress(), capsRing } }), NOW);

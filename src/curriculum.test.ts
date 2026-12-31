@@ -18,6 +18,23 @@ import {
 
 const newKeys = (n: number) => LESSONS[n - 1]!.keys.map((k) => k.key);
 
+describe("pairStats", () => {
+  const log = (s: string, bad: number[] = []) => Array.from(s).map((c, i) => ({ expected: c, ok: !bad.includes(i) }));
+  test("records a pair as ok only when both positions were right; skips non-letter pairs", () => {
+    const p = recordExercise(defaultProgress(), { passed: true, keys: log("th e1ab", [1]), bestWpm: 10 });
+    expect(p.pairStats).toEqual({ th: [false], ab: [true] });
+  });
+  test("released exercises count too, and each pair keeps the last 30", () => {
+    let p = defaultProgress();
+    for (let i = 0; i < 35; i++) p = recordExercise(p, { passed: false, keys: log("ab", i === 0 ? [0] : []), bestWpm: 0 });
+    expect(p.pairStats!.ab).toEqual(Array(30).fill(true));
+  });
+  test("repeated pair within one text appends each occurrence", () => {
+    const p = recordExercise(defaultProgress(), { passed: true, keys: log("abab"), bestWpm: 0 });
+    expect(p.pairStats).toEqual({ ab: [true, true], ba: [true] });
+  });
+});
+
 describe("catalog", () => {
   test("27 lessons, ids 1..27, new keys per lesson as in S1", () => {
     expect(LESSONS.map((l) => l.id)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1));

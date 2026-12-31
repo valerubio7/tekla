@@ -1,9 +1,12 @@
+import { pairWeight } from "./curriculum";
 import { CAPITAL_WORDS, COMMON_WORDS, ENGLISH_WORDS, SENTENCES } from "./words";
 
 export interface Stage2TextOptions {
   lesson: 17 | 18 | 19;
   /** Letter -> error rate 0..1. */
   weak?: Record<string, number>;
+  /** Pair of consecutive letters -> error rate 0..1. */
+  weakPairs?: Record<string, number>;
   rng: () => number;
   /** Target length; default 35–60 chars chosen from rng. */
   length?: number;
@@ -27,7 +30,7 @@ function pick<T>(items: T[], weights: number[], rng: () => number): T {
   return items[items.length - 1] as T;
 }
 
-export function stage2Text({ lesson, weak = {}, rng, length }: Stage2TextOptions): string {
+export function stage2Text({ lesson, weak = {}, weakPairs = {}, rng, length }: Stage2TextOptions): string {
   const target = Math.min(MAX_LEN, length ?? MIN_LEN + Math.floor(rng() * (MAX_LEN - MIN_LEN + 1)));
 
   const weight = (w: string) => {
@@ -35,7 +38,7 @@ export function stage2Text({ lesson, weak = {}, rng, length }: Stage2TextOptions
     let s = 1;
     for (const c of lower) s += (weak[c] ?? 0) * WEAK_WEIGHT;
     for (const b of BIGRAMS) if (lower.includes(b)) s += BIGRAM_WEIGHT;
-    return s;
+    return s + pairWeight(w, weakPairs);
   };
   const choose = (pool: string[], max: number) => {
     const fit = pool.filter((w) => w.length <= max);

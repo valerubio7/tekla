@@ -72,7 +72,12 @@ export function parseState(raw: string | null, now: number): { state: State; cor
       if (isNum(version)) state.version = version;
       if (isProgress(progress)) {
         const keyStats = Object.fromEntries(Object.entries(progress.keyStats).map(([k, o]) => [k, o.slice(-STATS_WINDOW)]));
-        state.progress = { ...progress, keyStats };
+        const { pairStats, ...rest } = progress;
+        state.progress = { ...rest, keyStats };
+        // Optional: invalid is dropped alone, the rest of progress and the history stay.
+        if (isObj(pairStats) && Object.values(pairStats).every((o) => Array.isArray(o) && o.every((b) => typeof b === "boolean"))) {
+          state.progress.pairStats = Object.fromEntries(Object.entries(pairStats).map(([k, o]) => [k, o.slice(-STATS_WINDOW)]));
+        }
         if (progress.capsRing) state.progress.capsRing = progress.capsRing.slice(-STATS_WINDOW);
         // Stage-1-only build: presented 16/17 at lesson 17 meant "stage 1 done" and the close slide was not tracked;
         // clamp so the stage-1 close is shown (then lesson 17's slides) instead of skipped.
